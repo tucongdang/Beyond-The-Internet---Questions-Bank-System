@@ -64,7 +64,7 @@ const CustomChartTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-[#190839] border border-theme-accent/50 px-3 py-2.5 rounded-[6px] shadow-2xl text-xs font-mono z-[1000] text-white min-w-[160px] max-w-[260px] sm:max-w-[300px] pointer-events-none select-none">
+      <div className="bg-[#160832]/95 border border-theme-accent/40 px-3 py-2.5 rounded-[4px] shadow-2xl text-xs font-mono z-[1000] text-white min-w-[160px] max-w-[260px] sm:max-w-[300px] pointer-events-none select-none">
         <div className="flex items-center gap-1.5 pb-1.5 border-b border-white/10 font-bold text-theme-accent">
           {data.icon && <data.icon className="w-3.5 h-3.5 shrink-0 text-theme-accent" />}
           <span className="whitespace-normal break-words">{data.name || label}</span>

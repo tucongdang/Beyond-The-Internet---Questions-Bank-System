@@ -744,16 +744,13 @@ export const PasswordGate: React.FC<PasswordGateProps> = ({
 
   return (
     <div className="flex-1 min-h-[calc(100dvh-4rem)] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-transparent select-none overflow-y-auto">
-      <div className="fluent-surface p-4 sm:p-6 md:p-8 max-w-md md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden rounded-[6px] border border-white/12 text-[#F5EFF9]">
-
-        {/* Subtle Top Accent Rule */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#F7CAC9] via-[#E39A96] to-[#B6A6D8] opacity-80 pointer-events-none" />
+      <div className="fluent-acrylic-panel p-4 sm:p-6 md:p-8 max-w-md md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden rounded-[4px] border border-white/15 text-[#F5EFF9]">
 
         {/* Top Full-Width Header Bar */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10 relative z-10 gap-3">
           {/* Left: Logo & Portal Title */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[6px] bg-[#F7CAC9]/12 border border-[#F7CAC9]/30 flex items-center justify-center text-[#F7CAC9] shrink-0">
+            <div className="w-10 h-10 rounded-[4px] bg-[#F7CAC9]/12 border border-[#F7CAC9]/30 flex items-center justify-center text-[#F7CAC9] shrink-0">
               <Shield className="w-5 h-5" />
             </div>
             <div className="min-w-0">

@@ -330,21 +330,21 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onNavigateTab('QUESTIONS');
           }}
-          className="fluent-card p-4 rounded-[6px] bg-[#1C093B]/80 border border-purple-500/35 hover:border-purple-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-[#F7CAC9]/45 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-purple-200">
             <span className="font-semibold text-slate-200">Tổng Câu Hỏi</span>
-            <Layers className="w-4 h-4 text-purple-400" />
+            <Layers className="w-4 h-4 text-[#F7CAC9]" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-white group-hover:text-purple-300 font-mono tracking-tight tabular-nums">
+            <strong className="text-2xl font-bold text-white group-hover:text-[#F7CAC9] font-mono tracking-tight tabular-nums">
               {stats.total}
             </strong>
             <span className="text-[11px] font-mono tabular-nums text-emerald-400">
               ({stats.byStatus?.APPROVED || 0} đã duyệt)
             </span>
           </div>
-          <p className="text-[11px] text-purple-200/75 truncate">
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
             Sẵn sàng xuất đề thi tự động
           </p>
         </div>
@@ -356,7 +356,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onFilterRound('VONG_LOAI' as any);
           }}
-          className="fluent-card p-4 rounded-[6px] bg-indigo-950/30 border border-indigo-500/35 hover:border-indigo-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-indigo-400/50 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-indigo-300">
             <span className="font-semibold text-slate-200">Vòng Loại BGD</span>
@@ -368,7 +368,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             </strong>
             <span className="text-[11px] text-slate-400">câu</span>
           </div>
-          <p className="text-[11px] text-indigo-200/75 truncate">
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
             Chuẩn 28 câu trắc nghiệm &amp; điền
           </p>
         </div>
@@ -380,7 +380,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onFilterRound('BAN_KET' as any);
           }}
-          className="fluent-card p-4 rounded-[6px] bg-sky-950/30 border border-sky-500/35 hover:border-sky-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-sky-400/50 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-sky-300">
             <span className="font-semibold text-slate-200">3 Vòng Bán Kết</span>
@@ -392,7 +392,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             </strong>
             <span className="text-[11px] text-slate-400">câu</span>
           </div>
-          <p className="text-[11px] text-sky-200/75 truncate">
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
             Lượt riêng &amp; chung 3 trận
           </p>
         </div>
@@ -404,7 +404,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onFilterRound('CHUNG_KET' as any);
           }}
-          className="fluent-card p-4 rounded-[6px] bg-rose-950/30 border border-rose-500/35 hover:border-rose-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-rose-400/50 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-rose-300">
             <span className="font-semibold text-slate-200">Đêm Chung Kết</span>
@@ -416,7 +416,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             </strong>
             <span className="text-[11px] text-slate-400">câu</span>
           </div>
-          <p className="text-[11px] text-rose-200/75 truncate">
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
             Tăng tốc &amp; Về đích trực tiếp
           </p>
         </div>
@@ -428,7 +428,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onNavigateTab('SCENARIOS');
           }}
-          className="fluent-card p-4 rounded-[6px] bg-amber-950/30 border border-amber-500/35 hover:border-amber-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-amber-400/50 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-amber-300">
             <span className="font-semibold text-slate-200">Kịch Bản Tình Huống</span>
@@ -440,7 +440,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             </strong>
             <span className="text-[11px] text-slate-400">kịch bản</span>
           </div>
-          <p className="text-[11px] text-amber-200/75 truncate">
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
             4 kịch bản rẽ nhánh thực tế
           </p>
         </div>
@@ -452,7 +452,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             soundFx.playClick();
             onNavigateTab('LEGAL_DOCS');
           }}
-          className="fluent-card p-4 rounded-[6px] bg-emerald-950/30 border border-emerald-500/35 hover:border-emerald-400/70 transition-colors cursor-pointer space-y-1.5 group"
+          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-emerald-400/50 transition-colors cursor-pointer space-y-1.5 group"
         >
           <div className="flex items-center justify-between text-xs text-emerald-300">
             <span className="font-semibold text-slate-200">Văn Bản Pháp Lý</span>
@@ -464,8 +464,8 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
             </strong>
             <span className="text-[11px] text-slate-400">văn bản</span>
           </div>
-          <p className="text-[11px] text-emerald-200/75 truncate">
-            Căn cứ TT 02 &amp; NĐ 13
+          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
+            Căn cứ TT 02 &amp; Luật 91/2025
           </p>
         </div>
       </div>
@@ -486,7 +486,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
       />
 
       {/* 3. PHÂN BỔ 4 PHẦN THI GAMESHOW BTI 2026 */}
-      <div className="fluent-box p-4 rounded-[6px] space-y-3.5">
+      <div className="fluent-box p-4 rounded-[4px] space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-[4px] bg-theme-accent/15 text-theme-accent shrink-0">
@@ -534,7 +534,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
                   soundFx.playClick();
                   onFilterRound(round.key);
                 }}
-                className="group relative p-3.5 rounded-[6px] bg-[#190839]/80 hover:bg-[#241148] border border-white/10 hover:border-theme-accent/60 transition-colors text-left flex flex-col justify-between cursor-pointer"
+                className="group relative p-3.5 rounded-[4px] bg-[#190839]/80 hover:bg-[#241148] border border-white/10 hover:border-theme-accent/60 transition-colors text-left flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   {/* Top: Icon + Name + Target */}
@@ -620,7 +620,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
       />
 
       {/* 5. TÁC VỤ NHANH BIÊN TẬP & QUẢN TRỊ */}
-      <div className="fluent-box p-4 rounded-[6px] space-y-3.5">
+      <div className="fluent-box p-4 rounded-[4px] space-y-3.5">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-[4px] bg-amber-400/15 text-amber-400 shrink-0">
@@ -649,7 +649,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
                 key={action.id}
                 type="button"
                 onClick={action.onClick}
-                className={`p-3 rounded-[6px] border text-left transition-colors flex items-start gap-2.5 group cursor-pointer ${action.colorClass}`}
+                className={`p-3 rounded-[4px] border text-left transition-colors flex items-start gap-2.5 group cursor-pointer ${action.colorClass}`}
               >
                 <div className={`w-8 h-8 rounded-[4px] flex items-center justify-center shrink-0 ${action.iconBg}`}>
                   <Icon className="w-4 h-4" />

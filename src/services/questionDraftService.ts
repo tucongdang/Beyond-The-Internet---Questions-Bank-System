@@ -6,6 +6,7 @@ import {
   RoundType 
 } from '../types';
 import { BtiRoundGroupKey } from '../data/digitalCompetencyData';
+import { getSecureItem, setSecureItem, removeSecureItem } from '../utils/secureStorage';
 
 export interface QuestionDraft {
   id?: string; // 'new' or specific question id (e.g. 'edit_KD-01')
@@ -364,10 +365,9 @@ class QuestionDraftService {
     if (typeof window === 'undefined' || !window.localStorage) return false;
     try {
       const storageKey = this.getStorageKey(cleanId);
-      const serialized = JSON.stringify(draftObj);
-      window.localStorage.setItem(storageKey, serialized);
+      setSecureItem(storageKey, draftObj);
       if (cleanId === 'new') {
-        window.localStorage.setItem(LEGACY_DRAFT_KEY, serialized);
+        setSecureItem(LEGACY_DRAFT_KEY, draftObj);
       }
       return true;
     } catch (err) {
@@ -380,12 +380,11 @@ class QuestionDraftService {
     if (typeof window === 'undefined' || !window.localStorage) return null;
     try {
       const storageKey = this.getStorageKey(cleanId);
-      let raw = window.localStorage.getItem(storageKey);
-      if (!raw && cleanId === 'new') {
-        raw = window.localStorage.getItem(LEGACY_DRAFT_KEY);
+      let parsed = getSecureItem<QuestionDraft>(storageKey);
+      if (!parsed && cleanId === 'new') {
+        parsed = getSecureItem<QuestionDraft>(LEGACY_DRAFT_KEY);
       }
-      if (!raw) return null;
-      const parsed: QuestionDraft = JSON.parse(raw);
+      if (!parsed) return null;
       return this.isMeaningful(parsed) ? parsed : null;
     } catch {
       return null;
@@ -396,9 +395,9 @@ class QuestionDraftService {
     if (typeof window === 'undefined' || !window.localStorage) return;
     try {
       const storageKey = this.getStorageKey(cleanId);
-      window.localStorage.removeItem(storageKey);
+      removeSecureItem(storageKey);
       if (cleanId === 'new') {
-        window.localStorage.removeItem(LEGACY_DRAFT_KEY);
+        removeSecureItem(LEGACY_DRAFT_KEY);
       }
     } catch {
       // Ignore

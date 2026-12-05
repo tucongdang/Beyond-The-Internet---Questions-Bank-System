@@ -42,10 +42,12 @@ import {
   RotateCcw,
   ShieldCheck,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Globe
 } from 'lucide-react';
 import { 
   QuestionItem, 
+  QuestionTranslation,
   CompetitionStage, 
   CognitiveLevel, 
   DigitalCompetencyDomainKey, 
@@ -82,10 +84,12 @@ import {
   BalanceAuditResult, 
   TwinVariantItem 
 } from '../../services/authoringAssistantService';
+import { checkContentCompliance } from '../../utils/vnLawCompliance';
+import { translationService, SUPPORTED_TRANSLATION_LANGUAGES } from '../../services/translationService';
 
 const SUGGESTED_AI_TOPICS = [
   'Deepfake & Giả mạo giọng nói AI',
-  'Bảo vệ dữ liệu cá nhân Nghị định 13/2023',
+  'Bảo vệ dữ liệu cá nhân Luật 91/2025/QH15',
   'Phishing & Lừa đảo OTP ngân hàng',
   'Liêm chính học thuật & GenAI',
   'Dấu chân số & Quyền riêng tư',
@@ -141,6 +145,17 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [questionText, setQuestionText] = useState<string>('');
   const [explanation, setExplanation] = useState<string>('');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // VN Law 2026 Compliance, AI Disclosure & Multi-language AI Translation
+  const [translations, setTranslations] = useState<Record<string, QuestionTranslation>>(
+    () => questionToEdit?.translations || {}
+  );
+  const [selectedTransLang, setSelectedTransLang] = useState<string>('en');
+  const [isTranslating, setIsTranslating] = useState<boolean>(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
+  const [isAiAssisted, setIsAiAssisted] = useState<boolean>(
+    () => Boolean(questionToEdit?.ai_disclosure?.isAiAssisted)
+  );
 
   // Media
   const [mediaType, setMediaType] = useState<'NONE' | 'IMAGE' | 'VIDEO' | 'AUDIO'>('NONE');
@@ -1716,7 +1731,16 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       review_notes: reviewNotes.trim(),
       approved_by: approvalStatus === 'APPROVED' ? (questionToEdit?.approved_by || questionBankManager.getCurrentUser().name) : undefined,
       created_by: questionToEdit?.created_by || questionBankManager.getCurrentUser().name,
-      created_at: questionToEdit?.created_at || Date.now()
+      created_at: questionToEdit?.created_at || Date.now(),
+      translations: Object.keys(translations).length > 0 ? translations : undefined,
+      ai_disclosure: isAiAssisted
+        ? {
+            isAiAssisted: true,
+            model: questionToEdit?.ai_disclosure?.model || 'Gemini AI Studio',
+            generatedAt: questionToEdit?.ai_disclosure?.generatedAt || new Date().toISOString(),
+            lawRef: 'Luật Trí tuệ nhân tạo 134/2025/QH15 (Điều 11)'
+          }
+        : undefined
     };
 
     if (questionToEdit) {
@@ -3924,6 +3948,119 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* VN Law 2026 Compliance, AI Disclosure & Multi-language AI Translation */}
+          <div className="fluent-acrylic-subpanel p-3.5 rounded-[4px] border border-white/12 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span className="text-xs font-bold text-white">
+                  Kiểm Duyệt Pháp Lý VN 2026 &amp; Dịch Đa Ngôn Ngữ (AI)
+                </span>
+              </div>
+              {(() => {
+                const fullContent = `${questionText} ${explanation} ${legalReference} ${optionA} ${optionB} ${optionC} ${optionD}`;
+                const compliance = checkContentCompliance(fullContent, 'QUESTION_BANK');
+                return compliance.isSafe ? (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                    ✓ Đạt chuẩn Luật 91/2025 &amp; 116/2025
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-amber-500/15 border border-amber-500/40 text-amber-200">
+                    ⚠️ {compliance.reasonVi}
+                  </span>
+                );
+              })()}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/10">
+              <label className="inline-flex items-center gap-2 text-xs text-white/85 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={isAiAssisted}
+                  onChange={(e) => setIsAiAssisted(e.target.checked)}
+                  className="rounded-[2px] border-white/30 bg-black/40 text-[#F7CAC9] focus:ring-[#F7CAC9]"
+                />
+                <span>
+                  Gắn nhãn có sử dụng AI hỗ trợ biên soạn{' '}
+                  <span className="text-[10px] font-mono text-[#B6A6D8]">(Điều 11 Luật AI 134/2025/QH15)</span>
+                </span>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedTransLang}
+                  onChange={(e) => setSelectedTransLang(e.target.value)}
+                  className="px-2 py-1 rounded-[3px] bg-[#0D0420] border border-white/15 text-xs text-white font-mono"
+                  aria-label="Chọn ngôn ngữ dịch"
+                >
+                  {SUPPORTED_TRANSLATION_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.flag} {lang.nativeLabel} ({lang.code.toUpperCase()})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={isTranslating || !questionText.trim()}
+                  onClick={async () => {
+                    vibrateTap();
+                    setIsTranslating(true);
+                    setTranslationError(null);
+                    try {
+                      const translated = await translationService.translateQuestion(
+                        {
+                          id: questionId || `draft_${Date.now()}`,
+                          question_text: questionText,
+                          options: { A: optionA, B: optionB, C: optionC, D: optionD },
+                          explanation
+                        },
+                        selectedTransLang
+                      );
+                      setTranslations((prev) => ({ ...prev, [selectedTransLang]: translated }));
+                      vibrateSuccess();
+                    } catch (err: any) {
+                      setTranslationError(err?.message || 'Không thể dịch câu hỏi.');
+                    } finally {
+                      setIsTranslating(false);
+                    }
+                  }}
+                  className="px-3 py-1 rounded-[3px] bg-[#F7CAC9]/15 hover:bg-[#F7CAC9]/25 text-[#F7CAC9] border border-[#F7CAC9]/35 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                >
+                  {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+                  <span>{isTranslating ? 'Đang dịch...' : 'Dịch bằng AI'}</span>
+                </button>
+              </div>
+            </div>
+
+            {translationError && (
+              <div className="text-[11px] font-mono text-rose-300 bg-rose-950/40 border border-rose-500/30 px-2.5 py-1.5 rounded-[3px]">
+                {translationError}
+              </div>
+            )}
+
+            {translations[selectedTransLang] && (
+              <div className="p-2.5 rounded-[3px] bg-black/35 border border-white/10 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#F7CAC9]">
+                  <span>Bản dịch ({selectedTransLang.toUpperCase()})</span>
+                  <span>Đã lưu vào câu hỏi</span>
+                </div>
+                <p className="text-white/95 font-medium">{translations[selectedTransLang].question_text}</p>
+                {translations[selectedTransLang].options && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-white/75">
+                    {Object.entries(translations[selectedTransLang].options).map(([k, v]) =>
+                      v ? (
+                        <div key={k} className="truncate">
+                          <span className="font-mono text-[#F7CAC9] mr-1">{k}.</span>
+                          {v}
+                        </div>
+                      ) : null
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {saveToast && (

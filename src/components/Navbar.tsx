@@ -16,9 +16,11 @@ import {
   LogOut,
   Search,
   Plus,
-  PanelLeft
+  PanelLeft,
+  Cookie
 } from 'lucide-react';
 import { MainTab, PingInfo } from '../types';
+import { PolicyTab } from './PolicyPage';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSelection } from '../utils/hapticUtils';
 import { syncService } from '../services/syncService';
@@ -43,6 +45,7 @@ interface NavbarProps {
   onOpenUserRoles?: () => void;
   onOpenSettings?: () => void;
   onOpenFontModal?: () => void;
+  onOpenPolicy?: (tab?: PolicyTab) => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
 }
@@ -63,6 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenUserRoles,
   onOpenSettings,
   onOpenFontModal,
+  onOpenPolicy,
   isFocusMode = false,
   onToggleFocusMode
 }) => {
@@ -488,6 +492,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span>Tùy chỉnh giao diện</span>
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vibrateTap();
+                      soundFx.playClick();
+                      if (onOpenPolicy) {
+                        onOpenPolicy('COOKIES');
+                      } else {
+                        window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
+                      }
+                      setIsSettingsOpen(false);
+                    }}
+                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-[#F5EFF9]/90 hover:bg-white/8 hover:text-white transition cursor-pointer"
+                  >
+                    <Cookie className="w-4 h-4 text-[#F7CAC9]" />
+                    <span>Chính sách &amp; Cookies</span>
+                  </button>
                 </div>
 
                 {/* Battery & PWA Section */}

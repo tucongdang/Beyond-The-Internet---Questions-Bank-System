@@ -111,6 +111,16 @@
   --color-xam-lam: #B6A6D8;
 }
 
+:root {
+  --fui-mica-bg: #0D0420;
+  --fui-acrylic-primary: rgba(22, 8, 50, 0.86);
+  --fui-acrylic-secondary: rgba(16, 5, 38, 0.84);
+  --fui-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --fui-radius-sm: 2px;
+  --fui-radius-md: 3px;
+  --fui-radius-lg: 4px;
+}
+
 /* Custom gradient utilities */
 .bg-gradient-horizon {
   background: linear-gradient(90deg, var(--bti-accent, #F7CAC9) 0%, #EBC7D6 50%, #E2DBEC 100%);
@@ -593,19 +603,19 @@ body.battery-saver-active,
 .fluent-surface,
 .fluent-box,
 .fluent-card {
-  background: rgba(25, 8, 57, 0.72);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.16);
-  border-radius: 6px;
-  box-shadow: 0 4px 18px -4px rgba(8, 2, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: var(--fui-acrylic-primary, rgba(22, 8, 50, 0.86));
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--fui-radius-lg, 4px);
+  box-shadow: var(--fui-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.11)), 0 8px 24px -6px rgba(8, 2, 20, 0.6);
   transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fluent-surface:hover,
 .fluent-box:hover,
 .fluent-card:hover {
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.3);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.28);
 }
 
 .fluent-divider {
@@ -618,9 +628,44 @@ body.battery-saver-active,
 }
 
 .fluent-box-nested {
-  background: rgba(13, 4, 32, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
+  background: var(--fui-acrylic-secondary, rgba(16, 5, 38, 0.84));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--fui-radius-md, 3px);
+}
+
+.fluent-acrylic-panel {
+  background: var(--fui-acrylic-primary, rgba(22, 8, 50, 0.86));
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--fui-radius-lg, 4px);
+  box-shadow: var(--fui-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.11)), 0 10px 28px -6px rgba(13, 4, 32, 0.62);
+  position: relative;
+  isolation: isolate;
+}
+
+.fluent-acrylic-subpanel {
+  background: var(--fui-acrylic-secondary, rgba(16, 5, 38, 0.84));
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: var(--fui-radius-md, 3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slideUp {
+  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Workspace Shell Sidebar & Rail */

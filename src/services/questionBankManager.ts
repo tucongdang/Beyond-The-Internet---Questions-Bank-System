@@ -24,6 +24,7 @@ import {
 } from '../data/digitalCompetencyData';
 import { PRESEEDED_SCENARIOS } from '../data/interactiveScenarios';
 import { syncService } from './syncService';
+import { legalDatabaseService } from './legalDatabaseService';
 import { setCategoryColor } from '../utils/categoryColorUtils';
 
 const STORAGE_KEYS = {
@@ -228,7 +229,7 @@ class QuestionBankManager {
         this.saveScenarios();
       }
 
-      // 3. Load Documents
+      // 3. Load Documents (Sync initial + Async 3-Tier IndexedDB & Server Vault Hydration)
       const savedDocs = localStorage.getItem(STORAGE_KEYS.DOCUMENTS);
       if (savedDocs) {
         this.documents = JSON.parse(savedDocs);
@@ -236,6 +237,7 @@ class QuestionBankManager {
         this.documents = [...PRESEEDED_LEGAL_DOCUMENTS];
         this.saveDocuments();
       }
+      this.hydrateLegalDocumentsAsync();
 
       // 4. Load Users
       const savedUsers = localStorage.getItem(STORAGE_KEYS.USERS_LIST);
@@ -1421,31 +1423,105 @@ class QuestionBankManager {
     }
   }
 
-  // ================= LEGAL DOCUMENTS CRUD =================
+  // ================= LEGAL DOCUMENTS CRUD (3-Tier DB Sync) =================
+  private async hydrateLegalDocumentsAsync(): Promise<void> {
+    try {
+      const idbDocs = await legalDatabaseService.getAllFromIndexedDB();
+      if (idbDocs.length > 0) {
+        this.documents = idbDocs;
+        this.notify();
+      }
+
+      const serverDocs = await legalDatabaseService.syncFromServer();
+      if (serverDocs && serverDocs.length > 0) {
+        this.documents = serverDocs;
+        this.saveDocuments();
+        this.notify();
+      } else if (serverDocs && serverDocs.length === 0 && this.documents.length > 0) {
+        // Seed Server Vault on first run
+        await legalDatabaseService.importBundle(this.documents).catch(() => {});
+      }
+    } catch (err) {
+      console.warn('[QuestionBankManager] Legal DB hydration notice:', err);
+    }
+  }
+
   public getDocuments(): LegalDocument[] {
     return [...this.documents];
   }
 
-  public addDocument(doc: LegalDocument): void {
-    this.documents.unshift({
+  public setDocuments(docs: LegalDocument[]): void {
+    this.documents = [...docs];
+    this.saveDocuments();
+    legalDatabaseService.saveAllToIndexedDB(this.documents).catch(() => {});
+    this.notify();
+  }
+
+  public addDocument(doc: LegalDocument, fileBase64?: string): void {
+    const prepared: LegalDocument = {
       ...doc,
       id: doc.id || `DOC_${Date.now()}`,
+      validityStatus: doc.validityStatus || 'ACTIVE',
+      version: doc.version || 1,
       uploadedAt: doc.uploadedAt || Date.now(),
       uploadedBy: doc.uploadedBy || this.currentUser.name
-    });
+    };
+    const normNum = (prepared.documentNumber || '').trim().toUpperCase().replace(/\s+/g, '');
+    const existingIdx = this.documents.findIndex(
+      d => d.id === prepared.id || (normNum && (d.documentNumber || '').trim().toUpperCase().replace(/\s+/g, '') === normNum)
+    );
+    if (existingIdx >= 0) {
+      const prev = this.documents[existingIdx];
+      this.documents[existingIdx] = {
+        ...prev,
+        ...prepared,
+        id: prev.id,
+        version: (prev.version || 1) + 1
+      };
+    } else {
+      this.documents.unshift(prepared);
+    }
     this.saveDocuments();
     this.notify();
+    legalDatabaseService.upsertDocument(prepared, fileBase64).then(({ document: synced }) => {
+      const idx = this.documents.findIndex(d => d.id === synced.id || d.id === prepared.id);
+      if (idx >= 0) {
+        this.documents[idx] = synced;
+        this.saveDocuments();
+        this.notify();
+      }
+    }).catch(() => {});
+  }
+
+  public updateDocument(doc: LegalDocument): void {
+    const idx = this.documents.findIndex(d => d.id === doc.id);
+    if (idx >= 0) {
+      this.documents[idx] = { ...this.documents[idx], ...doc };
+    } else {
+      this.documents.unshift(doc);
+    }
+    this.saveDocuments();
+    this.notify();
+    legalDatabaseService.upsertDocument(doc, undefined, 'Cập nhật thông tin / hiệu lực văn bản').catch(() => {});
   }
 
   public deleteDocument(id: string): void {
     this.documents = this.documents.filter(d => d.id !== id);
     this.saveDocuments();
     this.notify();
+    legalDatabaseService.deleteDocument(id).catch(() => {});
   }
 
   private saveDocuments(): void {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.DOCUMENTS, JSON.stringify(this.documents));
+      try {
+        // Store compact copy in localStorage to avoid exceeding 5MB quota; fullText lives in IndexedDB + Server Vault
+        const compact = this.documents.map(d => ({
+          ...d,
+          fullText: d.fullText && d.fullText.length > 1200 ? d.fullText.slice(0, 1200) : d.fullText
+        }));
+        localStorage.setItem(STORAGE_KEYS.DOCUMENTS, JSON.stringify(compact));
+      } catch {}
     }
   }
 

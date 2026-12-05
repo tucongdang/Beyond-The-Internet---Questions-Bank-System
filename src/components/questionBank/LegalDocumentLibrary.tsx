@@ -50,6 +50,8 @@ import {
   NotebookLMQuestion 
 } from '../../services/notebooklmService';
 import { notifyApp } from './QuestionBankToast';
+import { legalDatabaseService } from '../../services/legalDatabaseService';
+import { LegalContinuousIngestModal } from './LegalContinuousIngestModal';
 
 interface LegalDocumentLibraryProps {
   onSelectForAI?: (doc: LegalDocument) => void;
@@ -63,6 +65,15 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [showContinuousIngestModal, setShowContinuousIngestModal] = useState<boolean>(false);
+  const [checkingValidityId, setCheckingValidityId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsub = questionBankManager.subscribe(() => {
+      setDocuments(questionBankManager.getDocuments());
+    });
+    return () => unsub();
+  }, []);
 
   // Active Sources for NotebookLM Grounding (Default: all documents active)
   const [selectedSourceIds, setSelectedSourceIds] = useState<Set<string>>(() => {
@@ -121,6 +132,37 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   });
 
   const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
+
+  const handleCheckValidity = async (doc: LegalDocument) => {
+    vibrateTap();
+    soundFx.playClick();
+    setCheckingValidityId(doc.id);
+    try {
+      const result = await legalDatabaseService.checkDocumentValidity(doc);
+      const updatedDoc: LegalDocument = {
+        ...doc,
+        validityStatus: result.status,
+        replacedBy: result.replacedBy,
+        amendedBy: result.amendedBy,
+        lastValidityCheck: result
+      };
+      questionBankManager.updateDocument(updatedDoc);
+      setDocuments(questionBankManager.getDocuments());
+      soundFx.playCorrect();
+      vibrateSuccess();
+      notifyApp(
+        `Đã tra cứu hiệu lực: ${doc.documentNumber}`,
+        result.notes,
+        result.status === 'REPLACED' || result.status === 'EXPIRED' ? 'warning' : 'success'
+      );
+    } catch (err: any) {
+      soundFx.playError();
+      vibrateError();
+      notifyApp('Lỗi tra cứu hiệu lực', err?.message || 'Không thể tra cứu hiệu lực văn bản.', 'error');
+    } finally {
+      setCheckingValidityId(null);
+    }
+  };
 
 
   // Clean up audio playback on unmount
@@ -604,6 +646,20 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               onChange={handleFileUpload}
               className="hidden"
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setShowContinuousIngestModal(true);
+              }}
+              className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer shrink-0"
+              title="Mở Trung tâm Nạp liên tục (Batch Drag & Drop, URL, Backup Kho Luật)"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Nạp Liên Tục / Kho Luật</span>
+            </button>
 
             <button
               type="button"
@@ -1234,15 +1290,50 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                 <>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                     <div>
-                      <span className="text-xs font-mono text-amber-400 font-bold bg-amber-950/60 px-2.5 py-0.5 rounded border border-amber-500/30">
-                        {currentDoc.documentNumber}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-mono text-amber-400 font-bold bg-amber-950/60 px-2.5 py-0.5 rounded-[3px] border border-amber-500/30">
+                          {currentDoc.documentNumber}
+                        </span>
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-[3px] bg-white/10 text-white/80 border border-white/15">
+                          v{currentDoc.version || 1}
+                        </span>
+                        <span
+                          className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-[3px] border ${
+                            currentDoc.validityStatus === 'REPLACED' || currentDoc.validityStatus === 'EXPIRED'
+                              ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                              : currentDoc.validityStatus === 'AMENDED'
+                              ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                              : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                          }`}
+                        >
+                          {currentDoc.validityStatus === 'REPLACED'
+                            ? 'Đã bị thay thế'
+                            : currentDoc.validityStatus === 'EXPIRED'
+                            ? 'Hết hiệu lực'
+                            : currentDoc.validityStatus === 'AMENDED'
+                            ? 'Có sửa đổi, bổ sung'
+                            : currentDoc.validityStatus === 'NOT_YET_EFFECTIVE'
+                            ? 'Chưa có hiệu lực'
+                            : 'Còn hiệu lực'}
+                        </span>
+                      </div>
                       <h3 className="text-base sm:text-lg font-black text-white mt-1.5">
                         {currentDoc.title}
                       </h3>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={checkingValidityId === currentDoc.id}
+                        onClick={() => handleCheckValidity(currentDoc)}
+                        className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                        title="Tự động tra cứu hiệu lực & văn bản sửa đổi/thay thế bằng AI Google Search"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${checkingValidityId === currentDoc.id ? 'animate-spin' : ''}`} />
+                        <span>{checkingValidityId === currentDoc.id ? 'Đang tra cứu...' : 'Tra cứu hiệu lực'}</span>
+                      </button>
+
                       {onSelectForAI && (
                         <button
                           type="button"
@@ -1269,6 +1360,41 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                       </button>
                     </div>
                   </div>
+
+                  {/* Validity & Amendment Alert Banner */}
+                  {(currentDoc.replacedBy || (currentDoc.amendedBy && currentDoc.amendedBy.length > 0) || currentDoc.lastValidityCheck) && (
+                    <div className="p-3 rounded-[4px] bg-black/35 border border-white/15 space-y-1.5 text-xs">
+                      {currentDoc.replacedBy && (
+                        <div className="text-rose-300 font-semibold">
+                          ⚠️ Văn bản thay thế: <span className="text-white">{currentDoc.replacedBy}</span>
+                        </div>
+                      )}
+                      {currentDoc.amendedBy && currentDoc.amendedBy.length > 0 && (
+                        <div className="text-amber-300 font-semibold">
+                          📝 Văn bản sửa đổi/bổ sung: <span className="text-white">{currentDoc.amendedBy.join('; ')}</span>
+                        </div>
+                      )}
+                      {currentDoc.lastValidityCheck?.notes && (
+                        <p className="text-white/80 leading-relaxed">{currentDoc.lastValidityCheck.notes}</p>
+                      )}
+                      {currentDoc.lastValidityCheck?.sources && currentDoc.lastValidityCheck.sources.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {currentDoc.lastValidityCheck.sources.map((src, sIdx) => (
+                            <a
+                              key={sIdx}
+                              href={src.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-[#F7CAC9] hover:underline inline-flex items-center gap-1"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span className="truncate max-w-[200px]">{src.title}</span>
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Meta Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
@@ -1738,6 +1864,17 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
         </div>,
         document.body
       )}
+
+      <LegalContinuousIngestModal
+        isOpen={showContinuousIngestModal}
+        onClose={() => setShowContinuousIngestModal(false)}
+        onDocumentsUpdated={(docs) => {
+          setDocuments(docs);
+          if (docs.length > 0 && !docs.some(d => d.id === selectedDocId)) {
+            setSelectedDocId(docs[0].id);
+          }
+        }}
+      />
     </div>
   );
 };

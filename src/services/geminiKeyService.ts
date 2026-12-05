@@ -7,6 +7,8 @@
  * - Injects x-gemini-api-key header into all /api/ai/* fetch calls
  */
 
+import { getSecureItem, setSecureItem, removeSecureItem } from '../utils/secureStorage';
+
 const STORAGE_KEY = 'BTI2026_GEMINI_API_KEY';
 
 type KeyStatus = 'unchecked' | 'valid' | 'invalid' | 'missing';
@@ -18,7 +20,7 @@ class GeminiKeyService {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      this.key = localStorage.getItem(STORAGE_KEY);
+      this.key = getSecureItem<string>(STORAGE_KEY);
       if (this.key) {
         this.status = 'unchecked'; // Will be validated on first use
       } else {
@@ -42,13 +44,11 @@ class GeminiKeyService {
     return !!this.key;
   }
 
-  /** Save key to localStorage (does NOT push to server) */
+  /** Save key to encrypted localStorage (does NOT push to server) */
   saveLocal(apiKey: string) {
     this.key = apiKey.trim();
     if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEY, this.key);
-      } catch {}
+      setSecureItem(STORAGE_KEY, this.key);
     }
     this.status = 'unchecked';
     this.notifyListeners();
@@ -59,9 +59,7 @@ class GeminiKeyService {
     this.key = null;
     this.status = 'missing';
     if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {}
+      removeSecureItem(STORAGE_KEY);
     }
     this.notifyListeners();
   }

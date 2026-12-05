@@ -1,6 +1,7 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
+import crypto from "crypto";
 import { GoogleGenAI, Type, GenerateVideosOperation } from "@google/genai";
 import dotenv from "dotenv";
 
@@ -86,6 +87,68 @@ async function startServer() {
 
     const masked = trimmedKey.slice(0, 8) + '...' + trimmedKey.slice(-4);
     return res.json({ success: true, maskedKey: masked });
+  });
+
+  // POST /api/translate-question – Multi-language AI translation for NHCH items
+  app.post("/api/translate-question", async (req, res) => {
+    const apiKey = getEffectiveApiKey(req);
+    if (!apiKey) {
+      return res.status(400).json({ error: 'Chưa cấu hình Gemini API Key để dịch câu hỏi.' });
+    }
+    const { question_text, options = {}, explanation = '', target_lang = 'en' } = req.body || {};
+    if (!question_text || typeof question_text !== 'string') {
+      return res.status(400).json({ error: 'Thiếu nội dung câu hỏi cần dịch.' });
+    }
+
+    try {
+      const ai = new GoogleGenAI({ apiKey });
+      const prompt = `Translate this academic/digital-competency quiz question accurately into language code "${target_lang}". Preserve technical terms, legal references, and option keys exactly.\n\nInput JSON:\n${JSON.stringify({ question_text, options, explanation })}`;
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              question_text: { type: Type.STRING },
+              explanation: { type: Type.STRING },
+              options: {
+                type: Type.OBJECT,
+                properties: {
+                  A: { type: Type.STRING },
+                  B: { type: Type.STRING },
+                  C: { type: Type.STRING },
+                  D: { type: Type.STRING },
+                  E: { type: Type.STRING },
+                  F: { type: Type.STRING },
+                }
+              }
+            },
+            required: ['question_text', 'options']
+          }
+        }
+      });
+
+      const rawText = response.text || '{}';
+      const parsed = JSON.parse(rawText);
+      const cleanOptions: Record<string, string> = {};
+      for (const key of Object.keys(options || {})) {
+        cleanOptions[key] = parsed?.options?.[key] || options[key];
+      }
+
+      return res.json({
+        success: true,
+        translation: {
+          question_text: parsed.question_text || question_text,
+          options: cleanOptions,
+          explanation: parsed.explanation ?? explanation
+        }
+      });
+    } catch (err: any) {
+      console.error('[/api/translate-question] Error:', err?.message || err);
+      return res.status(500).json({ error: err?.message || 'Lỗi dịch câu hỏi bằng AI.' });
+    }
   });
 
   // ── Authentication & RBAC System (PasswordGate & OnboardingModal) ──────────
@@ -2628,6 +2691,314 @@ Hãy bóc tách thành danh sách các câu hỏi theo cấu trúc Ngân hàng �
     } catch (error: any) {
       console.error("AI Parse Text Error:", error);
       res.status(500).json({ error: error.message || "Lỗi bóc tách đề thi." });
+    }
+  });
+
+  // ── Legal Documents Database Vault (Hybrid 3-Tier Persistence + Continuous Ingestion) ──
+  const legalDbPath = path.join(process.cwd(), 'data', 'legal_docs_db.json');
+  const legalFilesDir = path.join(process.cwd(), 'data', 'legal_files');
+
+  function ensureLegalStorageReady() {
+    const dataDir = path.join(process.cwd(), 'data');
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+    if (!fs.existsSync(legalFilesDir)) fs.mkdirSync(legalFilesDir, { recursive: true });
+    if (!fs.existsSync(legalDbPath)) fs.writeFileSync(legalDbPath, JSON.stringify([], null, 2), 'utf-8');
+  }
+
+  function readLegalDb(): any[] {
+    try {
+      ensureLegalStorageReady();
+      const raw = fs.readFileSync(legalDbPath, 'utf-8');
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      console.warn('[LegalDB] Read error:', err);
+      return [];
+    }
+  }
+
+  function writeLegalDb(docs: any[]): void {
+    ensureLegalStorageReady();
+    fs.writeFileSync(legalDbPath, JSON.stringify(docs, null, 2), 'utf-8');
+  }
+
+  function normalizeDocNum(num?: string): string {
+    return (num || '').trim().toUpperCase().replace(/\s+/g, '');
+  }
+
+  // GET /api/legal-docs – list all stored legal documents
+  app.get("/api/legal-docs", (_req, res) => {
+    const docs = readLegalDb();
+    res.json({ success: true, count: docs.length, documents: docs });
+  });
+
+  // POST /api/legal-docs/upsert – ingest or update version of a legal document
+  app.post("/api/legal-docs/upsert", (req, res) => {
+    try {
+      const { document: doc, fileBase64, changeNote } = req.body || {};
+      if (!doc || !doc.title) {
+        return res.status(400).json({ error: 'Thiếu thông tin văn bản pháp lý.' });
+      }
+
+      const docs = readLegalDb();
+      const normNum = normalizeDocNum(doc.documentNumber);
+      const rawContentForHash = fileBase64 || doc.fullText || `${doc.documentNumber}:${doc.title}:${doc.summary}`;
+      const fileHash = doc.fileHash || crypto.createHash('sha256').update(String(rawContentForHash)).digest('hex').slice(0, 16);
+
+      const existingIdx = docs.findIndex((d: any) =>
+        (doc.id && d.id === doc.id) || (normNum && normalizeDocNum(d.documentNumber) === normNum)
+      );
+
+      let savedDoc: any;
+      if (existingIdx >= 0) {
+        const prev = docs[existingIdx];
+        const nextVersion = (prev.version || 1) + 1;
+        const prevHistory = Array.isArray(prev.versionHistory) ? prev.versionHistory : [];
+        const versionEntry = {
+          version: prev.version || 1,
+          updatedAt: prev.uploadedAt || Date.now(),
+          updatedBy: prev.uploadedBy || 'Hệ thống',
+          changeNote: changeNote || `Cập nhật phiên bản v${nextVersion}`,
+          fileHash: prev.fileHash,
+          summarySnapshot: prev.summary
+        };
+
+        let storedFilePath = prev.storedFilePath;
+        if (fileBase64 && typeof fileBase64 === 'string') {
+          ensureLegalStorageReady();
+          const cleanB64 = fileBase64.includes(',') ? fileBase64.split(',')[1] : fileBase64;
+          const ext = path.extname(doc.fileName || '') || '.bin';
+          const safeFileName = `${prev.id}_v${nextVersion}${ext.replace(/[^a-zA-Z0-9.]/g, '')}`;
+          fs.writeFileSync(path.join(legalFilesDir, safeFileName), Buffer.from(cleanB64, 'base64'));
+          storedFilePath = safeFileName;
+        }
+
+        savedDoc = {
+          ...prev,
+          ...doc,
+          id: prev.id,
+          fileHash,
+          storedFilePath,
+          version: nextVersion,
+          versionHistory: [versionEntry, ...prevHistory].slice(0, 20),
+          uploadedAt: Date.now()
+        };
+        docs[existingIdx] = savedDoc;
+      } else {
+        const docId = doc.id || `DOC_${Date.now()}`;
+        let storedFilePath = doc.storedFilePath;
+        if (fileBase64 && typeof fileBase64 === 'string') {
+          ensureLegalStorageReady();
+          const cleanB64 = fileBase64.includes(',') ? fileBase64.split(',')[1] : fileBase64;
+          const ext = path.extname(doc.fileName || '') || '.bin';
+          const safeFileName = `${docId}_v1${ext.replace(/[^a-zA-Z0-9.]/g, '')}`;
+          fs.writeFileSync(path.join(legalFilesDir, safeFileName), Buffer.from(cleanB64, 'base64'));
+          storedFilePath = safeFileName;
+        }
+
+        savedDoc = {
+          ...doc,
+          id: docId,
+          fileHash,
+          storedFilePath,
+          validityStatus: doc.validityStatus || 'ACTIVE',
+          version: doc.version || 1,
+          versionHistory: doc.versionHistory || [],
+          uploadedAt: doc.uploadedAt || Date.now()
+        };
+        docs.unshift(savedDoc);
+      }
+
+      writeLegalDb(docs);
+      return res.json({ success: true, document: savedDoc, isUpdate: existingIdx >= 0 });
+    } catch (err: any) {
+      console.error('[LegalDB] Upsert error:', err);
+      return res.status(500).json({ error: err?.message || 'Lỗi lưu văn bản vào Legal DB.' });
+    }
+  });
+
+  // POST /api/legal-docs/import-bundle – batch merge backup JSON bundle
+  app.post("/api/legal-docs/import-bundle", (req, res) => {
+    try {
+      const incoming = Array.isArray(req.body?.documents) ? req.body.documents : [];
+      if (incoming.length === 0) {
+        return res.status(400).json({ error: 'Gói dữ liệu không chứa văn bản nào.' });
+      }
+      const docs = readLegalDb();
+      let inserted = 0;
+      let updated = 0;
+
+      for (const item of incoming) {
+        if (!item?.title) continue;
+        const norm = normalizeDocNum(item.documentNumber);
+        const idx = docs.findIndex((d: any) =>
+          (item.id && d.id === item.id) || (norm && normalizeDocNum(d.documentNumber) === norm)
+        );
+        if (idx >= 0) {
+          docs[idx] = { ...docs[idx], ...item, id: docs[idx].id };
+          updated++;
+        } else {
+          docs.unshift({ ...item, id: item.id || `DOC_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` });
+          inserted++;
+        }
+      }
+
+      writeLegalDb(docs);
+      return res.json({ success: true, inserted, updated, total: docs.length, documents: docs });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Lỗi nhập gói Backup Kho Luật.' });
+    }
+  });
+
+  // GET /api/legal-docs/export-bundle – export full legal database as JSON
+  app.get("/api/legal-docs/export-bundle", (_req, res) => {
+    const docs = readLegalDb();
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="bti2026_legal_db_${new Date().toISOString().slice(0, 10)}.json"`);
+    res.send(JSON.stringify({ exportedAt: new Date().toISOString(), count: docs.length, documents: docs }, null, 2));
+  });
+
+  // GET /api/legal-docs/:id/file – download original uploaded file from Vault
+  app.get("/api/legal-docs/:id/file", (req, res) => {
+    const docs = readLegalDb();
+    const doc = docs.find((d: any) => d.id === req.params.id);
+    if (!doc || !doc.storedFilePath) {
+      return res.status(404).json({ error: 'Không tìm thấy tệp gốc trong kho lưu trữ.' });
+    }
+    const safeName = path.basename(doc.storedFilePath);
+    const fullPath = path.join(legalFilesDir, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).json({ error: 'Tệp vật lý không tồn tại trên máy chủ.' });
+    }
+    return res.download(fullPath, doc.fileName || safeName);
+  });
+
+  // DELETE /api/legal-docs/:id – remove document and attached file
+  app.delete("/api/legal-docs/:id", (req, res) => {
+    const docs = readLegalDb();
+    const target = docs.find((d: any) => d.id === req.params.id);
+    if (!target) {
+      return res.status(404).json({ error: 'Không tìm thấy văn bản.' });
+    }
+    if (target.storedFilePath) {
+      const safeName = path.basename(target.storedFilePath);
+      const fullPath = path.join(legalFilesDir, safeName);
+      if (fs.existsSync(fullPath)) {
+        try { fs.unlinkSync(fullPath); } catch {}
+      }
+    }
+    const remaining = docs.filter((d: any) => d.id !== req.params.id);
+    writeLegalDb(remaining);
+    return res.json({ success: true, remaining: remaining.length });
+  });
+
+  // POST /api/legal-docs/fetch-url – server-side fetch of legal webpage text (avoids browser CORS)
+  app.post("/api/legal-docs/fetch-url", async (req, res) => {
+    try {
+      const { url } = req.body || {};
+      if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
+        return res.status(400).json({ error: 'URL không hợp lệ (cần bắt đầu bằng http:// hoặc https://).' });
+      }
+      const resp = await fetch(url.trim(), {
+        headers: { 'User-Agent': 'BTI2026-LegalIngestor/1.0' }
+      });
+      if (!resp.ok) {
+        return res.status(400).json({ error: `Không thể tải URL (HTTP ${resp.status}).` });
+      }
+      const htmlOrText = await resp.text();
+      const plainText = htmlOrText
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return res.json({ success: true, text: plainText.slice(0, 30000), length: plainText.length });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Lỗi tải nội dung từ URL.' });
+    }
+  });
+
+  // POST /api/legal-docs/check-validity – Auto-lookup legal effectiveness & amendments via Gemini + Google Search Grounding
+  app.post("/api/legal-docs/check-validity", async (req, res) => {
+    try {
+      const { id, documentNumber, title, issuedDate } = req.body || {};
+      const apiKey = getEffectiveApiKey(req);
+      if (!apiKey) {
+        return res.status(400).json({ error: 'Chưa cấu hình Gemini API Key để tra cứu hiệu lực.' });
+      }
+      if (!documentNumber && !title) {
+        return res.status(400).json({ error: 'Cần cung cấp số hiệu hoặc tên văn bản để tra cứu.' });
+      }
+
+      const ai = new GoogleGenAI({ apiKey });
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const prompt = `Hôm nay là ${todayStr}. Hãy sử dụng Google Search để tra cứu tình trạng hiệu lực pháp luật Việt Nam mới nhất (tính đến 2025-2026) của văn bản sau:
+- Số hiệu: "${documentNumber || 'Không rõ'}"
+- Tên văn bản: "${title || ''}"
+- Ngày ban hành: "${issuedDate || 'Không rõ'}"
+
+Lưu ý các mốc luật mới tại Việt Nam: Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP thay thế NĐ 13/2023/NĐ-CP; Luật An ninh mạng 116/2025/QH15 & NĐ 333/2026/NĐ-CP thay thế Luật ANM 2018; Luật Trí tuệ nhân tạo 134/2025/QH15; Luật Giao dịch điện tử 20/2023/QH15 thay thế Luật 2005; NĐ 147/2024/NĐ-CP thay thế NĐ 72/2013/NĐ-CP.
+
+Trả về JSON thuần (không bọc markdown) theo cấu trúc:
+{
+  "status": "ACTIVE" | "AMENDED" | "REPLACED" | "EXPIRED" | "NOT_YET_EFFECTIVE",
+  "replacedBy": "Số hiệu/tên văn bản thay thế nếu REPLACED hoặc EXPIRED, ngược lại để rỗng",
+  "amendedBy": ["Danh sách văn bản sửa đổi bổ sung nếu AMENDED"],
+  "notes": "Giải thích ngắn gọn tình trạng hiệu lực và mốc thời gian có hiệu lực/hết hiệu lực"
+}`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+          tools: [{ googleSearch: {} }]
+        }
+      });
+
+      const raw = (response.text || '{}').replace(/```json|```/g, '').trim();
+      let parsed: any = {};
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        parsed = { status: 'ACTIVE', notes: raw.slice(0, 400) };
+      }
+
+      const chunks = (response as any)?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks
+        .map((c: any) => c?.web)
+        .filter((w: any) => w?.uri)
+        .slice(0, 5)
+        .map((w: any) => ({ title: w.title || w.uri, url: w.uri }));
+
+      const validityResult = {
+        status: parsed.status || 'ACTIVE',
+        checkedAt: Date.now(),
+        replacedBy: parsed.replacedBy || undefined,
+        amendedBy: Array.isArray(parsed.amendedBy) ? parsed.amendedBy : [],
+        notes: parsed.notes || 'Đã đối soát hiệu lực pháp luật.',
+        sources
+      };
+
+      // Persist validity status into Server Legal DB if id matches
+      if (id) {
+        const docs = readLegalDb();
+        const idx = docs.findIndex((d: any) => d.id === id);
+        if (idx >= 0) {
+          docs[idx] = {
+            ...docs[idx],
+            validityStatus: validityResult.status,
+            replacedBy: validityResult.replacedBy,
+            amendedBy: validityResult.amendedBy,
+            lastValidityCheck: validityResult
+          };
+          writeLegalDb(docs);
+        }
+      }
+
+      return res.json({ success: true, result: validityResult });
+    } catch (err: any) {
+      console.error('[LegalDB] Validity check error:', err);
+      return res.status(500).json({ error: err?.message || 'Lỗi tra cứu hiệu lực văn bản.' });
     }
   });
 

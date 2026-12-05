@@ -276,7 +276,13 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
       } : undefined,
       approval_status: questionBankManager.canAutoApprove() ? 'APPROVED' : 'PENDING_REVIEW',
       created_by: `Trợ lý AI (${questionBankManager.getCurrentUser().name})`,
-      created_at: Date.now()
+      created_at: Date.now(),
+      ai_disclosure: {
+        isAiAssisted: true,
+        model: 'Gemini AI Studio',
+        generatedAt: new Date().toISOString(),
+        lawRef: 'Luật Trí tuệ nhân tạo 134/2025/QH15 (Điều 11)'
+      }
     };
   };
 

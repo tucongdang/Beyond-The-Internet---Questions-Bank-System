@@ -174,6 +174,23 @@ export interface QuestionItem {
   is_sealed?: boolean;
   seal_id?: string;
   item_flaw_flags?: string[];
+
+  // Multi-language AI Translation & Luật AI 134/2025/QH15 Disclosure
+  translations?: Record<string, QuestionTranslation>;
+  ai_disclosure?: AiDisclosureMeta;
+}
+
+export interface QuestionTranslation {
+  question_text: string;
+  options: Record<string, string>;
+  explanation?: string;
+}
+
+export interface AiDisclosureMeta {
+  isAiAssisted: boolean;
+  model?: string;
+  generatedAt?: string;
+  lawRef?: string;
 }
 
 export interface CustomCategory {
@@ -323,7 +340,7 @@ export interface BankGapAnalysisResult {
 export interface ItemFlawReport {
   questionId: string;
   questionText: string;
-  flawType: 'LENGTH_BIAS' | 'CLUE_LEAK' | 'DEAD_DISTRACTOR' | 'KEY_IMBALANCE' | 'DEPRECATED_LEGAL' | 'TERMINOLOGY_ISSUE';
+  flawType: 'LENGTH_BIAS' | 'CLUE_LEAK' | 'DEAD_DISTRACTOR' | 'KEY_IMBALANCE' | 'DEPRECATED_LEGAL' | 'TERMINOLOGY_ISSUE' | 'SENSITIVE_CONTENT';
   severity: 'INFO' | 'WARNING' | 'CRITICAL';
   details: string;
   suggestedFix?: string;
@@ -397,6 +414,31 @@ export interface AdminUser {
   lastActive?: number;
 }
 
+export type LegalValidityStatus =
+  | 'ACTIVE'
+  | 'AMENDED'
+  | 'REPLACED'
+  | 'EXPIRED'
+  | 'NOT_YET_EFFECTIVE';
+
+export interface LegalDocumentVersion {
+  version: number;
+  updatedAt: number;
+  updatedBy: string;
+  changeNote: string;
+  fileHash?: string;
+  summarySnapshot?: string;
+}
+
+export interface LegalValidityCheckResult {
+  status: LegalValidityStatus;
+  checkedAt: number;
+  replacedBy?: string;
+  amendedBy?: string[];
+  notes: string;
+  sources?: Array<{ title: string; url: string }>;
+}
+
 export interface LegalDocument {
   id: string;
   title: string;
@@ -415,6 +457,17 @@ export interface LegalDocument {
   fileSize?: number;
   uploadedAt: number;
   uploadedBy?: string;
+
+  // Continuous Ingestion, Versioning & Validity Tracking
+  validityStatus?: LegalValidityStatus;
+  replacedBy?: string;
+  amendedBy?: string[];
+  fileHash?: string;
+  storedFilePath?: string;
+  sourceUrl?: string;
+  version?: number;
+  versionHistory?: LegalDocumentVersion[];
+  lastValidityCheck?: LegalValidityCheckResult;
 }
 
 export interface ScenarioBranch {

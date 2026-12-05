@@ -1,5 +1,6 @@
 import { QuestionItem, ItemFlawReport } from '../types';
 import { questionBankManager } from './questionBankManager';
+import { checkContentCompliance } from '../utils/vnLawCompliance';
 
 interface TerminologyReplacement {
   regex: RegExp;
@@ -31,6 +32,16 @@ const DEPRECATED_LAWS = [
     regex: /Nghị định (?:số )?72\/2013\/NĐ-CP/gi,
     replacement: 'Nghị định 147/2024/NĐ-CP (thay thế Nghị định 72/2013/NĐ-CP từ tháng 12/2024)',
     lawName: 'Nghị định 72/2013/NĐ-CP (được thay thế bởi NĐ 147/2024/NĐ-CP)'
+  },
+  {
+    regex: /Nghị định (?:số )?13\/2023\/NĐ-CP/gi,
+    replacement: 'Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 & Nghị định 356/2025/NĐ-CP (hiệu lực từ 01/01/2026)',
+    lawName: 'Nghị định 13/2023/NĐ-CP (đã được thay thế bởi Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP)'
+  },
+  {
+    regex: /Luật An ninh mạng (?:năm )?2018|24\/2018\/QH14/gi,
+    replacement: 'Luật An ninh mạng số 116/2025/QH15 & Nghị định 333/2026/NĐ-CP',
+    lawName: 'Luật An ninh mạng 2018 (đã được thay thế bởi Luật 116/2025/QH15)'
   }
 ];
 
@@ -56,6 +67,26 @@ export const regulatoryLinterService = {
       }
     });
 
+    // 1b. Dynamic check against Legal Documents Database (EXPIRED / REPLACED laws)
+    const dbDocs = questionBankManager.getDocuments();
+    for (const doc of dbDocs) {
+      if ((doc.validityStatus === 'EXPIRED' || doc.validityStatus === 'REPLACED') && doc.documentNumber) {
+        const docNumClean = doc.documentNumber.trim();
+        if (docNumClean.length >= 4 && fullText.toLowerCase().includes(docNumClean.toLowerCase())) {
+          flaws.push({
+            questionId: q.id,
+            questionText: q.question_text,
+            flawType: 'DEPRECATED_LEGAL',
+            severity: 'CRITICAL',
+            details: `Văn bản "${docNumClean} - ${doc.title}" trong Kho Luật đã được đánh dấu ${doc.validityStatus === 'REPLACED' ? 'BỊ THAY THẾ' : 'HẾT HIỆU LỰC'}.`,
+            suggestedFix: doc.replacedBy
+              ? `Cập nhật căn cứ pháp lý sang: ${doc.replacedBy}.`
+              : 'Kiểm tra lại hiệu lực văn bản trong Thư viện Pháp lý.'
+          });
+        }
+      }
+    }
+
     // 2. Check Non-standard Tech Terminology
     TERMINOLOGY_RULES.forEach(rule => {
       const match = fullText.match(rule.regex);
@@ -70,6 +101,19 @@ export const regulatoryLinterService = {
         });
       }
     });
+
+    // 3. Check VN Law 2025-2026 Compliance (PII Leak, Cyber Security, Profanity)
+    const compliance = checkContentCompliance(fullText, 'QUESTION_BANK');
+    if (!compliance.isSafe) {
+      flaws.push({
+        questionId: q.id,
+        questionText: q.question_text,
+        flawType: compliance.category === 'PERSONAL_DATA_LEAK' ? 'DEPRECATED_LEGAL' : 'SENSITIVE_CONTENT',
+        severity: compliance.severity === 'BLOCKED' ? 'CRITICAL' : 'WARNING',
+        details: compliance.reasonVi || 'Phát hiện nội dung cần rà soát theo Luật 91/2025/QH15 & Luật ANM 116/2025/QH15.',
+        suggestedFix: 'Ẩn danh dữ liệu cá nhân hoặc điều chỉnh ngôn từ chuẩn mực học đường.'
+      });
+    }
 
     return flaws;
   },

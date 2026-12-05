@@ -19,6 +19,9 @@ import { FontSettingsModal } from './components/FontSettingsModal';
 import { GeminiAiStudioModal, GeminiStudioTabKey } from './components/gemini/GeminiAiStudioModal';
 import { AllInOneAuthoringSuiteModal } from './components/questionBank/AllInOneAuthoringSuiteModal';
 import { AppFooter } from './components/AppFooter';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { LegalTrustModal } from './components/LegalTrustModal';
+import { PolicyTab } from './components/PolicyPage';
 import { PasswordGate } from './components/PasswordGate';
 import { AdminUser, AppUser, DashboardActionType, MainTab, TECHNICAL_ROLES } from './types';
 import { questionBankManager } from './services/questionBankManager';
@@ -115,6 +118,14 @@ export default function App() {
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isGeminiStudioOpen, setIsGeminiStudioOpen] = useState<boolean>(false);
   const [isAuthoringSuiteOpen, setIsAuthoringSuiteOpen] = useState<boolean>(false);
+  const [legalTrustModal, setLegalTrustModal] = useState<{ isOpen: boolean; tab: PolicyTab }>({
+    isOpen: false,
+    tab: 'TERMS'
+  });
+
+  const handleOpenPolicy = useCallback((tab: PolicyTab = 'TERMS') => {
+    setLegalTrustModal({ isOpen: true, tab });
+  }, []);
   const [geminiStudioTab, setGeminiStudioTab] = useState<GeminiStudioTabKey>('CHAT');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState<boolean>(false);
@@ -266,12 +277,9 @@ export default function App() {
 
   if (!isAdminAuthenticated) {
     return (
-      <div className="min-h-[100dvh] h-[100dvh] overflow-hidden bg-[#190839] text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-theme-accent selection:text-[#190839] relative z-0">
-        <div className="fixed inset-0 z-[-3] bg-gradient-to-b from-[#0D0420] via-[#190839] to-[#0D0420]">
-          <div className="absolute -top-[20%] left-1/4 w-[60vw] h-[40vw] bg-[#8B5CF6]/15 rounded-full blur-[160px] pointer-events-none" />
-          <div className="absolute top-1/2 -right-[10%] w-[50vw] h-[50vw] bg-[#E39A96]/10 rounded-full blur-[160px] pointer-events-none" />
-        </div>
-        <div className="fixed inset-0 z-[-1] opacity-25 pointer-events-none bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]" />
+      <div className="min-h-[100dvh] h-[100dvh] overflow-hidden bg-[#0D0420] text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-theme-accent selection:text-[#190839] relative z-0">
+        <div className="fixed inset-0 z-[-3] bg-[radial-gradient(ellipse_at_top,_rgba(58,24,112,0.45)_0%,_#14062E_45%,_#0D0420_100%)]" />
+        <div className="fixed inset-0 z-[-1] opacity-20 pointer-events-none bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]" />
 
         <PasswordGate
           isAuthenticated={isAdminAuthenticated}
@@ -280,23 +288,26 @@ export default function App() {
         >
           {null}
         </PasswordGate>
+
+        <CookieConsentBanner onOpenPolicy={handleOpenPolicy} />
+        <LegalTrustModal
+          isOpen={legalTrustModal.isOpen}
+          onClose={() => setLegalTrustModal((prev) => ({ ...prev, isOpen: false }))}
+          initialTab={legalTrustModal.tab}
+        />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] h-[100dvh] overflow-hidden bg-[#190839] text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-theme-accent selection:text-[#190839] relative z-0">
-      {/* Ambient Background */}
+    <div className="min-h-[100dvh] h-[100dvh] overflow-hidden bg-[#0D0420] text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-theme-accent selection:text-[#190839] relative z-0">
+      {/* Clean Fluent Mica Background */}
       {isWorkspaceHighContrast ? (
         <div className="fixed inset-0 z-[-3] bg-black" />
       ) : (
         <>
-          <div className="fixed inset-0 z-[-3] bg-gradient-to-b from-[#0D0420] via-[#190839] to-[#0D0420]">
-            <div className="absolute -top-[20%] left-1/4 w-[60vw] h-[40vw] bg-[#8B5CF6]/15 rounded-full blur-[160px] pointer-events-none" />
-            <div className="absolute top-1/2 -right-[10%] w-[50vw] h-[50vw] bg-[#E39A96]/10 rounded-full blur-[160px] pointer-events-none" />
-            <div className="absolute -bottom-[20%] left-1/3 w-[50vw] h-[40vw] bg-[#3B82F6]/10 rounded-full blur-[160px] pointer-events-none" />
-          </div>
-          <div className="fixed inset-0 z-[-1] opacity-25 pointer-events-none bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]" />
+          <div className="fixed inset-0 z-[-3] bg-[radial-gradient(ellipse_at_top,_rgba(58,24,112,0.42)_0%,_#14062E_48%,_#0D0420_100%)]" />
+          <div className="fixed inset-0 z-[-1] opacity-20 pointer-events-none bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]" />
         </>
       )}
 
@@ -320,6 +331,7 @@ export default function App() {
           onOpenUserRoles={() => setIsUserRolesOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenFontModal={() => setIsFontModalOpen(true)}
+          onOpenPolicy={handleOpenPolicy}
         />
       )}
 
@@ -359,6 +371,7 @@ export default function App() {
           {!isFocusMode && (
             <AppFooter
               onOpenLegalDocs={() => setActiveTab('LEGAL_DOCS')}
+              onOpenPolicy={handleOpenPolicy}
               onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
             />
           )}
@@ -458,6 +471,12 @@ export default function App() {
 
       <FluentTooltip />
       <GlobalAppToastContainer />
+      <CookieConsentBanner onOpenPolicy={handleOpenPolicy} />
+      <LegalTrustModal
+        isOpen={legalTrustModal.isOpen}
+        onClose={() => setLegalTrustModal((prev) => ({ ...prev, isOpen: false }))}
+        initialTab={legalTrustModal.tab}
+      />
     </div>
   );
 }
