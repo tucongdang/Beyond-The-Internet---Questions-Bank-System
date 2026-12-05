@@ -93,30 +93,29 @@ const SetupScreen: React.FC<{
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 animate-fadeIn">
-      {/* Header Banner - Fluent 2 Mica Card */}
-      <div className="fluent-box p-6 rounded-[8px] relative overflow-hidden text-center space-y-2.5">
-        <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center mx-auto text-emerald-300 shadow-lg shadow-emerald-950/40">
-          <PlayCircle className="w-6 h-6 text-emerald-400" />
+      {/* Header Banner */}
+      <div className="fluent-box p-6 rounded-[6px] relative overflow-hidden text-center space-y-2.5">
+        <div className="w-11 h-11 rounded-[6px] bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mx-auto text-emerald-300">
+          <PlayCircle className="w-5 h-5 text-emerald-400" />
         </div>
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold uppercase tracking-wider mb-1">
-            <Sparkles className="w-3 h-3 text-amber-300" />
-            <span>Môi Trường Luyện Tập Chuẩn BTI 2026</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">Chế Độ Thi Thử Năng Lực Số</h2>
-          <p className="text-xs text-white/60 max-w-lg mx-auto font-sans">
+          <p className="text-xs text-emerald-300/90 font-semibold mb-1">
+            Môi trường luyện tập · Chuẩn BTI 2026
+          </p>
+          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Chế Độ Thi Thử Năng Lực Số</h2>
+          <p className="text-xs text-white/65 max-w-lg mx-auto">
             Đánh giá toàn diện 6 Miền năng lực theo Thông tư 02/2025/TT-BGDĐT. Trích xuất câu hỏi ngẫu nhiên từ ngân hàng đã thẩm định.
           </p>
         </div>
       </div>
 
-      {/* Domain Selection - Fluent 2 Interactive Cards */}
-      <div className="fluent-box p-5 rounded-[8px] space-y-3.5">
+      {/* Domain Selection */}
+      <div className="fluent-box p-5 rounded-[6px] space-y-3.5">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-purple-400" />
-            <span className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
-              1. Chọn Miền Năng Lực Số ({config.domains.length}/6)
+            <span className="text-sm font-bold text-white">
+              1. Chọn Miền Năng Lực Số <span className="font-mono tabular-nums text-xs text-theme-accent">({config.domains.length}/6)</span>
             </span>
           </div>
           <button
@@ -126,7 +125,7 @@ const SetupScreen: React.FC<{
               soundFx.playClick();
               setConfig(prev => ({ ...prev, domains: [...ALL_DOMAINS] })); 
             }}
-            className="text-[11px] font-mono text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/60 px-2.5 py-1 rounded-[4px] border border-purple-500/30 transition cursor-pointer"
+            className="text-xs text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/60 px-2.5 py-1 rounded-[4px] border border-purple-500/30 transition cursor-pointer"
           >
             Chọn tất cả
           </button>
@@ -142,9 +141,9 @@ const SetupScreen: React.FC<{
                 key={d}
                 type="button"
                 onClick={() => toggleDomain(d)}
-                className={`p-3 rounded-[6px] border text-left transition-all duration-200 cursor-pointer flex items-start gap-2.5 relative overflow-hidden select-none active:scale-[0.985] ${
+                className={`p-3 rounded-[6px] border text-left transition-colors cursor-pointer flex items-start gap-2.5 relative overflow-hidden select-none ${
                   selected
-                    ? `${palette.bg} ${palette.border} text-white shadow-md ring-1 ring-white/10`
+                    ? `${palette.bg} ${palette.border} text-white ring-1 ring-white/10`
                     : 'bg-black/30 border-white/10 text-white/50 hover:bg-white/5 hover:border-white/20'
                 }`}
               >
@@ -154,10 +153,10 @@ const SetupScreen: React.FC<{
                   {selected && <Check className="w-3 h-3 stroke-[3]" />}
                 </div>
                 <div className="min-w-0">
-                  <div className={`text-[10.5px] font-mono font-bold tracking-tight ${selected ? palette.text : 'text-white/60'}`}>
+                  <div className={`text-[11px] font-mono font-bold tracking-tight ${selected ? palette.text : 'text-white/60'}`}>
                     {info.code}
                   </div>
-                  <div className="text-xs font-sans leading-snug line-clamp-1 mt-0.5 text-white/90">
+                  <div className="text-xs leading-snug line-clamp-1 mt-0.5 text-white/90">
                     {info.name}
                   </div>
                 </div>
@@ -167,18 +166,18 @@ const SetupScreen: React.FC<{
         </div>
       </div>
 
-      {/* Config Options - Fluent 2 Segmented Controls */}
-      <div className="fluent-box p-5 rounded-[8px] space-y-4">
+      {/* Config Options */}
+      <div className="fluent-box p-5 rounded-[6px] space-y-4">
         <div className="flex items-center gap-2 pb-2.5 border-b border-white/10">
           <Target className="w-4 h-4 text-amber-400" />
-          <span className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
+          <span className="text-sm font-bold text-white">
             2. Thiết Lập Bài Thi
           </span>
         </div>
 
         {/* Question count */}
         <div className="space-y-1.5">
-          <label className="text-[11px] font-mono text-white/70 uppercase tracking-wider block">
+          <label className="text-xs font-semibold text-white/75 block">
             Quy mô bộ đề
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -333,24 +332,24 @@ const ExamScreen: React.FC<{
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 animate-fadeIn">
-      {/* Top Command Bar - Fluent 2 Acrylic Header */}
-      <div className="fluent-box px-4 py-2.5 rounded-[8px] flex flex-wrap items-center justify-between gap-3 shadow-md">
+      {/* Top Command Bar */}
+      <div className="fluent-box px-4 py-2.5 rounded-[6px] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {/* Countdown Clock */}
-          <div className={`px-3 py-1 rounded-[4px] font-mono font-bold text-sm flex items-center gap-1.5 transition-colors ${
+          <div className={`px-3 py-1 rounded-[4px] font-mono tabular-nums font-bold text-sm flex items-center gap-1.5 transition-colors ${
             isLowTime 
-              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
+              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/50' 
               : 'bg-black/50 text-white border border-white/15'
           }`}>
             <Clock className="w-3.5 h-3.5 text-amber-300" />
             <span>{formatTime(timeLeft)}</span>
           </div>
 
-          <div className="text-xs font-mono text-white/70">
-            Câu <strong className="text-white font-bold">{currentIndex + 1}</strong> / {questions.length}
+          <div className="text-xs text-white/75">
+            Câu <strong className="text-white font-mono tabular-nums font-bold">{currentIndex + 1}</strong> / <span className="font-mono tabular-nums">{questions.length}</span>
           </div>
 
-          <div className="hidden sm:inline-flex text-xs font-mono text-emerald-300 bg-emerald-950/40 px-2 py-0.5 rounded-[4px] border border-emerald-500/30">
+          <div className="hidden sm:inline-flex text-xs font-mono tabular-nums text-emerald-300 bg-emerald-950/40 px-2 py-0.5 rounded-[4px] border border-emerald-500/30">
             {answeredCount}/{questions.length} đã chọn
           </div>
         </div>
@@ -365,28 +364,28 @@ const ExamScreen: React.FC<{
         </button>
       </div>
 
-      {/* Domain & Cognitive Level Metadata Pills */}
+      {/* Domain & Cognitive Level Metadata */}
       {q.digital_competency_domain && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-mono text-purple-300 bg-purple-950/40 px-2.5 py-0.5 rounded-[4px] border border-purple-500/30">
+        <div className="flex items-center gap-2 flex-wrap text-[11px] text-white/75">
+          <span className="font-mono text-purple-300 bg-purple-950/40 px-2 py-0.5 rounded-[4px] border border-purple-500/30">
             {DIGITAL_COMPETENCY_DOMAINS[q.digital_competency_domain]?.code} — {DIGITAL_COMPETENCY_DOMAINS[q.digital_competency_domain]?.name}
           </span>
           {q.cognitive_level && (
-            <span className="text-[11px] font-mono text-amber-300 bg-amber-950/40 px-2 py-0.5 rounded-[4px] border border-amber-500/30">
+            <span className="text-amber-300 bg-amber-950/40 px-2 py-0.5 rounded-[4px] border border-amber-500/30">
               {q.cognitive_level.replace(/_/g, ' ')}
             </span>
           )}
           {q.round_name && (
-            <span className="text-[11px] font-mono text-white/50 bg-white/5 px-2 py-0.5 rounded-[4px] border border-white/10">
-              {q.round_name}
+            <span className="text-white/60">
+              · {q.round_name}
             </span>
           )}
         </div>
       )}
 
-      {/* Main Question Card - Fluent 2 Question Surface */}
-      <div className="fluent-question-box p-6 rounded-[8px] space-y-5">
-        <p className="text-base sm:text-lg font-bold text-white leading-relaxed font-sans">
+      {/* Main Question Card */}
+      <div className="fluent-question-box p-6 rounded-[6px] space-y-5">
+        <p className="text-base sm:text-lg font-bold text-white leading-relaxed">
           {q.question_text}
         </p>
 
@@ -533,26 +532,26 @@ const ExamScreen: React.FC<{
         )}
       </div>
 
-      {/* Submit Confirmation Dialog - Fluent 2 Overlay */}
+      {/* Submit Confirmation Dialog */}
       {showConfirm && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="fluent-box p-6 rounded-[8px] max-w-sm w-full space-y-4 shadow-2xl border border-white/20">
+        <div className="fluent-dialog-overlay animate-fadeIn">
+          <div className="fluent-dialog max-w-sm w-full p-5 space-y-4">
             <div className="text-center space-y-2">
-              <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/30 flex items-center justify-center mx-auto text-amber-300">
+              <div className="w-10 h-10 rounded-[6px] bg-amber-500/20 border border-amber-400/30 flex items-center justify-center mx-auto text-amber-300">
                 <AlertTriangle className="w-5 h-5 text-amber-400" />
               </div>
-              <h3 className="text-base font-black text-white">Xác nhận nộp bài?</h3>
+              <h3 className="text-base font-bold text-white">Xác nhận nộp bài?</h3>
               {unanswered > 0 ? (
-                <p className="text-xs text-amber-300 font-sans">
-                  Bạn còn <strong>{unanswered}</strong> câu chưa điền đáp án.
+                <p className="text-xs text-amber-300">
+                  Bạn còn <strong className="font-mono tabular-nums">{unanswered}</strong> câu chưa điền đáp án.
                 </p>
               ) : (
-                <p className="text-xs text-emerald-300 font-sans">
-                  Bạn đã hoàn thành toàn bộ <strong>{questions.length}</strong> câu hỏi!
+                <p className="text-xs text-emerald-300">
+                  Bạn đã hoàn thành toàn bộ <strong className="font-mono tabular-nums">{questions.length}</strong> câu hỏi!
                 </p>
               )}
-              <div className="text-[11px] text-white/50 font-mono">
-                Thời gian còn lại: <strong className="text-white">{formatTime(timeLeft)}</strong>
+              <div className="text-xs text-white/60">
+                Thời gian còn lại: <strong className="text-white font-mono tabular-nums">{formatTime(timeLeft)}</strong>
               </div>
             </div>
 
@@ -560,7 +559,7 @@ const ExamScreen: React.FC<{
               <button
                 type="button"
                 onClick={() => { vibrateTap(); setShowConfirm(false); }}
-                className="fluent-btn-secondary flex-1 py-2 text-xs font-mono cursor-pointer"
+                className="fluent-btn-secondary flex-1 py-2 text-xs cursor-pointer"
               >
                 Tiếp tục làm
               </button>
@@ -571,7 +570,7 @@ const ExamScreen: React.FC<{
                   setShowConfirm(false); 
                   onSubmit(timeLeft); 
                 }}
-                className="fluent-btn-primary flex-1 py-2 text-xs font-mono font-bold cursor-pointer"
+                className="fluent-btn-primary flex-1 py-2 text-xs font-semibold cursor-pointer"
               >
                 Nộp bài ngay
               </button>
@@ -636,39 +635,39 @@ const ResultsScreen: React.FC<{
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 animate-fadeIn">
-      {/* Score Header - Fluent 2 Trophy Card */}
-      <div className={`fluent-box p-6 rounded-[8px] text-center space-y-3 ${scoreBorder}`}>
-        <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto shadow-inner">
-          <Trophy className={`w-8 h-8 ${scoreColor}`} />
+      {/* Score Header */}
+      <div className={`fluent-box p-6 rounded-[6px] text-center space-y-3 ${scoreBorder}`}>
+        <div className="w-12 h-12 rounded-[6px] bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+          <Trophy className={`w-7 h-7 ${scoreColor}`} />
         </div>
         <div>
-          <div className={`text-5xl font-black tabular-nums tracking-tight ${scoreColor}`}>
+          <div className={`text-5xl font-bold font-mono tabular-nums tracking-tight ${scoreColor}`}>
             {correct}/{total}
           </div>
-          <div className="text-white/70 text-xs mt-1 font-mono uppercase tracking-wider">
-            {accuracy}% Chính Xác • {accuracy >= 70 ? 'ĐẠT CHUẨN NĂNG LỰC SỐ' : accuracy >= 50 ? 'MỨC TRUNG BÌNH' : 'CẦN CẢI THIỆN THÊM'}
+          <div className="text-white/75 text-xs mt-1 font-medium">
+            <span className="font-mono tabular-nums font-bold">{accuracy}%</span> chính xác · {accuracy >= 70 ? 'Đạt chuẩn năng lực số' : accuracy >= 50 ? 'Mức trung bình' : 'Cần cải thiện thêm'}
           </div>
         </div>
 
-        <div className="flex justify-center gap-6 text-xs font-mono text-white/60 pt-3 border-t border-white/10">
+        <div className="flex justify-center gap-6 text-xs text-white/65 pt-3 border-t border-white/10">
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-amber-400" />
-            <span>Thời gian: <strong className="text-white">{formatTime(timeTakenSeconds)}</strong></span>
+            <span>Thời gian: <strong className="text-white font-mono tabular-nums">{formatTime(timeTakenSeconds)}</strong></span>
           </span>
           <span className="flex items-center gap-1.5">
             <Target className="w-3.5 h-3.5 text-sky-400" />
-            <span>Độ phủ: <strong className="text-white">{config.domains.length} miền</strong></span>
+            <span>Độ phủ: <strong className="text-white font-mono tabular-nums">{config.domains.length} miền</strong></span>
           </span>
         </div>
       </div>
 
-      {/* Analytics Breakdown Grid - Fluent 2 Nested Boxes */}
+      {/* Analytics Breakdown Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Domain breakdown */}
-        <div className="fluent-box-nested p-4 rounded-[8px] space-y-3">
+        <div className="fluent-box-nested p-4 rounded-[6px] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-white/10">
             <Layers className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-bold text-white font-mono uppercase tracking-wide">
+            <span className="text-xs font-bold text-white">
               Theo Miền Năng Lực
             </span>
           </div>
@@ -679,8 +678,8 @@ const ResultsScreen: React.FC<{
               return (
                 <div key={d} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-white/80 font-sans">{DIGITAL_COMPETENCY_DOMAINS[d].code}</span>
-                    <span className={`font-mono font-bold ${pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-300' : 'text-rose-300'}`}>
+                    <span className="text-white/85">{DIGITAL_COMPETENCY_DOMAINS[d].code}</span>
+                    <span className={`font-mono tabular-nums font-bold ${pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-300' : 'text-rose-300'}`}>
                       {dc}/{dt} ({pct}%)
                     </span>
                   </div>
@@ -697,10 +696,10 @@ const ResultsScreen: React.FC<{
         </div>
 
         {/* Cognitive level breakdown */}
-        <div className="fluent-box-nested p-4 rounded-[8px] space-y-3">
+        <div className="fluent-box-nested p-4 rounded-[6px] space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-white/10">
             <Brain className="w-4 h-4 text-amber-400" />
-            <span className="text-xs font-bold text-white font-mono uppercase tracking-wide">
+            <span className="text-xs font-bold text-white">
               Theo Cấp Độ Nhận Thức
             </span>
           </div>
@@ -711,8 +710,8 @@ const ResultsScreen: React.FC<{
               return (
                 <div key={l} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-white/80 font-sans">{cogLabels[l]}</span>
-                    <span className={`font-mono font-bold ${pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-300' : 'text-rose-300'}`}>
+                    <span className="text-white/85">{cogLabels[l]}</span>
+                    <span className={`font-mono tabular-nums font-bold ${pct >= 70 ? 'text-emerald-300' : pct >= 50 ? 'text-amber-300' : 'text-rose-300'}`}>
                       {cc}/{ct} ({pct}%)
                     </span>
                   </div>
@@ -734,7 +733,7 @@ const ResultsScreen: React.FC<{
         <button
           type="button"
           onClick={() => { vibrateSuccess(); onRetry(); }}
-          className="fluent-btn-primary flex-1 py-2.5 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md"
+          className="fluent-btn-primary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <RotateCcw className="w-4 h-4 text-[#190839]" />
           <span>Luyện Tập Lại</span>
@@ -743,7 +742,7 @@ const ResultsScreen: React.FC<{
         <button
           type="button"
           onClick={() => { vibrateTap(); setShowReview(v => !v); }}
-          className="fluent-btn-secondary flex-1 py-2.5 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer"
+          className="fluent-btn-secondary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
         >
           <BookOpen className="w-4 h-4 text-amber-300" />
           <span>{showReview ? 'Ẩn Đáp Án Chi Tiết' : 'Xem Lại Đáp Án'}</span>
@@ -753,7 +752,7 @@ const ResultsScreen: React.FC<{
           <button
             type="button"
             onClick={() => { vibrateTap(); onClose(); }}
-            className="fluent-btn-secondary px-3.5 py-2.5 text-xs font-mono cursor-pointer"
+            className="fluent-btn-secondary px-3.5 py-2.5 text-xs cursor-pointer"
             title="Đóng chế độ thi thử"
           >
             <X className="w-4 h-4" />
@@ -764,7 +763,7 @@ const ResultsScreen: React.FC<{
       {/* Question Review Accordion */}
       {showReview && (
         <div className="space-y-3 pt-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-white font-mono uppercase tracking-wider pb-1">
+          <div className="flex items-center gap-2 text-xs font-bold text-white pb-1">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>Đối Chiếu Kết Quả Từng Câu</span>
           </div>
@@ -772,7 +771,7 @@ const ResultsScreen: React.FC<{
           {results.map(({ q, selected, isCorrect }, idx) => (
             <div
               key={q.id}
-              className={`fluent-box-nested p-4 rounded-[8px] space-y-2.5 border transition-all ${
+              className={`fluent-box-nested p-4 rounded-[6px] space-y-2.5 border transition-colors ${
                 isCorrect 
                   ? 'border-emerald-500/40 bg-emerald-950/15' 
                   : 'border-rose-500/40 bg-rose-950/15'

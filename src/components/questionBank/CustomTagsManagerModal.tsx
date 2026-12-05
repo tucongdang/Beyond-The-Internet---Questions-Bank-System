@@ -5,6 +5,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
 import { soundFx } from '../../services/audioEffects';
 import { TAG_COLOR_SCHEMES, getTagColorScheme, setTagColor } from '../../utils/tagColorUtils';
+import { notifyApp } from './QuestionBankToast';
 
 interface CustomTagsManagerModalProps {
   isOpen: boolean;
@@ -33,7 +34,7 @@ export const CustomTagsManagerModal: React.FC<CustomTagsManagerModalProps> = ({
     if (tags.includes(newTag.trim())) {
       vibrateError();
       soundFx.playError();
-      alert('Nhãn này đã tồn tại!');
+      notifyApp('Trùng tên nhãn', 'Nhãn này đã tồn tại trong danh sách.', 'warning');
       return;
     }
 
@@ -60,7 +61,7 @@ export const CustomTagsManagerModal: React.FC<CustomTagsManagerModalProps> = ({
     if (tags.includes(editValue.trim())) {
       vibrateError();
       soundFx.playError();
-      alert('Tên nhãn này đã tồn tại!');
+      notifyApp('Trùng tên nhãn', 'Tên nhãn này đã tồn tại.', 'warning');
       return;
     }
 

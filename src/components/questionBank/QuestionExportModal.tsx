@@ -16,9 +16,11 @@ import {
   GraduationCap,
   Sparkles,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Pin
 } from 'lucide-react';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 import { QuestionItem } from '../../types';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { soundFx } from '../../services/audioEffects';
@@ -54,6 +56,14 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
   onToast
 }) => {
   useLockBodyScroll(isOpen);
+  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
+  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
+    enabled: isOpen
+  });
+
+  React.useEffect(() => {
+    if (isOpen) resetPosition();
+  }, [isOpen, resetPosition]);
 
   // Active Tab: PDF vs JSON
   const [activeTab, setActiveTab] = useState<'PDF' | 'JSON'>('PDF');
@@ -240,7 +250,9 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
 
   return createPortal(
     <div 
-      className="fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
+      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md overflow-hidden modal-backdrop-isolated select-none font-sans ${
+        isAlwaysOnTop ? 'is-pinned' : ''
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="Xuất Dữ Liệu Ngân Hàng Câu Hỏi"
@@ -253,39 +265,66 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
       }}
     >
       <div 
+        ref={dialogRef}
+        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
         onClick={(e) => e.stopPropagation()}
-        className="fluent-dialog w-full max-w-4xl h-[92vh] max-h-[940px] flex flex-col rounded-[8px] bg-[#190839] text-[#F5EFF9] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden font-sans select-text"
+        className={`fluent-dialog w-full max-w-4xl h-[92vh] max-h-[940px] flex flex-col rounded-[6px] bg-[#190839] text-[#F5EFF9] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden font-sans select-text ${
+          isAlwaysOnTop ? 'is-pinned' : ''
+        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
+          snappedTo ? 'fluent-dialog-snapped' : ''
+        }`}
       >
         {/* Modal Header */}
-        <div className="fluent-dialog-header px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] text-[#190839] flex items-center justify-center font-bold shadow">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header px-5 py-3.5 flex items-center justify-between gap-3 shrink-0"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] text-[#190839] flex items-center justify-center font-bold shrink-0">
               <Download className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <div>
-              <h2 className="text-sm font-bold font-mono tracking-wide text-white flex items-center gap-2">
-                <span>XUẤT ĐỀ THI &amp; DỮ LIỆU CÂU HỎI (EXPORT HUB)</span>
-                <span className="fluent-badge fluent-badge-accent">
-                  BTI 2026
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold font-sans tracking-tight text-white flex items-center gap-2 flex-wrap">
+                <span>Xuất Đề Thi &amp; Dữ Liệu Câu Hỏi</span>
+                <span className="text-xs font-normal text-[#F7CAC9]">
+                  · BTI 2026
                 </span>
               </h2>
-              <p className="text-[11px] text-[#B6A6D8]">
+              <p className="text-[11px] text-[#B6A6D8] font-sans truncate">
                 Chia sẻ ngoại tuyến, in ấn đề thi chuẩn khảo thí (PDF) hoặc sao lưu dữ liệu ngân hàng đề (JSON)
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              onClose();
-            }}
-            className="fluent-dialog-close-btn"
-            title="Đóng (Esc)"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="fluent-dialog-header-actions shrink-0">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-label="Always on Top"
+              aria-pressed={isAlwaysOnTop}
+              onClick={() => {
+                vibrateTap();
+                setIsAlwaysOnTop(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
+              title="Ghim trên cùng (Always on Top)"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              aria-label="Đóng"
+              onClick={() => {
+                vibrateTap();
+                onClose();
+              }}
+              className="fluent-dialog-close-btn"
+              title="Đóng (Esc)"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Format Selector Tabs */}
@@ -691,9 +730,9 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
 
         {/* Modal Bottom Actions Footer */}
         <div className="fluent-dialog-footer px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Sẵn sàng xuất: <strong className="text-white tabular-nums">{targetQuestions.length}</strong> câu hỏi</span>
+          <div className="flex items-center gap-2 text-xs font-sans text-[#B6A6D8]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Sẵn sàng xuất: <strong className="text-white font-mono tabular-nums">{targetQuestions.length}</strong> câu hỏi</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap ml-auto">

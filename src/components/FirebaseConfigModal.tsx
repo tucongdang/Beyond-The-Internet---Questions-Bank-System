@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FirebaseConfig } from '../types';
 import { syncService } from '../services/syncService';
-import { Database, CheckCircle2, AlertTriangle, ExternalLink, X, Save, RefreshCw } from 'lucide-react';
+import { Database, CheckCircle2, AlertTriangle, ExternalLink, X, Save, RefreshCw, Pin } from 'lucide-react';
 import { soundFx } from '../services/audioEffects';
 import { vibrateSubmit, vibrateSuccess, vibrateError, vibrateTap } from '../utils/hapticUtils';
 import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../hooks/useFluentDialogDrag';
 
 interface FirebaseConfigModalProps {
   isOpen: boolean;
@@ -19,6 +20,8 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
   isConnected
 }) => {
   useLockBodyScroll(isOpen);
+  const { dialogRef, headerRef, isDragging, snappedTo } = useFluentDialogDrag({ enabled: isOpen });
+  const [isPinned, setIsPinned] = useState(false);
 
   const existingConfig = syncService.getFirebaseConfig();
   const [databaseURL, setDatabaseURL] = useState(existingConfig?.databaseURL || '');
@@ -76,36 +79,62 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
     >
       <div
         id="firebase-modal-card"
-        className="w-full max-w-lg fluent-card rounded-2xl border border-slate-700/80 shadow-2xl p-6 text-slate-100 relative overflow-hidden bg-slate-900/95 overscroll-contain select-text"
+        ref={dialogRef}
+        className={`fluent-dialog w-full max-w-lg fluent-card rounded-[6px] border border-slate-700/80 shadow-2xl p-6 text-slate-100 relative overflow-hidden bg-slate-900/95 overscroll-contain select-text ${isDragging ? 'is-dragging' : ''} ${snappedTo ? 'fluent-dialog-snapped' : ''} ${isPinned ? 'is-pinned' : ''}`}
+        data-pinned={isPinned ? 'true' : undefined}
       >
-        <div className="flex items-center justify-between pb-4 border-b border-slate-700/60">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header flex items-center justify-between pb-4 border-b border-slate-700/60"
+        >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#0078D4] text-white flex items-center justify-center border border-blue-400/30 shadow-sm">
+            <div className="w-10 h-10 rounded-[6px] bg-[#0078D4] text-white flex items-center justify-center border border-blue-400/30 shadow-sm">
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-white font-sans">
                 Cấu hình Firebase Realtime Database
               </h3>
-              <p className="text-[10px] uppercase font-mono text-slate-400 tracking-wider">
-                Node Cluster Sync • Stage &amp; Multi-client
+              <p className="text-xs font-sans text-slate-400">
+                Node Cluster Sync · Stage &amp; Multi-client
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="fluent-dialog-header-actions flex items-center gap-1.5">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-pressed={isPinned}
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setIsPinned(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isPinned ? 'active' : ''}`}
+              title={isPinned ? 'Bỏ ghim luôn trên cùng' : 'Ghim luôn trên cùng (Always on Top)'}
+              aria-label="Ghim cửa sổ luôn trên cùng"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              onClick={onClose}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Current status pill */}
-        <div className="my-4 p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between text-xs">
+        {/* Current status bar */}
+        <div className="my-4 p-3 rounded-[4px] bg-slate-800/60 border border-slate-700/80 flex items-center justify-between text-xs font-sans">
           <div className="flex items-center gap-2">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+              className={`w-2 h-2 rounded-full ${
+                isConnected ? 'bg-emerald-400' : 'bg-slate-500'
               }`}
             />
             <span className="font-medium text-slate-300">
@@ -117,7 +146,7 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
           {isConnected && (
             <button
               onClick={handleDisconnect}
-              className="text-rose-400 hover:text-rose-300 font-mono text-[11px] font-semibold"
+              className="text-rose-400 hover:text-rose-300 font-sans text-xs font-semibold cursor-pointer"
             >
               Ngắt kết nối
             </button>
@@ -126,7 +155,7 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
 
         {statusMsg && (
           <div
-            className={`p-3 mb-4 rounded-xl text-xs flex items-center gap-2 border ${
+            className={`p-3 mb-4 rounded-[4px] text-xs flex items-center gap-2 border font-sans ${
               statusMsg.type === 'success'
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                 : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -198,25 +227,25 @@ export const FirebaseConfigModal: React.FC<FirebaseConfigModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="fluent-btn-secondary px-4 py-2.5 text-xs font-mono"
+              className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold cursor-pointer"
             >
               Đóng
             </button>
             <button
               id="btn-save-firebase-config"
               type="submit"
-              className="fluent-btn-primary px-5 py-2.5 text-xs font-mono flex items-center gap-2"
+              className="fluent-btn-primary px-5 py-2 text-xs font-sans font-semibold flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" /> Lưu &amp; Kết nối
             </button>
           </div>
         </form>
 
-        <div className="mt-4 pt-3 border-t border-slate-700/60 text-[11px] text-slate-400">
+        <div className="mt-4 pt-3 border-t border-slate-700/60 text-[11px] text-slate-400 font-sans">
           <p className="font-semibold text-slate-300 mb-1">
             Gợi ý bảo mật Firebase Rules (Công khai đọc/ghi trong giờ phát sóng):
           </p>
-          <pre className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-700/60 font-mono text-[10px] text-emerald-400 overflow-x-auto">
+          <pre className="bg-slate-950/80 p-2.5 rounded-[4px] border border-slate-700/60 font-mono text-[10px] text-emerald-400 overflow-x-auto">
 {`{
   "rules": {
     "game_state": { ".read": true, ".write": true },

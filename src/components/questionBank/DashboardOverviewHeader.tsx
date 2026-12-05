@@ -336,19 +336,17 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
       {/* 1. Header Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#241148]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[4px] bg-theme-accent/20 border border-theme-accent/40 flex items-center justify-center text-theme-accent shadow-inner">
+          <div className="w-8 h-8 rounded-[4px] bg-theme-accent/20 border border-theme-accent/40 flex items-center justify-center text-theme-accent">
             <BarChart3 className="w-4 h-4 text-theme-accent" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white tracking-wide flex items-center gap-1.5 font-mono">
-                <span>Tổng Quan Cơ Cấu Ngân Hàng Đề</span>
-                <span className="fluent-badge fluent-badge-accent tabular-nums">
-                  {totalQuestions} Câu Hỏi
-                </span>
-              </h3>
-            </div>
-            <p className="text-[11px] text-[#B6A6D8] font-mono">
+            <h3 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+              <span>Tổng Quan Cơ Cấu Ngân Hàng Đề</span>
+              <span className="text-xs font-mono font-semibold text-theme-accent tabular-nums">
+                · {totalQuestions} câu
+              </span>
+            </h3>
+            <p className="text-xs text-[#B6A6D8]">
               Trực quan hóa thành phần theo Mức độ nhận thức (Độ khó) và Trạng thái kiểm duyệt
             </p>
           </div>
@@ -358,7 +356,7 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
         <div className="flex items-center gap-1.5 flex-wrap">
           {/* Active Filter Indicators */}
           {hasActiveFilters && (
-            <div className="flex items-center gap-1 bg-amber-500/15 border border-amber-500/35 px-2 py-1 rounded-[4px] text-[11px] text-amber-300 font-mono">
+            <div className="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/35 px-2.5 py-1 rounded-[4px] text-[11px] text-amber-300">
               <Filter className="w-3 h-3 text-amber-400" />
               <span>Đang lọc:</span>
               {currentFilterLevel !== 'ALL' && (
@@ -375,7 +373,7 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
                 <button
                   type="button"
                   onClick={onResetFilters}
-                  className="ml-1 hover:text-white underline text-[10px] cursor-pointer flex items-center gap-0.5"
+                  className="ml-1 hover:text-white underline text-[11px] cursor-pointer flex items-center gap-0.5"
                   title="Xóa tất cả bộ lọc"
                 >
                   <RotateCcw className="w-2.5 h-2.5" />
@@ -386,7 +384,7 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
           )}
 
           {/* Tab Selector */}
-          <div className="inline-flex rounded-[4px] bg-[#140827] p-0.5 border border-white/10 text-[11px] font-mono">
+          <div className="inline-flex rounded-[4px] bg-[#140827] p-0.5 border border-white/10 text-xs">
             <button
               type="button"
               id="tab-overview-combined"
@@ -472,21 +470,21 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
         </div>
       </div>
 
-      {/* 2. Top Quick KPI Summary Cards Synchronized with Image 1 */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-black/20 border-b border-white/5">
+      {/* 2. Top Quick KPI Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-black/20 border-b border-white/5">
         {/* KPI 1: Tổng số câu */}
-        <div className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-[#1C093B]/80 border border-purple-500/40 space-y-1 shadow-md">
-          <div className="flex items-center justify-between text-xs font-mono text-purple-200">
+        <div className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-[#1C093B]/80 border border-purple-500/35 space-y-1">
+          <div className="flex items-center justify-between text-xs text-purple-200">
             <span className="font-semibold text-slate-200">Tổng Số Câu Hỏi</span>
             <Layers className="w-4 h-4 text-purple-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-white font-mono tracking-tight tabular-nums">
+            <strong className="text-2xl font-bold text-white font-mono tracking-tight tabular-nums">
               {totalQuestions}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">câu hỏi</span>
+            <span className="text-[11px] text-slate-400">câu hỏi</span>
           </div>
-          <p className="text-[10px] text-purple-200/80 font-mono truncate">
+          <p className="text-[11px] text-purple-200/75 truncate">
             Toàn bộ dữ liệu ngân hàng đề
           </p>
         </div>
@@ -494,20 +492,20 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
         {/* KPI 2: Tỷ lệ phê duyệt / Published */}
         <div 
           onClick={() => handleStatusClick('APPROVED')}
-          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-emerald-950/25 border border-emerald-500/40 hover:border-emerald-400/70 hover:translate-y-[-1px] transition-all duration-200 cursor-pointer shadow-md space-y-1 group"
+          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-emerald-950/25 border border-emerald-500/35 hover:border-emerald-400/70 transition-colors cursor-pointer space-y-1 group"
           title="Bấm để lọc câu hỏi Đã phê duyệt"
         >
-          <div className="flex items-center justify-between text-xs font-mono text-emerald-300">
+          <div className="flex items-center justify-between text-xs text-emerald-300">
             <span className="font-semibold text-slate-200">Đã Duyệt (Phát Hành)</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-emerald-400 font-mono tracking-tight tabular-nums">
+            <strong className="text-2xl font-bold text-emerald-400 font-mono tracking-tight tabular-nums">
               {approvedCount}
             </strong>
-            <span className="text-[11px] font-mono text-emerald-300/80">({publishedRate}%)</span>
+            <span className="text-[11px] font-mono tabular-nums text-emerald-300/80">({publishedRate}%)</span>
           </div>
-          <p className="text-[10px] text-emerald-200/80 font-mono truncate">
+          <p className="text-[11px] text-emerald-200/75 truncate">
             Đã thẩm định sẵn sàng thi
           </p>
         </div>
@@ -515,20 +513,20 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
         {/* KPI 3: Chờ kiểm duyệt / Pending */}
         <div 
           onClick={() => handleStatusClick('PENDING_REVIEW')}
-          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-amber-950/25 border border-amber-500/40 hover:border-amber-400/70 hover:translate-y-[-1px] transition-all duration-200 cursor-pointer shadow-md space-y-1 group"
+          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-amber-950/25 border border-amber-500/35 hover:border-amber-400/70 transition-colors cursor-pointer space-y-1 group"
           title="Bấm để lọc câu hỏi Đang chờ kiểm duyệt"
         >
-          <div className="flex items-center justify-between text-xs font-mono text-amber-300">
+          <div className="flex items-center justify-between text-xs text-amber-300">
             <span className="font-semibold text-slate-200">Chờ Duyệt (Review)</span>
-            <Clock className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+            <Clock className="w-4 h-4 text-amber-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-amber-400 font-mono tracking-tight tabular-nums">
+            <strong className="text-2xl font-bold text-amber-400 font-mono tracking-tight tabular-nums">
               {pendingCount}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">câu</span>
+            <span className="text-[11px] text-slate-400">câu</span>
           </div>
-          <p className="text-[10px] text-amber-200/80 font-mono truncate">
+          <p className="text-[11px] text-amber-200/75 truncate">
             Cần Ban Thư ký thẩm định
           </p>
         </div>
@@ -536,20 +534,20 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
         {/* KPI 4: Bản nháp / Draft */}
         <div 
           onClick={() => handleStatusClick('DRAFT')}
-          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-sky-950/25 border border-sky-500/40 hover:border-sky-400/70 hover:translate-y-[-1px] transition-all duration-200 cursor-pointer shadow-md space-y-1 group"
+          className="fluent-card p-3 sm:p-3.5 rounded-[6px] bg-sky-950/25 border border-sky-500/35 hover:border-sky-400/70 transition-colors cursor-pointer space-y-1 group"
           title="Bấm để lọc câu hỏi Bản nháp"
         >
-          <div className="flex items-center justify-between text-xs font-mono text-sky-300">
+          <div className="flex items-center justify-between text-xs text-sky-300">
             <span className="font-semibold text-slate-200">Bản Nháp (Draft)</span>
-            <FileEdit className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
+            <FileEdit className="w-4 h-4 text-sky-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-sky-400 font-mono tracking-tight tabular-nums">
+            <strong className="text-2xl font-bold text-sky-400 font-mono tracking-tight tabular-nums">
               {draftCount}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">câu</span>
+            <span className="text-[11px] text-slate-400">câu</span>
           </div>
-          <p className="text-[10px] text-sky-200/80 font-mono truncate">
+          <p className="text-[11px] text-sky-200/75 truncate">
             Đang soạn thảo &amp; lưu nháp
           </p>
         </div>
@@ -564,11 +562,11 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
               {/* Left Column: Difficulty Donut Chart (6 cols) */}
               <div className="lg:col-span-6 p-4 rounded-[6px] bg-[#16062f]/90 border border-theme-accent/20 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-white font-mono">
+                  <div className="flex items-center gap-1.5 text-[13px] font-bold text-white">
                     <Target className="w-4 h-4 text-sky-400" />
                     <span>Phân bổ Mức độ nhận thức (Độ khó)</span>
                   </div>
-                  <span className="text-[10px] text-[#B6A6D8] font-mono">4 Bậc nhận thức</span>
+                  <span className="text-[11px] text-[#B6A6D8] font-mono tabular-nums">4 bậc</span>
                 </div>
 
                 {/* Recharts Pie / Donut Chart */}
@@ -648,11 +646,11 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
               {/* Right Column: Status Pipeline Donut Chart (6 cols) */}
               <div className="lg:col-span-6 p-4 rounded-[6px] bg-[#16062f]/90 border border-theme-accent/20 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-white font-mono">
+                  <div className="flex items-center gap-1.5 text-[13px] font-bold text-white">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     <span>Trạng thái kiểm duyệt &amp; Phát hành (Workflow)</span>
                   </div>
-                  <span className="text-[10px] text-emerald-400 font-mono">{publishedRate}% Đã duyệt</span>
+                  <span className="text-[11px] text-emerald-400 font-mono tabular-nums">{publishedRate}% Đã duyệt</span>
                 </div>
 
                 {/* Recharts Pie / Donut Chart */}

@@ -85,6 +85,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
   const [exportMode, setExportMode] = useState<'BTI_OFFICIAL' | 'CUSTOM_ADAPTIVE'>('BTI_OFFICIAL');
   const [exportStage, setExportStage] = useState<CompetitionStage | 'ALL'>('ALL');
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [exportErrorMsg, setExportErrorMsg] = useState<string | null>(null);
 
   // Bank questions & stage statistics for export
   const allBankQuestions = useMemo(() => questionBankManager.getQuestions(), [activeSubTab]);
@@ -563,6 +564,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
   const handleExport = () => {
     vibrateTap();
     soundFx.playClick();
+    setExportErrorMsg(null);
     setIsExporting(true);
 
     try {
@@ -584,7 +586,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
     } catch (e: any) {
       console.error('Export error:', e);
       soundFx.playError();
-      alert(`Lỗi xuất file Excel: ${e.message || e}`);
+      setExportErrorMsg(`Lỗi xuất file Excel: ${e?.message || e}`);
     } finally {
       setIsExporting(false);
     }
@@ -602,28 +604,44 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans">
+      {exportErrorMsg && (
+        <div className="p-3.5 bg-rose-950/55 border border-rose-500/40 rounded-[6px] text-rose-200 text-xs font-sans flex items-center justify-between gap-2.5 animate-fadeIn">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{exportErrorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setExportErrorMsg(null)}
+            className="text-white/60 hover:text-white cursor-pointer text-xs font-bold"
+          >
+            Đóng
+          </button>
+        </div>
+      )}
+
       {/* Top Banner with Action Buttons */}
-      <div className="fluent-box p-5 relative overflow-hidden bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-black/60 border border-emerald-500/20 rounded-[4px]">
+      <div className="fluent-box p-5 relative overflow-hidden bg-[#190839]/80 border border-emerald-500/25 rounded-[6px]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-mono font-bold mb-2 border border-emerald-400/30">
+            <div className="flex items-center gap-2 text-emerald-300 text-xs font-sans font-semibold mb-1.5">
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Chuẩn Mẫu Thi Đấu BTI 2026 • Đồng Bộ Đa Sheet Ban Tổ Chức</span>
+              <span>Chuẩn Mẫu Thi Đấu BTI 2026 · Đồng Bộ Đa Sheet Ban Tổ Chức</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-wide">
-              Trung Tâm Nhập & Xuất Mẫu Excel Khảo Thí
+            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight font-sans">
+              Trung Tâm Nhập &amp; Xuất Mẫu Excel Khảo Thí
             </h2>
-            <p className="text-xs sm:text-sm text-white/60 mt-1 max-w-2xl">
-              Đồng bộ 7 trang tính: Luật thi đấu BTI 2026, Khởi động (48 câu riêng + 45 câu chung), Vượt CNV (4 góc + trung tâm + Ô Mạo Hiểm), Tăng tốc (AC1-AC4), Về đích (đầy đủ 20/30/40đ cho mỗi lượt), Câu hỏi phụ & Vòng loại Bộ GD&ĐT.
+            <p className="text-xs sm:text-sm text-[#B6A6D8]/80 mt-1 max-w-2xl font-sans">
+              Đồng bộ 7 trang tính: Luật thi đấu BTI 2026, Khởi động (48 câu riêng + 45 câu chung), Vượt CNV (4 góc + trung tâm + Ô Mạo Hiểm), Tăng tốc (AC1-AC4), Về đích (đầy đủ 20/30/40đ cho mỗi lượt), Câu hỏi phụ &amp; Vòng loại Bộ GD&amp;ĐT.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleDownloadBlankTemplate}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-bold font-mono tracking-wider flex items-center gap-1.5 border border-white/20 transition cursor-pointer"
+              className="px-3.5 py-2 bg-white/10 hover:bg-white/15 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 border border-white/15 transition cursor-pointer"
               title="Tải khung mẫu trắng 7 trang tính để điền đề thi mới"
             >
               <Download className="w-3.5 h-3.5 text-white/80" />
@@ -633,7 +651,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             <button
               type="button"
               onClick={handleDownloadSampleTemplate}
-              className="px-3.5 py-2 bg-emerald-700/80 hover:bg-emerald-600 text-white rounded-[4px] text-xs font-bold font-mono tracking-wider flex items-center gap-1.5 shadow-md shadow-emerald-950/50 transition cursor-pointer"
+              className="px-3.5 py-2 bg-emerald-700/80 hover:bg-emerald-600 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Tải file Excel mẫu chứa sẵn toàn bộ câu hỏi thực tế trong PDF"
             >
               <FileCheck className="w-3.5 h-3.5 text-emerald-300" />
@@ -643,7 +661,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             <button
               type="button"
               onClick={handleLoadSampleDirectly}
-              className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-[4px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-orange-950/40 transition cursor-pointer"
+              className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Nạp ngay 45+ câu hỏi mẫu từ PDF vào trình duyệt để thử nghiệm hoặc lưu vào ngân hàng"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-200" />
@@ -657,7 +675,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                 soundFx.playClick();
                 setShowBulkModal(true);
               }}
-              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-emerald-950/40 transition cursor-pointer"
+              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Nhập hàng loạt câu hỏi từ file văn bản (.txt) hoặc copy-paste bảng Excel"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200" />
@@ -668,13 +686,13 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
       </div>
 
       {/* Tabs: Import vs Template Learner vs Export vs Guide vs AI Parse */}
-      <div className="flex border-b border-white/10 gap-2 overflow-x-auto">
+      <div className="flex border-b border-white/10 gap-2 overflow-x-auto scrollbar-none">
         <button
           type="button"
           onClick={() => setActiveSubTab('IMPORT')}
-          className={`px-4 py-2.5 text-xs font-mono font-bold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-sans font-semibold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeSubTab === 'IMPORT'
-              ? 'border-emerald-400 text-emerald-400'
+              ? 'border-[#F7CAC9] text-white'
               : 'border-transparent text-white/60 hover:text-white'
           }`}
         >
@@ -685,17 +703,17 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
         <button
           type="button"
           onClick={() => setActiveSubTab('TEMPLATE_LEARNER')}
-          className={`px-4 py-2.5 text-xs font-mono font-bold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-sans font-semibold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeSubTab === 'TEMPLATE_LEARNER'
-              ? 'border-purple-400 text-purple-400 bg-purple-950/20'
+              ? 'border-[#F7CAC9] text-white bg-[#241148]/50'
               : 'border-transparent text-white/60 hover:text-white'
           }`}
         >
-          <Cpu className="w-4 h-4 text-purple-400" />
-          <span>Học & Khớp Mẫu Đề (Adaptive Blueprint)</span>
+          <Cpu className="w-4 h-4 text-purple-300" />
+          <span>Học &amp; Khớp Mẫu Đề</span>
           {savedBlueprints.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-purple-500/30 text-purple-300 font-mono font-bold">
-              {savedBlueprints.length}
+            <span className="text-[11px] text-[#F7CAC9] font-mono tabular-nums">
+              · {savedBlueprints.length}
             </span>
           )}
         </button>
@@ -703,9 +721,9 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
         <button
           type="button"
           onClick={() => setActiveSubTab('EXPORT')}
-          className={`px-4 py-2.5 text-xs font-mono font-bold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-sans font-semibold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeSubTab === 'EXPORT'
-              ? 'border-emerald-400 text-emerald-400'
+              ? 'border-[#F7CAC9] text-white'
               : 'border-transparent text-white/60 hover:text-white'
           }`}
         >
@@ -716,9 +734,9 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
         <button
           type="button"
           onClick={() => setActiveSubTab('GUIDE')}
-          className={`px-4 py-2.5 text-xs font-mono font-bold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-sans font-semibold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeSubTab === 'GUIDE'
-              ? 'border-emerald-400 text-emerald-400'
+              ? 'border-[#F7CAC9] text-white'
               : 'border-transparent text-white/60 hover:text-white'
           }`}
         >
@@ -729,9 +747,9 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
         <button
           type="button"
           onClick={() => setActiveSubTab('AI_PARSE')}
-          className={`px-4 py-2.5 text-xs font-mono font-bold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`px-4 py-2.5 text-xs font-sans font-semibold transition flex items-center gap-2 border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeSubTab === 'AI_PARSE'
-              ? 'border-emerald-400 text-emerald-400'
+              ? 'border-[#F7CAC9] text-white'
               : 'border-transparent text-white/60 hover:text-white'
           }`}
         >
@@ -939,7 +957,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             </div>
 
             {(isParsing || isAnalyzingTemplate) && (
-              <div className={`inline-flex items-center gap-2 text-xs font-mono animate-pulse pt-2 ${
+              <div className={`inline-flex items-center gap-2 text-xs font-sans pt-2 ${
                 uploadMode === 'LEARN_TEMPLATE' ? 'text-purple-400' : 'text-emerald-400'
               }`}>
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1237,13 +1255,13 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
 
           {/* If No Blueprint Saved */}
           {!activeBlueprint && (
-            <div className="fluent-box p-12 text-center rounded-[4px] border border-dashed border-white/20 space-y-4">
+            <div className="fluent-box p-12 text-center rounded-[6px] border border-dashed border-white/20 space-y-4">
               <div className="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mx-auto text-purple-400">
-                <Cpu className="w-8 h-8 animate-pulse" />
+                <Cpu className="w-8 h-8" />
               </div>
               <div className="max-w-md mx-auto space-y-1">
-                <h4 className="text-base font-bold text-white font-mono">Chưa Có Mẫu Đề Nào Được Học</h4>
-                <p className="text-xs text-white/60 leading-relaxed">
+                <h4 className="text-base font-bold text-white font-sans">Chưa Có Mẫu Đề Nào Được Học</h4>
+                <p className="text-xs text-white/60 leading-relaxed font-sans">
                   Tải lên tệp Excel mẫu nhập đề của trường, sở hoặc các phần mềm thi online (Azota, K12Online, OLM, Canvas...). Trợ lý AI sẽ giải mã cấu trúc tệp ngay lập tức để đồng bộ xuất đề.
                 </p>
               </div>

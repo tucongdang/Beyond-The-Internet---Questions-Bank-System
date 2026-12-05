@@ -50,6 +50,7 @@ import { difficultySuggestionService } from '../../services/difficultySuggestion
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { notifyApp } from './QuestionBankToast';
 
 interface BulkQuestionImportModalProps {
   isOpen: boolean;
@@ -764,7 +765,7 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
       vibrateSuccess();
     } catch (err: any) {
       console.error('Error loading Google Drive file:', err);
-      alert('Không thể tải tệp từ Google Drive: ' + (err.message || 'Lỗi kết nối'));
+      notifyApp('Lỗi tải từ Google Drive', 'Không thể tải tệp từ Google Drive: ' + (err.message || 'Lỗi kết nối'), 'error');
     } finally {
       setIsLoadingFile(false);
       setDriveFileLoading(false);

@@ -43,6 +43,7 @@ import {
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { notifyApp } from './QuestionBankToast';
 
 interface CustomCategoriesManagerModalProps {
   isOpen: boolean;
@@ -339,7 +340,7 @@ export const CustomCategoriesManagerModal: React.FC<CustomCategoriesManagerModal
     if (!editingCategory) return;
     const name = editName.trim();
     if (!name) {
-      alert('Tên danh mục không được để trống!');
+      notifyApp('Thiếu thông tin', 'Tên danh mục không được để trống!', 'warning');
       return;
     }
 
@@ -356,7 +357,7 @@ export const CustomCategoriesManagerModal: React.FC<CustomCategoriesManagerModal
       setCategories(questionBankManager.getCustomCategories());
     } else {
       soundFx.playError();
-      alert('Không thể lưu! Tên danh mục có thể đã bị trùng.');
+      notifyApp('Không thể lưu danh mục', 'Tên danh mục có thể đã bị trùng.', 'error');
     }
   };
 

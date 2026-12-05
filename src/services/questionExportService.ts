@@ -612,21 +612,48 @@ export function generatePrintableHtmlDocument(
  * Triggers the browser print dialog for printing or saving as PDF
  */
 export function printHtmlDocument(htmlContent: string): void {
-  const printWindow = window.open('', '_blank', 'width=900,height=800');
-  if (!printWindow) {
-    alert('Trình duyệt đã chặn cửa sổ in (Pop-up). Vui lòng cho phép Pop-up để mở bản in đề thi.');
+  if (typeof document === 'undefined') return;
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.style.visibility = 'hidden';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow?.document || iframe.contentDocument;
+  if (!doc || !iframe.contentWindow) {
+    document.body.removeChild(iframe);
     return;
   }
-  printWindow.document.open();
-  printWindow.document.write(htmlContent);
-  printWindow.document.close();
 
-  printWindow.onload = () => {
-    printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-    }, 400);
+  doc.open();
+  doc.write(htmlContent);
+  doc.close();
+
+  const triggerPrint = () => {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } finally {
+      setTimeout(() => {
+        if (iframe.parentNode) {
+          iframe.parentNode.removeChild(iframe);
+        }
+      }, 1500);
+    }
   };
+
+  iframe.onload = () => {
+    setTimeout(triggerPrint, 300);
+  };
+  setTimeout(() => {
+    if (iframe.parentNode) {
+      triggerPrint();
+    }
+  }, 600);
 }
 
 /**

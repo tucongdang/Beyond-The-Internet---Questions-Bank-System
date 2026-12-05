@@ -28,7 +28,7 @@ import { autopilotAuthoringService, AutopilotAuthoringResult } from '../../servi
 import { DIGITAL_COMPETENCY_DOMAINS, COGNITIVE_LEVELS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { FluentDialogShell } from '../common/FluentDialogShell';
 
 interface AllInOneAuthoringSuiteModalProps {
   isOpen: boolean;
@@ -43,8 +43,6 @@ export const AllInOneAuthoringSuiteModal: React.FC<AllInOneAuthoringSuiteModalPr
   onSuccessAdded,
   onShowToast
 }) => {
-  useLockBodyScroll(isOpen);
-
   const [prompt, setPrompt] = useState<string>('Tình huống nhân viên nhận email giả mạo ngân hàng yêu cầu cung cấp OTP, đối chiếu với quy định tại Nghị định 13/2023/NĐ-CP');
   const [domainKey, setDomainKey] = useState<string>('AUTO');
   const [cognitiveLevel, setCognitiveLevel] = useState<string>('AUTO');
@@ -56,20 +54,6 @@ export const AllInOneAuthoringSuiteModal: React.FC<AllInOneAuthoringSuiteModalPr
   const [activeResultTab, setActiveResultTab] = useState<'QUESTION' | 'LEGAL' | 'PSYCHOMETRICS' | 'VARIANTS' | 'FORMATS' | 'VOICE'>('QUESTION');
   const [copied, setCopied] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-
-  // Global ESC key listener for effortless closing
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) {
-        onClose();
-        vibrateTap();
-        soundFx.playClick();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, loading]);
 
   const presets = [
     { label: '🛡️ Bảo vệ dữ liệu cá nhân NĐ 13/2023', text: 'Tình huống doanh nghiệp thu thập dữ liệu sinh trắc học khách hàng mà chưa có sự đồng ý rõ ràng theo Nghị định 13/2023/NĐ-CP' },
@@ -155,129 +139,124 @@ D. ${mq.options.D}
     onShowToast?.('Đã sao chép', 'Nội dung câu hỏi đã được lưu vào clipboard.', 'info');
   };
 
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="AutoPilot Master Authoring Suite"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
+  const fullscreenToggle = (
+    <button
+      type="button"
+      onClick={() => {
+        setIsFullscreen(!isFullscreen);
+        vibrateTap();
       }}
+      className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer hidden sm:flex items-center justify-center"
+      title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
+      aria-label={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
     >
-      <div 
-        onClick={(e) => e.stopPropagation()}
-        className={`w-full bg-[#160A2A]/95 fluent-acrylic-surface border border-amber-400/40 rounded-[6px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden transition-all duration-300 ${
-          isFullscreen 
-            ? 'h-[98dvh] max-w-[99vw] m-1' 
-            : 'w-[96vw] lg:w-[92vw] xl:w-[88vw] max-w-6xl h-[88vh] min-h-[520px] max-h-[940px]'
-        }`}
-      >
-        {/* Fluent Title Bar (Windows 11 Mica Bar) - Level with Gemini AI Studio */}
-        <div className="min-h-[52px] sm:h-14 px-3 sm:px-4 py-2 sm:py-0 bg-[#120529]/95 border-b border-amber-400/30 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shrink-0 select-none">
-          {/* Brand & Identity */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-[4px] bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-sm shrink-0">
-              <Zap className="w-4 h-4 text-amber-400 animate-pulse" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm font-bold text-white tracking-wide truncate">
-                  AutoPilot 1-Click Master Authoring Suite
-                </h2>
-                <span className="text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.5 rounded-[4px] shrink-0">
-                  All-in-One Full Package
-                </span>
-                <span className="text-[10px] font-mono text-purple-300 bg-purple-950/40 border border-purple-500/30 px-1.5 py-0.5 rounded-[4px] hidden sm:inline-block">
-                  TT 02/2025 • NĐ 13/2023
-                </span>
-              </div>
-              <p className="text-[11px] text-[#B6A6D8]/80 hidden md:block truncate">
-                Tự động hóa 7 khâu: Soạn thảo ➜ Sinh đáp án nhiễu ➜ Phân tầng TT 02/2025 ➜ Đối soát pháp lý ➜ Đo lường IRT ➜ 3 Biến thể
-              </p>
-            </div>
-          </div>
+      {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+    </button>
+  );
 
-          {/* Window Control Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+  const modalFooter = (
+    <div className="w-full flex items-center justify-between gap-3 text-xs font-sans flex-wrap">
+      <div className="flex items-center gap-2">
+        {result && (
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            className="px-3 py-1.5 rounded-[4px] bg-[#241148] hover:bg-[#3E1D74] border border-white/15 text-[#F5EFF9] font-semibold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? 'Đã sao chép' : 'Sao chép đề thi'}</span>
+          </button>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2.5 ml-auto">
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            onClose();
+          }}
+          className="px-4 py-2 rounded-[4px] bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold transition cursor-pointer"
+        >
+          Đóng
+        </button>
+
+        {result && (
+          <>
             <button
               type="button"
-              onClick={() => {
-                setIsFullscreen(!isFullscreen);
-                vibrateTap();
-              }}
-              className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer hidden sm:flex items-center justify-center"
-              title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
-              aria-label={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
+              onClick={() => handleSaveToBank(false)}
+              className="px-4 py-2 rounded-[4px] bg-[#3E1D74] hover:bg-[#4e268f] border border-white/15 text-white font-bold transition cursor-pointer"
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              Thêm Câu Gốc
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                vibrateTap();
-                soundFx.playClick();
-              }}
-              className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-rose-500/25 hover:bg-rose-600 text-rose-100 hover:text-white border border-rose-500/40 hover:border-transparent rounded-[4px] transition-all flex items-center gap-1.5 cursor-pointer font-bold text-xs shadow-sm active:scale-95"
-              title="Đóng hộp thoại (Phím Esc hoặc bấm ra ngoài)"
-              aria-label="Đóng hộp thoại AutoPilot"
+              onClick={() => handleSaveToBank(true)}
+              className="px-5 py-2 rounded-[4px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-bold flex items-center gap-1.5 transition cursor-pointer"
             >
-              <X className="w-4 h-4 text-white" />
-              <span className="font-sans">Đóng</span>
-              <kbd className="hidden md:inline text-[9px] bg-black/40 px-1 py-0.2 rounded font-mono text-white/80">Esc</kbd>
+              <Sparkles className="w-4 h-4" />
+              <span>Lưu Trọn Gói (Gốc + 3 Biến Thể)</span>
             </button>
-          </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <FluentDialogShell
+      isOpen={isOpen}
+      onClose={onClose}
+      disableBackdropClose={loading}
+      disableEscClose={loading}
+      title="AutoPilot 1-Click Master Authoring Suite"
+      subtitle="TT 02/2025 · NĐ 13/2023 · Soạn thảo, phương án nhiễu, pháp lý, IRT 3PL & 3 biến thể"
+      icon={<Zap className="w-4 h-4 text-amber-300" />}
+      headerExtra={fullscreenToggle}
+      maxWidthClass={isFullscreen ? 'max-w-[98vw]' : 'max-w-6xl'}
+      maxHeightClass={isFullscreen ? 'max-h-[96vh]' : 'max-h-[90vh]'}
+      bodyClassName="p-4 sm:p-5 space-y-5 custom-scrollbar"
+      footer={modalFooter}
+    >
+      {/* Input & Configuration Section */}
+      <div className="p-4 rounded-[6px] bg-black/35 border border-white/10 space-y-3.5">
+        <div className="flex items-center justify-between text-xs text-[#B6A6D8] font-sans">
+          <span className="font-bold flex items-center gap-1.5 text-amber-300">
+            <Zap className="w-4 h-4 text-amber-400" />
+            Nhập chủ đề, từ khóa hoặc yêu cầu câu hỏi:
+          </span>
+          <span className="text-[11px] text-[#B6A6D8]/80">AI tự động phân tích và thực hiện trọn quy trình</span>
         </div>
 
-        {/* Body Container */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
-          
-          {/* Input & Configuration Section */}
-          <div className="p-4 rounded-xl bg-black/40 border border-purple-500/30 space-y-3.5">
-            <div className="flex items-center justify-between text-xs text-slate-300 font-mono">
-              <span className="font-bold flex items-center gap-1.5 text-amber-300">
-                <Zap className="w-4 h-4 text-amber-400" />
-                Nhập chủ đề, từ khóa hoặc yêu cầu câu hỏi:
-              </span>
-              <span className="text-[11px] text-purple-300">AI tự động phân tích và ôm trọn quy trình</span>
-            </div>
+        <div className="relative">
+          <textarea
+            value={prompt}
+            onChange={e => setPrompt(e.target.value)}
+            rows={2}
+            placeholder="Ví dụ: Tình huống nhân viên công sở chia sẻ file danh sách khách hàng lên Google Drive công khai, vi phạm điều khoản nào trong Nghị định 13/2023/NĐ-CP..."
+            className="fluent-textarea w-full p-3 text-xs text-white resize-none font-sans"
+          />
+        </div>
 
-            <div className="relative">
-              <textarea
-                value={prompt}
-                onChange={e => setPrompt(e.target.value)}
-                rows={2}
-                placeholder="Ví dụ: Tình huống nhân viên công sở chia sẻ file danh sách khách hàng lên Google Drive công khai, vi phạm điều khoản nào trong Nghị định 13/2023/NĐ-CP..."
-                className="w-full p-3 rounded-lg bg-black/50 border border-purple-500/30 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
-              />
-            </div>
-
-            {/* Presets Chips */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] text-slate-400 font-mono">Gợi ý 1-click:</span>
-              {presets.map((p, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    setPrompt(p.text);
-                  }}
-                  className="px-2.5 py-1 rounded-full bg-purple-950/60 hover:bg-purple-900 text-purple-200 hover:text-white border border-purple-500/30 text-[11px] font-medium transition cursor-pointer"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
+        {/* Presets Chips */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[11px] text-[#B6A6D8]/80 font-sans">Gợi ý nhanh:</span>
+          {presets.map((p, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                setPrompt(p.text);
+              }}
+              className="px-2.5 py-1 rounded-[4px] bg-[#241148] hover:bg-[#3E1D74] text-[#F5EFF9] border border-white/12 text-[11px] font-medium transition cursor-pointer"
+            >
+              {p.label.replace(/^[^\p{L}\p{N}]+\s*/u, '')}
+            </button>
+          ))}
+        </div>
 
             {/* Options Bar */}
             <div className="pt-2 border-t border-purple-500/20 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -332,27 +311,24 @@ D. ${mq.options.D}
                   type="button"
                   disabled={loading}
                   onClick={handleRunAutoPilot}
-                  className="w-full py-2 rounded-lg bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black font-mono text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-lg shadow-amber-500/30 disabled:opacity-50"
+                  className="w-full py-2 rounded-[4px] bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-bold font-sans text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
                   <Zap className={`w-4 h-4 text-slate-950 ${loading ? 'animate-spin' : ''}`} />
-                  <span>{loading ? 'Đang ôm trọn gói...' : '⚡ SINH TRỌN GÓI 1-CLICK'}</span>
+                  <span>{loading ? 'Đang xử lý trọn gói...' : 'Sinh Trọn Gói 1-Click'}</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Loading Animation */}
+          {/* Loading State */}
           {loading && (
-            <div className="p-8 rounded-xl bg-purple-950/20 border border-amber-400/40 flex flex-col items-center justify-center gap-3 text-center animate-pulse">
-              <div className="relative">
-                <Cpu className="w-12 h-12 text-amber-400 animate-spin" style={{ animationDuration: '4s' }} />
-                <Sparkles className="w-6 h-6 text-purple-400 absolute -top-1 -right-1 animate-ping" />
-              </div>
-              <div className="font-bold text-white text-sm">
+            <div className="p-8 rounded-[6px] bg-black/35 border border-amber-400/35 flex flex-col items-center justify-center gap-3 text-center">
+              <Cpu className="w-10 h-10 text-amber-400 animate-spin" style={{ animationDuration: '3s' }} />
+              <div className="font-bold text-white text-sm font-sans">
                 Master AutoPilot AI đang thực hiện trọn gói 7 công đoạn...
               </div>
-              <div className="text-xs text-purple-200/70 max-w-md">
-                1. Soạn thảo câu hỏi & phân tích nhiễu ➜ 2. Ánh xạ TT 02/2025 ➜ 3. Đối soát NĐ 13/2023 ➜ 4. Đo lường IRT 3PL ➜ 5. Sinh 3 biến thể ➜ 6. Chuyển đổi Đúng/Sai & Tự luận.
+              <div className="text-xs text-[#B6A6D8]/80 max-w-md font-sans">
+                1. Soạn thảo câu hỏi &amp; phân tích nhiễu · 2. Ánh xạ TT 02/2025 · 3. Đối soát NĐ 13/2023 · 4. Đo lường IRT 3PL · 5. Sinh 3 biến thể · 6. Chuyển đổi Đúng/Sai &amp; Tự luận.
               </div>
             </div>
           )}
@@ -680,61 +656,6 @@ D. ${mq.options.D}
 
             </div>
           )}
-
-        </div>
-
-        {/* Footer Actions */}
-        <div className="px-5 py-3.5 border-t border-purple-500/30 bg-[#170836] flex items-center justify-between gap-3 text-xs flex-wrap">
-          <div className="flex items-center gap-2">
-            {result && (
-              <button
-                type="button"
-                onClick={handleCopyMarkdown}
-                className="px-3 py-1.5 rounded-lg bg-purple-900/40 hover:bg-purple-800 text-purple-200 font-mono flex items-center gap-1.5 transition cursor-pointer"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Đã sao chép' : 'Sao chép đề thi'}</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                onClose();
-              }}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition cursor-pointer"
-            >
-              Đóng
-            </button>
-
-            {result && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleSaveToBank(false)}
-                  className="px-4 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold font-mono transition cursor-pointer shadow-md"
-                >
-                  📥 Thêm Câu Gốc
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSaveToBank(true)}
-                  className="px-5 py-2 rounded-lg bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black font-mono flex items-center gap-1.5 transition cursor-pointer shadow-lg shadow-amber-500/30"
-                >
-                  <Sparkles className="w-4 h-4 text-slate-950" />
-                  <span>🚀 Ôm Trọn Gói (Gốc + 3 Biến Thể)</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-      </div>
-    </div>,
-    document.body
+    </FluentDialogShell>
   );
 };

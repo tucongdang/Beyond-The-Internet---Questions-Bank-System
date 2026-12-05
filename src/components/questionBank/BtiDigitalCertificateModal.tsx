@@ -12,11 +12,13 @@ import {
   Scale, 
   Calendar, 
   User,
-  Share2
+  Share2,
+  Pin
 } from 'lucide-react';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 
 interface BtiDigitalCertificateModalProps {
   isOpen: boolean;
@@ -34,10 +36,14 @@ export const BtiDigitalCertificateModal: React.FC<BtiDigitalCertificateModalProp
   candidateRank = 'XUẤT SẮC - CẤP ĐỘ CAO (LEVEL 4)'
 }) => {
   useLockBodyScroll(isOpen);
+  const { dialogRef, headerRef, isDragging, snappedTo } = useFluentDialogDrag({ enabled: isOpen });
+  const [isPinned, setIsPinned] = useState(false);
 
   const [studentName, setStudentName] = useState<string>(candidateName);
   const [certId] = useState<string>(() => {
-    const sixDigitSuffix = window.crypto.randomInt(100000, 1000000);
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    const sixDigitSuffix = (arr[0] % 900000) + 100000;
     return `BTI-2026-CERT-${sixDigitSuffix}`;
   });
   const certDate = new Date().toLocaleDateString('vi-VN');
@@ -60,37 +66,58 @@ export const BtiDigitalCertificateModal: React.FC<BtiDigitalCertificateModalProp
       }}
     >
       <div 
+        ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl bg-[#120625] border border-amber-500/50 rounded-[8px] shadow-2xl flex flex-col max-h-[95vh] overflow-hidden text-white font-sans"
+        className={`fluent-dialog w-full max-w-4xl bg-[#120625] border border-amber-500/50 rounded-[6px] shadow-2xl flex flex-col max-h-[95vh] overflow-hidden text-white font-sans ${isDragging ? 'is-dragging' : ''} ${snappedTo ? 'fluent-dialog-snapped' : ''} ${isPinned ? 'is-pinned' : ''}`}
+        data-pinned={isPinned ? 'true' : undefined}
       >
         {/* Modal Top Bar */}
-        <div className="h-12 px-4 bg-[#0d031c] border-b border-amber-500/20 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-amber-300 font-mono text-xs font-bold">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header h-12 px-4 bg-[#0d031c] border-b border-amber-500/20 flex items-center justify-between"
+        >
+          <div className="flex items-center gap-2 text-amber-300 font-sans text-xs font-bold">
             <Award className="w-4 h-4 text-amber-400" />
-            <span>Chứng Nhận Năng Lực Số BTI 2026 (Thông tư 02/2025/TT-BGDĐT)</span>
+            <span>Chứng Nhận Năng Lực Số BTI 2026 · Thông tư 02/2025/TT-BGDĐT</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="fluent-dialog-header-actions flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrint}
-              className="h-8 px-3 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow"
+              className="h-8 px-3 rounded-[4px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow font-sans"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>In / Tải PDF</span>
             </button>
             <button
-              onClick={onClose}
-              className="p-1 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer"
+              type="button"
+              data-role="always-on-top"
+              aria-pressed={isPinned}
+              onClick={() => { vibrateTap(); soundFx.playClick(); setIsPinned(prev => !prev); }}
+              className={`fluent-dialog-pin-btn ${isPinned ? 'active' : ''}`}
+              title={isPinned ? 'Bỏ ghim luôn trên cùng' : 'Ghim luôn trên cùng (Always on Top)'}
+              aria-label="Ghim cửa sổ luôn trên cùng"
             >
-              <X className="w-5 h-5" />
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              onClick={onClose}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Certificate Canvas Area */}
-        <div className="flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar flex items-center justify-center bg-[#070110]">
+        <div className="fluent-dialog-body flex-1 p-4 sm:p-6 overflow-y-auto custom-scrollbar flex items-center justify-center bg-[#070110]">
           {/* A4 Landscape Ratio Certificate Container */}
-          <div className="w-full max-w-3xl aspect-[1.414/1] bg-gradient-to-br from-[#1b0d36] via-[#100424] to-[#250f4a] border-4 border-amber-400/80 rounded-[8px] p-6 sm:p-8 flex flex-col justify-between relative shadow-[0_0_50px_rgba(245,158,11,0.25)] text-center font-serif text-amber-100 select-none">
+          <div className="w-full max-w-3xl aspect-[1.414/1] bg-gradient-to-br from-[#1b0d36] via-[#100424] to-[#250f4a] border-4 border-amber-400/80 rounded-[6px] p-6 sm:p-8 flex flex-col justify-between relative shadow-[0_0_50px_rgba(245,158,11,0.25)] text-center font-serif text-amber-100 select-none">
             
             {/* Elegant Corner Ornaments */}
             <div className="absolute top-2 left-2 w-8 h-8 border-t-2 border-l-2 border-amber-400/80" />

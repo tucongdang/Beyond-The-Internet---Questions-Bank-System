@@ -13,9 +13,11 @@ import {
   HelpCircle,
   FolderUp,
   FileCheck,
-  ChevronRight
+  ChevronRight,
+  Pin
 } from 'lucide-react';
 import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../hooks/useFluentDialogDrag';
 import { 
   PRESET_FONTS, 
   getActiveFont, 
@@ -38,6 +40,8 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
   onClose
 }) => {
   useLockBodyScroll(isOpen);
+  const { dialogRef, headerRef, isDragging, snappedTo } = useFluentDialogDrag({ enabled: isOpen });
+  const [isPinned, setIsPinned] = useState(false);
 
   const [activeFont, setActiveFont] = useState<ActiveFontState>(() => getActiveFont());
   const [isUploading, setIsUploading] = useState<boolean>(false);
@@ -142,67 +146,86 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
       />
 
       {/* Dialog Container */}
-      <div className="relative w-full max-w-2xl bg-[#170634] border border-theme-accent/30 rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-100 font-sans">
+      <div
+        ref={dialogRef}
+        className={`fluent-dialog relative w-full max-w-2xl bg-[#170634] border border-theme-accent/30 rounded-[6px] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-100 font-sans ${isDragging ? 'is-dragging' : ''} ${snappedTo ? 'fluent-dialog-snapped' : ''} ${isPinned ? 'is-pinned' : ''}`}
+        data-pinned={isPinned ? 'true' : undefined}
+      >
         
         {/* Header */}
-        <div className="px-5 py-4 border-b border-theme-accent/20 flex items-center justify-between bg-[#210c47]/80 shrink-0">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header px-5 py-3.5 border-b border-theme-accent/20 flex items-center justify-between bg-[#210c47]/80 shrink-0"
+        >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-[4px] bg-theme-accent/15 text-theme-accent border border-theme-accent/30 flex items-center justify-center shrink-0">
               <Type className="w-5 h-5 text-theme-accent" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-white font-mono tracking-wider">
-                  CÀI ĐẶT PHÔNG CHỮ TOÀN HỆ THỐNG
-                </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-theme-accent/20 text-theme-accent border border-theme-accent/30">
-                  {activeFont.fontName}
-                </span>
-              </div>
-              <p className="text-[11px] text-[#B6A6D8] font-mono">
-                Tải lên font riêng hoặc chọn bộ font tuyển chọn áp dụng tức thì cho toàn bộ ứng dụng
+              <h2 className="text-sm font-bold text-white font-sans">
+                Cài Đặt Phông Chữ Toàn Hệ Thống
+              </h2>
+              <p className="text-[11px] text-[#B6A6D8] font-sans">
+                Đang dùng: <span className="text-theme-accent font-semibold">{activeFont.fontName}</span> · Tải lên font riêng hoặc chọn bộ font tuyển chọn
               </p>
             </div>
           </div>
-          <button
-            onClick={() => { vibrateTap(); onClose(); }}
-            className="w-8 h-8 flex items-center justify-center rounded-[4px] text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="fluent-dialog-header-actions flex items-center gap-1.5">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-pressed={isPinned}
+              onClick={() => { vibrateTap(); soundFx.playClick(); setIsPinned(prev => !prev); }}
+              className={`fluent-dialog-pin-btn ${isPinned ? 'active' : ''}`}
+              title={isPinned ? 'Bỏ ghim luôn trên cùng' : 'Ghim luôn trên cùng (Always on Top)'}
+              aria-label="Ghim cửa sổ luôn trên cùng"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              onClick={() => { vibrateTap(); onClose(); }}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 text-xs">
+        <div className="fluent-dialog-body p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 text-xs">
           
           {/* Status Banners */}
           {uploadSuccess && (
             <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-[4px] text-emerald-300 flex items-center gap-2.5 animate-fadeIn">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="font-mono text-[11.5px] leading-tight">{uploadSuccess}</span>
+              <span className="font-sans text-xs leading-tight">{uploadSuccess}</span>
             </div>
           )}
 
           {uploadError && (
             <div className="p-3 bg-rose-500/15 border border-rose-500/30 rounded-[4px] text-rose-300 flex items-center gap-2.5 animate-fadeIn">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span className="font-mono text-[11.5px] leading-tight">{uploadError}</span>
+              <span className="font-sans text-xs leading-tight">{uploadError}</span>
             </div>
           )}
 
           {/* SECTION 1: UPLOAD CUSTOM FONT */}
-          <div className="p-4 bg-[#241148]/70 rounded-lg border border-theme-accent/25 space-y-3">
+          <div className="p-4 bg-[#241148]/70 rounded-[6px] border border-theme-accent/25 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white font-mono font-bold text-xs">
+              <div className="flex items-center gap-2 text-white font-sans font-bold text-xs">
                 <Upload className="w-4 h-4 text-amber-400" />
-                <span>TẢI LÊN PHÔNG CHỮ RIÊNG TỪ MÁY TÍNH</span>
+                <span>Tải Lên Phông Chữ Riêng Từ Máy Tính</span>
               </div>
-              <span className="text-[10.5px] text-slate-400 font-mono">
-                Hỗ trợ .ttf, .otf, .woff, .woff2
+              <span className="text-[11px] text-slate-400 font-mono">
+                .ttf, .otf, .woff, .woff2
               </span>
             </div>
 
-            <p className="text-slate-300 text-[11.5px] leading-relaxed">
+            <p className="text-slate-300 text-[11.5px] leading-relaxed font-sans">
               Bạn có thể tải lên bất kỳ file font nào từ máy tính. Font sẽ được lưu trữ cục bộ trên trình duyệt (IndexedDB) và tự động áp dụng trên mọi trang, nút bấm, đề thi và bản in.
             </p>
 
@@ -212,7 +235,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
               onDragLeave={() => setIsDragOver(false)}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition ${
+              className={`border-2 border-dashed rounded-[6px] p-5 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition ${
                 isDragOver 
                   ? 'border-amber-400 bg-amber-500/10' 
                   : 'border-theme-accent/30 bg-black/20 hover:border-theme-accent/60 hover:bg-black/30'
@@ -274,11 +297,11 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
           </div>
 
           {/* SECTION 2: CURATED VIETNAMESE GOOGLE FONTS */}
-          <div className="p-4 bg-[#241148]/70 rounded-lg border border-theme-accent/25 space-y-3">
+          <div className="p-4 bg-[#241148]/70 rounded-[6px] border border-theme-accent/25 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white font-mono font-bold text-xs">
+              <div className="flex items-center gap-2 text-white font-sans font-bold text-xs">
                 <Sparkles className="w-4 h-4 text-theme-accent" />
-                <span>BỘ PHÔNG CHỮ VIỆT HÓA TUYỂN CHỌN (1-CLICK ĐỔI TOÀN BỘ APP)</span>
+                <span>Bộ Phông Chữ Việt Hóa Tuyển Chọn (1-Click Đổi Toàn App)</span>
               </div>
             </div>
 
@@ -289,7 +312,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
                   <div
                     key={preset.id}
                     onClick={() => handleSelectPreset(preset)}
-                    className={`p-3 rounded-lg border cursor-pointer transition flex flex-col justify-between ${
+                    className={`p-3 rounded-[4px] border cursor-pointer transition flex flex-col justify-between ${
                       isSelected
                         ? 'bg-theme-accent/25 border-theme-accent shadow-md text-white'
                         : 'bg-black/30 border-white/10 text-slate-300 hover:bg-white/5 hover:border-white/25 hover:text-white'
@@ -334,31 +357,31 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
           </div>
 
           {/* SECTION 3: LIVE TYPOGRAPHY PREVIEW CANVAS */}
-          <div className="p-4 bg-[#241148]/70 rounded-lg border border-theme-accent/25 space-y-3">
+          <div className="p-4 bg-[#241148]/70 rounded-[6px] border border-theme-accent/25 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white font-mono font-bold text-xs">
+              <div className="flex items-center gap-2 text-white font-sans font-bold text-xs">
                 <FileText className="w-4 h-4 text-sky-400" />
-                <span>KHUNG XEM THỰC TẾ PHÔNG CHỮ HIỆN TẠI</span>
+                <span>Khung Xem Thực Tế Phông Chữ Hiện Tại</span>
               </div>
-              <span className="text-[10.5px] text-theme-accent font-mono">
+              <span className="text-[11px] text-theme-accent font-sans font-semibold">
                 Font: {activeFont.fontName}
               </span>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-400 font-mono">Văn bản mẫu:</span>
+                <span className="text-[11px] text-slate-400 font-sans">Văn bản mẫu:</span>
                 <input
                   type="text"
                   value={previewText}
                   onChange={(e) => setPreviewText(e.target.value)}
-                  className="flex-1 bg-black/40 border border-white/20 px-2.5 py-1 rounded text-white text-xs outline-none focus:border-theme-accent font-mono"
+                  className="flex-1 bg-black/40 border border-white/20 px-2.5 py-1 rounded-[4px] text-white text-xs outline-none focus:border-theme-accent font-sans"
                   placeholder="Nhập văn bản bất kỳ để kiểm tra hiển thị..."
                 />
               </div>
 
               {/* Simulated Paper Box */}
-              <div className="p-4 rounded bg-white text-slate-950 shadow-inner space-y-2 select-text">
+              <div className="p-4 rounded-[4px] bg-white text-slate-950 shadow-inner space-y-2 select-text">
                 <div className="text-base sm:text-lg font-bold leading-snug border-b border-gray-300 pb-2">
                   {previewText}
                 </div>
@@ -368,9 +391,9 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
                     Ă, Â, Đ, Ê, Ô, Ơ, Ư — à, á, ả, ã, ạ, ắ, ằ, ẳ, ẵ, ặ, ế, ề, ể, ễ, ệ, ố, ồ, ổ, ỗ, ộ, ớ, ờ, ở, ỡ, ợ, ứ, ừ, ử, ữ, ự, kỳ, mỹ, kỹ...
                   </span>
                 </div>
-                <div className="text-xs text-gray-600 border-t border-gray-200 pt-1 flex justify-between font-mono">
+                <div className="text-xs text-gray-600 border-t border-gray-200 pt-1 flex justify-between font-mono tabular-nums">
                   <span>Số & Ký hiệu: 0123456789 (±, ×, ÷, =, %, $, €, ©, ®)</span>
-                  <span className="text-[10.5px] text-gray-400">Xem trước chuẩn</span>
+                  <span className="text-[10.5px] text-gray-400 font-sans">Xem trước chuẩn</span>
                 </div>
               </div>
             </div>
@@ -382,7 +405,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
           <button
             type="button"
             onClick={handleResetDefault}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-white/20 text-slate-300 hover:text-white hover:bg-white/10 text-xs font-mono transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-white/20 text-slate-300 hover:text-white hover:bg-white/10 text-xs font-sans font-medium transition cursor-pointer"
             title="Khôi phục font mặc định SVN-Gilroy"
           >
             <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
@@ -392,7 +415,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
           <button
             type="button"
             onClick={() => { vibrateTap(); onClose(); }}
-            className="px-5 py-1.5 bg-theme-accent hover:bg-[#FCEEEC] text-[#190839] font-mono font-bold text-xs rounded-[4px] shadow-md transition cursor-pointer"
+            className="px-5 py-1.5 bg-theme-accent hover:bg-[#FCEEEC] text-[#190839] font-sans font-bold text-xs rounded-[4px] shadow-md transition cursor-pointer"
           >
             Hoàn tất & Đóng
           </button>

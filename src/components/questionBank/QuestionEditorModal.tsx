@@ -68,7 +68,7 @@ import { useUndoRedo } from '../../hooks/useUndoRedo';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError, vibrateWarning } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
-import { useQuestionBankToasts } from './QuestionBankToast';
+import { useQuestionBankToasts, notifyApp } from './QuestionBankToast';
 import { questionDraftService, QuestionDraft } from '../../services/questionDraftService';
 import { generateAutoTagsWithAI, mergeTagsList, AutoTagResult, extractLocalRuleClassification } from '../../services/aiAutoTaggingService';
 import { difficultySuggestionService, DifficultySuggestionResult } from '../../services/difficultySuggestionService';
@@ -250,7 +250,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       if (!silent) {
         soundFx.playWarning();
         vibrateWarning();
-        alert('Vui lòng nhập nội dung câu hỏi trước để AI phân tích và tự động đề xuất Chủ đề & Miền tri thức.');
+        notifyApp('Thiếu nội dung câu hỏi', 'Vui lòng nhập nội dung câu hỏi trước để AI phân tích và tự động đề xuất Chủ đề & Miền tri thức.', 'warning');
       }
       return;
     }
@@ -377,12 +377,12 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   // 1. Sinh phương án nhiễu thông minh
   const handleGenerateDistractorsAI = async () => {
     if (!questionText.trim()) {
-      alert('Vui lòng nhập nội dung câu hỏi trước.');
+      notifyApp('Thiếu nội dung', 'Vui lòng nhập nội dung câu hỏi trước.', 'warning');
       return;
     }
     const correctVal = correctKey === 'A' ? optionA : correctKey === 'B' ? optionB : correctKey === 'C' ? optionC : optionD;
     if (!correctVal?.trim()) {
-      alert(`Vui lòng nhập nội dung đáp án đúng (Phương án ${correctKey}) trước để AI làm cơ sở tạo phương án nhiễu.`);
+      notifyApp('Thiếu đáp án đúng', `Vui lòng nhập nội dung đáp án đúng (Phương án ${correctKey}) trước để AI làm cơ sở tạo phương án nhiễu.`, 'warning');
       return;
     }
 
@@ -423,7 +423,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   // 2. Mở rộng lời giải thích chuẩn Rubric
   const handleExpandExplanationAI = async () => {
     if (!questionText.trim()) {
-      alert('Vui lòng nhập nội dung câu hỏi trước khi mở rộng giải thích.');
+      notifyApp('Thiếu nội dung', 'Vui lòng nhập nội dung câu hỏi trước khi mở rộng giải thích.', 'warning');
       return;
     }
 
@@ -460,7 +460,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   // 3. Đối soát & gợi ý căn cứ pháp lý
   const handleLegalGroundingAI = async () => {
     if (!questionText.trim()) {
-      alert('Vui lòng nhập nội dung câu hỏi trước khi đối soát pháp lý.');
+      notifyApp('Thiếu nội dung', 'Vui lòng nhập nội dung câu hỏi trước khi đối soát pháp lý.', 'warning');
       return;
     }
 
@@ -520,7 +520,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   // 5. Sinh biến thể đề song sinh
   const handleGenerateTwinsAI = async () => {
     if (!questionText.trim()) {
-      alert('Vui lòng hoàn thiện nội dung câu hỏi gốc trước khi sinh đề song sinh.');
+      notifyApp('Thiếu nội dung', 'Vui lòng hoàn thiện nội dung câu hỏi gốc trước khi sinh đề song sinh.', 'warning');
       return;
     }
 
@@ -582,7 +582,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       is_custom: true
     } as any);
 
-    alert(`Đã lưu câu hỏi song sinh (${newId}) vào ngân hàng đề thi thành công!`);
+    notifyApp('Đã lưu câu hỏi song sinh', `Đã lưu câu hỏi song sinh (${newId}) vào ngân hàng đề thi thành công!`, 'success');
   };
 
   // ==========================================
@@ -1297,7 +1297,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   const handleAutoClassify = async () => {
     if (!questionText.trim()) {
-      alert('Vui lòng soạn nội dung câu hỏi trước khi AI phân loại.');
+      notifyApp('Thiếu nội dung', 'Vui lòng soạn nội dung câu hỏi trước khi AI phân loại.', 'warning');
       return;
     }
     setIsClassifying(true);
@@ -1341,12 +1341,12 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       
       soundFx.playCorrect();
       vibrateSuccess();
-      alert('Phân loại thành công! AI đã đề xuất Miền, Mức độ và Nhãn phù hợp.');
+      notifyApp('Phân loại thành công', 'AI đã đề xuất Miền, Mức độ và Nhãn phù hợp.', 'success');
       
     } catch (err: any) {
       console.error(err);
       soundFx.playError();
-      alert(`Lỗi AI phân loại: ${err.message || 'Không thể kết nối với máy chủ AI.'}`);
+      notifyApp('Lỗi AI phân loại', err.message || 'Không thể kết nối với máy chủ AI.', 'error');
     } finally {
       setIsClassifying(false);
     }
@@ -1553,14 +1553,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     if (!questionText.trim() && roundGroup !== 'VCNV') {
       soundFx.playError();
       vibrateError();
-      alert('Vui lòng nhập nội dung câu hỏi!');
+      notifyApp('Thiếu nội dung câu hỏi', 'Vui lòng nhập nội dung câu hỏi!', 'warning');
       return;
     }
 
     if (roundGroup === 'VCNV' && !correctKey.trim()) {
       soundFx.playError();
       vibrateError();
-      alert('Vui lòng nhập Từ khóa Chướng Ngại Vật chính (Hàng 1)!');
+      notifyApp('Thiếu từ khóa VCNV', 'Vui lòng nhập Từ khóa Chướng Ngại Vật chính (Hàng 1)!', 'warning');
       return;
     }
 
@@ -1881,24 +1881,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <Sparkles className="w-5 h-5 text-[#190839]" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap font-sans tracking-tight">
                 <span>{questionToEdit ? 'Chỉnh Sửa Câu Hỏi BTI 2026' : 'Biên Soạn Câu Hỏi Mới'}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-[4px] font-mono font-semibold bg-[#3E1D74]/50 text-theme-accent border border-theme-accent/30">
-                  TT 02/2025/TT-BGDĐT
-                </span>
               </h2>
-              <p className="text-xs text-[#B6A6D8] font-mono mt-0.5 truncate">
-                Quy chuẩn theo Luật chơi BTI 2026 &amp; Khung năng lực số người học
+              <p className="text-xs text-[#B6A6D8] font-sans mt-0.5 truncate">
+                Quy chuẩn theo Luật chơi BTI 2026 · Khung năng lực số người học (TT 02/2025/TT-BGDĐT)
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Auto-Save & Connectivity Live Badge (IndexedDB) */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/5 border border-white/10 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/5 border border-white/10 text-[11px] font-sans">
               {isOffline ? (
                 <span className="flex items-center gap-1 text-amber-300" title="Mất kết nối mạng. Bản nháp được bảo lưu an toàn 100% trong IndexedDB">
-                  <WifiOff className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                  <WifiOff className="w-3.5 h-3.5 text-amber-400" />
                   <span className="hidden md:inline">Ngoại tuyến (Lưu IndexedDB)</span>
                 </span>
               ) : isAutoSaving ? (
@@ -1985,7 +1982,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               className="px-3 py-1.5 bg-gradient-to-r from-purple-600/30 to-pink-500/30 hover:from-purple-600/50 hover:to-pink-500/50 border border-theme-accent/50 text-theme-accent hover:text-white rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
               title="Mở trợ lý Gemini AI để tạo nhanh câu hỏi theo từ khóa"
             >
-              <Sparkles className="w-3.5 h-3.5 text-theme-accent animate-pulse" />
+              <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
               <span className="hidden sm:inline">Trợ lý AI Gemini</span>
             </button>
 
@@ -2030,7 +2027,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-[6px] bg-amber-500 flex items-center justify-center text-slate-950 shadow font-bold shrink-0 mt-0.5">
-                    <Database className="w-5 h-5 text-slate-950 animate-pulse" />
+                    <Database className="w-5 h-5 text-slate-950" />
                   </div>
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -2114,7 +2111,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-[4px] bg-gradient-to-tr from-theme-accent to-purple-400 flex items-center justify-center text-[#190839] shadow-sm font-bold">
-                  <Sparkles className="w-4 h-4 text-[#190839] animate-pulse" />
+                  <Sparkles className="w-4 h-4 text-[#190839]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -2686,9 +2683,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   {isGeneratingAutoTags ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-300" />
                   ) : (
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300 animate-pulse" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
                   )}
-                  <span>✨ AI Gợi ý Chủ đề & Miền Tri Thức</span>
+                  <span>AI Gợi ý Chủ đề & Miền Tri Thức</span>
                 </button>
               </div>
             </div>

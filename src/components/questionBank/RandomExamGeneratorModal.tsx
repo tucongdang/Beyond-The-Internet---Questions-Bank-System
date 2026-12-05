@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { notifyApp } from './QuestionBankToast';
 import { 
   Dices, 
   X, 
@@ -86,7 +87,7 @@ export const RandomExamGeneratorModal: React.FC<RandomExamGeneratorModalProps> =
     soundFx.playClick();
 
     if (totalPercentage !== 100) {
-      alert(`Tổng tỷ lệ các mức độ nhận thức phải bằng 100% (Hiện tại là ${totalPercentage}%). Vui lòng điều chỉnh lại.`);
+      notifyApp('Tỷ lệ chưa hợp lệ', `Tổng tỷ lệ các mức độ nhận thức phải bằng 100% (hiện tại là ${totalPercentage}%).`, 'warning');
       return;
     }
 

@@ -425,17 +425,17 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             soundFx.playClick();
             setIsMatrixFilterOpen(prev => !prev);
           }}
-          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-[11px] font-mono font-bold items-center gap-1.5 transition cursor-pointer shrink-0 ${
+          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-xs font-semibold items-center gap-1.5 transition cursor-pointer shrink-0 ${
             isMatrixFilterOpen || filterDomain !== 'ALL' || filterMatrixStatus !== 'ALL' || filterSubCompetency !== 'ALL'
-              ? 'border-amber-400 text-amber-300 bg-amber-950/40 shadow-sm'
-              : 'text-amber-300/80 hover:text-amber-200'
+              ? 'border-amber-400 text-amber-300 bg-amber-950/40'
+              : 'text-amber-300/85 hover:text-amber-200'
           }`}
           title="Bật/Tắt Bộ Lọc Ma Trận Độ Phủ Khung Năng Lực BTI 2026 (TT 02/2025/TT-BGDĐT)"
         >
           <Target className="w-3.5 h-3.5 text-amber-400" />
           <span className="hidden xs:inline sm:inline">Ma Trận BTI</span>
           {(filterDomain !== 'ALL' || filterMatrixStatus !== 'ALL' || filterSubCompetency !== 'ALL') && (
-            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block" />
           )}
           {isMatrixFilterOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
         </button>
@@ -448,18 +448,18 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             soundFx.playClick();
             setIsPillsOpen(!isPillsOpen);
           }}
-          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-[11px] font-mono font-bold items-center gap-1.5 transition cursor-pointer shrink-0 ${
+          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-xs font-semibold items-center gap-1.5 transition cursor-pointer shrink-0 ${
             isPillsOpen || activePillsCount > 0
-              ? 'border-purple-400 text-purple-200 bg-purple-950/40 shadow-sm'
-              : 'text-purple-300/80 hover:text-purple-200'
+              ? 'border-purple-400 text-purple-200 bg-purple-950/40'
+              : 'text-purple-300/85 hover:text-purple-200'
           }`}
           title="Bật/Tắt Khung Danh Mục & Nhãn Phân Loại (Tags)"
         >
           <Tag className="w-3.5 h-3.5 text-purple-400" />
           <span>Chủ đề &amp; Nhãn</span>
           {activePillsCount > 0 && (
-            <span className="fluent-badge text-purple-300 text-[9px] font-black">
-              {activePillsCount}
+            <span className="font-mono tabular-nums text-purple-300 text-[10px] font-bold">
+              ({activePillsCount})
             </span>
           )}
           {isPillsOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -473,9 +473,9 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             soundFx.playClick();
             setIsAdvancedOpen(!isAdvancedOpen);
           }}
-          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-[11px] font-mono font-bold items-center gap-1.5 transition cursor-pointer shrink-0 ${
+          className={`hidden sm:flex fluent-btn-secondary px-2.5 py-1 rounded-[4px] text-xs font-semibold items-center gap-1.5 transition cursor-pointer shrink-0 ${
             isAdvancedOpen || activeAdvancedCount > 0
-              ? 'border-theme-accent text-theme-accent bg-theme-accent/15 shadow-sm'
+              ? 'border-theme-accent text-theme-accent bg-theme-accent/15'
               : 'text-slate-300 hover:text-white'
           }`}
           title={isAdvancedOpen ? 'Thu gọn bộ lọc nâng cao' : 'Mở rộng thêm bộ lọc miền năng lực, sắp xếp'}
@@ -483,8 +483,8 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
           <SlidersHorizontal className="w-3.5 h-3.5 text-theme-accent" />
           <span className="hidden sm:inline">{isAdvancedOpen ? 'Thu gọn lọc' : 'Lọc nâng cao'}</span>
           {activeAdvancedCount > 0 && (
-            <span className="fluent-badge fluent-badge-accent text-[9px] font-black">
-              {activeAdvancedCount}
+            <span className="font-mono tabular-nums text-theme-accent text-[10px] font-bold">
+              ({activeAdvancedCount})
             </span>
           )}
           {isAdvancedOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -693,10 +693,10 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
           <select
             value={filterLevel}
             onChange={e => onLevelChange(e.target.value)}
-            className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-amber-300 font-medium rounded-[4px]"
+            className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-amber-300 font-medium rounded-[4px]"
             title="Lọc theo mức độ nhận thức / độ khó câu hỏi"
           >
-            <option value="ALL" className="bg-[#190839] text-slate-300">🎯 Mức độ: Tất cả</option>
+            <option value="ALL" className="bg-[#190839] text-slate-300">Mức độ: Tất cả</option>
             {Object.values(COGNITIVE_LEVELS).map(lvl => (
               <option key={lvl.level} value={lvl.level} className="bg-[#190839] text-amber-300">
                 {lvl.name} ({lvl.levelsRange})
@@ -710,19 +710,19 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
           <select
             value={filterStatus}
             onChange={e => onStatusChange(e.target.value)}
-            className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-emerald-300 font-medium rounded-[4px]"
+            className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-emerald-300 font-medium rounded-[4px]"
             title="Lọc theo trạng thái phê duyệt"
           >
-            <option value="ALL" className="bg-[#190839] text-slate-300">🛡️ Trạng thái: Tất cả</option>
-            <option value="APPROVED" className="bg-[#190839] text-emerald-400">✓ Đã Phê Duyệt</option>
-            <option value="PENDING_REVIEW" className="bg-[#190839] text-amber-400">• Chờ Thẩm Định</option>
-            <option value="OFFICIAL" className="bg-[#190839] text-cyan-400">🏛️ Kho Đề Chính Thức</option>
-            <option value="RESERVE" className="bg-[#190839] text-indigo-400">📦 Kho Đề Dự Phòng</option>
-            <option value="QUARANTINED" className="bg-[#190839] text-rose-400">⛔ Đang Cách Ly Trận Đấu</option>
-            <option value="SEALED" className="bg-[#190839] text-teal-400">🔒 Đã Niêm Phong SHA-256</option>
-            <option value="REJECTED" className="bg-[#190839] text-rose-400">✗ Từ Chối / Cần Sửa</option>
-            <option value="DRAFT" className="bg-[#190839] text-slate-400">✎ Bản Thảo</option>
-            <option value="ARCHIVED" className="bg-[#190839] text-slate-400">📁 Đã Lưu Trữ</option>
+            <option value="ALL" className="bg-[#190839] text-slate-300">Trạng thái: Tất cả</option>
+            <option value="APPROVED" className="bg-[#190839] text-emerald-400">Đã phê duyệt</option>
+            <option value="PENDING_REVIEW" className="bg-[#190839] text-amber-400">Chờ thẩm định</option>
+            <option value="OFFICIAL" className="bg-[#190839] text-cyan-400">Kho đề chính thức</option>
+            <option value="RESERVE" className="bg-[#190839] text-indigo-400">Kho đề dự phòng</option>
+            <option value="QUARANTINED" className="bg-[#190839] text-rose-400">Đang cách ly trận đấu</option>
+            <option value="SEALED" className="bg-[#190839] text-teal-400">Đã niêm phong SHA-256</option>
+            <option value="REJECTED" className="bg-[#190839] text-rose-400">Từ chối / Cần sửa</option>
+            <option value="DRAFT" className="bg-[#190839] text-slate-400">Bản thảo</option>
+            <option value="ARCHIVED" className="bg-[#190839] text-slate-400">Đã lưu trữ</option>
           </select>
         </div>
       </div>
@@ -995,21 +995,21 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
       {isAdvancedOpen && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-white/10 animate-fadeIn">
           {/* Digital Competency Domain Filter */}
-          <div>
-            <select
-              value={filterDomain}
-              onChange={e => onDomainChange(e.target.value)}
-              className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-sky-300 font-medium rounded-[4px]"
-              title="Lọc theo Miền Năng Lực Số (Thông tư 02/2025/TT-BGDĐT)"
-            >
-              <option value="ALL" className="bg-[#190839] text-slate-300">🌐 Miền NL: Tất cả 6 miền</option>
-              {Object.values(DIGITAL_COMPETENCY_DOMAINS).map(d => (
-                <option key={d.key} value={d.key} className="bg-[#190839] text-sky-300">
-                  {d.code}: {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <select
+                value={filterDomain}
+                onChange={e => onDomainChange(e.target.value)}
+                className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-sky-300 font-medium rounded-[4px]"
+                title="Lọc theo Miền Năng Lực Số (Thông tư 02/2025/TT-BGDĐT)"
+              >
+                <option value="ALL" className="bg-[#190839] text-slate-300">Miền NL: Tất cả 6 miền</option>
+                {Object.values(DIGITAL_COMPETENCY_DOMAINS).map(d => (
+                  <option key={d.key} value={d.key} className="bg-[#190839] text-sky-300">
+                    {d.code}: {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
           {/* Sub-competency Filter */}
           {filterSubCompetency !== undefined && onSubCompetencyChange && (
@@ -1017,10 +1017,10 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
               <select
                 value={filterSubCompetency}
                 onChange={e => onSubCompetencyChange(e.target.value)}
-                className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-purple-300 font-medium rounded-[4px]"
+                className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-purple-300 font-medium rounded-[4px]"
                 title="Lọc theo Tiêu chí năng lực số thành phần"
               >
-                <option value="ALL" className="bg-[#190839] text-slate-300">🎯 Tiêu chí: Tất cả</option>
+                <option value="ALL" className="bg-[#190839] text-slate-300">Tiêu chí: Tất cả</option>
                 {filterDomain !== 'ALL' && DIGITAL_COMPETENCY_DOMAINS[filterDomain as DigitalCompetencyDomainKey]?.subCompetencies?.map(sub => (
                   <option key={sub.code} value={sub.code} className="bg-[#190839] text-purple-200">
                     {sub.code}: {sub.name}
@@ -1035,10 +1035,10 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             <select
               value={filterStage}
               onChange={e => onStageChange(e.target.value)}
-              className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-emerald-300 font-medium rounded-[4px]"
+              className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-emerald-300 font-medium rounded-[4px]"
               title="Lọc theo giai đoạn thi đấu"
             >
-              <option value="ALL" className="bg-[#190839] text-slate-300">🏆 Giai đoạn: Tất cả</option>
+              <option value="ALL" className="bg-[#190839] text-slate-300">Giai đoạn: Tất cả</option>
               {Object.values(COMPETITION_STAGES).map(st => (
                 <option key={st.stage} value={st.stage} className="bg-[#190839] text-emerald-200">
                   {st.name}
@@ -1053,18 +1053,18 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
               <select
                 value={sortBy}
                 onChange={e => onSortChange(e.target.value)}
-                className="w-full fluent-input px-2 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-fuchsia-300 font-medium rounded-[4px]"
+                className="w-full fluent-input px-2.5 py-1.5 text-xs bg-[#14062E] border-theme-accent/25 text-fuchsia-300 font-medium rounded-[4px]"
                 title="Sắp xếp câu hỏi"
               >
                 {searchQuery.trim() && (
                   <option value="RELEVANCE" className="bg-[#190839] text-amber-300 font-bold">
-                    🎯 Độ phù hợp tìm kiếm
+                    Độ phù hợp tìm kiếm
                   </option>
                 )}
-                <option value="NEWEST" className="bg-[#190839] text-fuchsia-300">⏳ Mới nhất</option>
-                <option value="OLDEST" className="bg-[#190839] text-fuchsia-300">⌛ Cũ nhất</option>
-                <option value="DIFFICULTY_ASC" className="bg-[#190839] text-fuchsia-300">📈 Độ khó: Tăng dần</option>
-                <option value="DIFFICULTY_DESC" className="bg-[#190839] text-fuchsia-300">📉 Độ khó: Giảm dần</option>
+                <option value="NEWEST" className="bg-[#190839] text-fuchsia-300">Mới nhất</option>
+                <option value="OLDEST" className="bg-[#190839] text-fuchsia-300">Cũ nhất</option>
+                <option value="DIFFICULTY_ASC" className="bg-[#190839] text-fuchsia-300">Độ khó: Tăng dần</option>
+                <option value="DIFFICULTY_DESC" className="bg-[#190839] text-fuchsia-300">Độ khó: Giảm dần</option>
               </select>
             </div>
           )}
@@ -1292,7 +1292,7 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             className="fixed inset-0"
             onClick={() => setIsMobileDrawerOpen(false)}
           />
-          <div className="relative z-10 bg-[#160830] border-t border-theme-accent/40 rounded-t-2xl p-4 max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
+          <div className="relative z-10 bg-[#160830] border-t border-theme-accent/40 rounded-t-[10px] p-4 max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
             {/* Drawer Handle & Header */}
             <div className="flex flex-col items-center gap-2">
               <div className="w-10 h-1 rounded-full bg-white/20" />
@@ -1301,7 +1301,7 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                   <Filter className="w-4 h-4 text-theme-accent" />
                   <span>Bộ Lọc Câu Hỏi BTI</span>
                   {totalActiveFilters > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-theme-accent text-[#190839] text-[10px] font-mono font-bold">
+                    <span className="px-1.5 py-0.5 rounded-[4px] bg-theme-accent text-[#190839] text-[10px] font-mono tabular-nums font-bold">
                       {totalActiveFilters} đang bật
                     </span>
                   )}
@@ -1309,7 +1309,7 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-1 rounded bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                  className="p-1 rounded-[4px] bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

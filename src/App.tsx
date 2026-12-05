@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { syncService } from './services/syncService';
 import { soundFx } from './services/audioEffects';
 import { vibrateTap } from './utils/hapticUtils';
 import { Navbar } from './components/Navbar';
+import { WorkspaceSidebar } from './components/WorkspaceSidebar';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { FirebaseConfigModal } from './components/FirebaseConfigModal';
 import { ApiKeyConfigModal } from './components/ApiKeyConfigModal';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -18,17 +20,19 @@ import { GeminiAiStudioModal, GeminiStudioTabKey } from './components/gemini/Gem
 import { AllInOneAuthoringSuiteModal } from './components/questionBank/AllInOneAuthoringSuiteModal';
 import { AppFooter } from './components/AppFooter';
 import { PasswordGate } from './components/PasswordGate';
-import { AdminUser, AppUser, TECHNICAL_ROLES } from './types';
+import { AdminUser, AppUser, DashboardActionType, MainTab, TECHNICAL_ROLES } from './types';
 import { questionBankManager } from './services/questionBankManager';
+import { GlobalAppToastContainer } from './components/questionBank/QuestionBankToast';
 
 export default function App() {
   const { isBatterySaver } = useBatterySaver();
 
-  // Modals & User Role State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('BTI2026_ADMIN_AUTH') === 'true' ||
-             localStorage.getItem('BTI2026_ADMIN_AUTH') === 'true';
+      return (
+        sessionStorage.getItem('BTI2026_ADMIN_AUTH') === 'true' ||
+        localStorage.getItem('BTI2026_ADMIN_AUTH') === 'true'
+      );
     }
     return false;
   });
@@ -63,6 +67,46 @@ export default function App() {
     }
   };
 
+  // Unified Workspace Navigation & Shell State
+  const [activeTab, setActiveTab] = useState<MainTab>('OVERVIEW');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('bti_qb_sidebar_collapsed') === 'true';
+    }
+    return false;
+  });
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [pendingDashboardAction, setPendingDashboardAction] = useState<{
+    type: DashboardActionType;
+    searchText?: string;
+    nonce: number;
+  } | null>(null);
+
+  const handleToggleSidebar = useCallback(() => {
+    vibrateTap();
+    soundFx.playClick();
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('bti_qb_sidebar_collapsed', String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const handleDispatchDashboardAction = useCallback(
+    (type: DashboardActionType, searchText?: string) => {
+      setPendingDashboardAction({
+        type,
+        searchText,
+        nonce: Date.now() + Math.random()
+      });
+    },
+    []
+  );
+
+  // Global Modals & System Settings
   const [isUserRolesOpen, setIsUserRolesOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isFontModalOpen, setIsFontModalOpen] = useState(false);
@@ -74,8 +118,12 @@ export default function App() {
   const [geminiStudioTab, setGeminiStudioTab] = useState<GeminiStudioTabKey>('CHAT');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState<boolean>(false);
-  const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(() => syncService.getIsFirebaseConnected());
-  const [isWorkspaceHighContrast, setIsWorkspaceHighContrast] = useState<boolean>(getWorkspaceHighContrast());
+  const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(() =>
+    syncService.getIsFirebaseConnected()
+  );
+  const [isWorkspaceHighContrast, setIsWorkspaceHighContrast] = useState<boolean>(
+    getWorkspaceHighContrast()
+  );
   const [isFocusMode, setIsFocusMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('bti_qb_focus_mode') === 'true';
@@ -83,17 +131,17 @@ export default function App() {
     return false;
   });
 
-  const handleToggleFocusMode = () => {
+  const handleToggleFocusMode = useCallback(() => {
     vibrateTap();
     soundFx.playClick();
-    setIsFocusMode(prev => {
+    setIsFocusMode((prev) => {
       const next = !prev;
       try {
         localStorage.setItem('bti_qb_focus_mode', String(next));
       } catch {}
       return next;
     });
-  };
+  }, []);
 
   const handleOpenGeminiStudio = (tab: GeminiStudioTabKey = 'CHAT') => {
     if (isGeminiStudioOpen && geminiStudioTab === tab) {
@@ -104,31 +152,23 @@ export default function App() {
     setIsGeminiStudioOpen(true);
   };
 
-
-  // Subscribe to Workspace High Contrast
   useEffect(() => {
     const handleHcChange = () => setIsWorkspaceHighContrast(getWorkspaceHighContrast());
     window.addEventListener('wshc_change', handleHcChange);
     return () => window.removeEventListener('wshc_change', handleHcChange);
   }, []);
 
-  // Keep battery saver theme classes in sync
   useEffect(() => {
     applyBatterySaverClasses(getBatterySaverMode());
   }, [isBatterySaver]);
 
-  // Subscribe to Realtime Connection Status
   useEffect(() => {
     const unsubConnection = syncService.subscribeToConnection((connected) => {
       setIsFirebaseConnected(connected);
     });
-
-    return () => {
-      unsubConnection();
-    };
+    return () => unsubConnection();
   }, []);
 
-  // Sound toggle handler
   const handleToggleSound = () => {
     const next = !soundEnabled;
     setSoundEnabled(next);
@@ -136,13 +176,44 @@ export default function App() {
     if (next) soundFx.playClick();
   };
 
-  // Global Escape key listener to close modals
+  // Global Keyboard Shortcuts: Command Palette (Ctrl/Cmd+K), Sidebar Toggle (Ctrl/Cmd+B), Esc
   useEffect(() => {
-    const handleGlobalEsc = (e: KeyboardEvent) => {
+    const handleGlobalShortcuts = (e: KeyboardEvent) => {
+      if (!isAdminAuthenticated) return;
+      const isModifier = e.ctrlKey || e.metaKey;
+
+      if (isModifier && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        e.stopPropagation();
+        vibrateTap();
+        soundFx.playClick();
+        setIsCommandPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      if (isModifier && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleToggleSidebar();
+        return;
+      }
+
       if (e.key === 'Escape') {
         let closed = false;
+        if (isCommandPaletteOpen) {
+          setIsCommandPaletteOpen(false);
+          closed = true;
+        }
+        if (isMobileSidebarOpen) {
+          setIsMobileSidebarOpen(false);
+          closed = true;
+        }
         if (isGeminiStudioOpen) {
           setIsGeminiStudioOpen(false);
+          closed = true;
+        }
+        if (isAuthoringSuiteOpen) {
+          setIsAuthoringSuiteOpen(false);
           closed = true;
         }
         if (isApiKeyConfigOpen) {
@@ -176,11 +247,23 @@ export default function App() {
       }
     };
 
-    window.addEventListener('keydown', handleGlobalEsc);
-    return () => window.removeEventListener('keydown', handleGlobalEsc);
-  }, [isGeminiStudioOpen, isApiKeyConfigOpen, isUserRolesOpen, isFirebaseConfigOpen, isInstallModalOpen, isSettingsOpen, isFontModalOpen]);
+    window.addEventListener('keydown', handleGlobalShortcuts, true);
+    return () => window.removeEventListener('keydown', handleGlobalShortcuts, true);
+  }, [
+    isAdminAuthenticated,
+    isCommandPaletteOpen,
+    isMobileSidebarOpen,
+    isGeminiStudioOpen,
+    isAuthoringSuiteOpen,
+    isApiKeyConfigOpen,
+    isUserRolesOpen,
+    isFirebaseConfigOpen,
+    isInstallModalOpen,
+    isSettingsOpen,
+    isFontModalOpen,
+    handleToggleSidebar
+  ]);
 
-  // If not authenticated, display PasswordGate as protective wall
   if (!isAdminAuthenticated) {
     return (
       <div className="min-h-[100dvh] h-[100dvh] overflow-hidden bg-[#190839] text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-theme-accent selection:text-[#190839] relative z-0">
@@ -217,9 +300,14 @@ export default function App() {
         </>
       )}
 
-      {/* Dedicated Question Bank Navigation Bar (Hidden in Focus Mode) */}
+      {/* 3-Zone Top Navigation Bar (Hidden in Focus Mode) */}
       {!isFocusMode && (
         <Navbar
+          activeTab={activeTab}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenNewQuestion={() => handleDispatchDashboardAction('NEW_QUESTION')}
+          onToggleSidebar={handleToggleSidebar}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           isFocusMode={isFocusMode}
           onToggleFocusMode={handleToggleFocusMode}
           onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
@@ -232,49 +320,83 @@ export default function App() {
           onOpenUserRoles={() => setIsUserRolesOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenFontModal={() => setIsFontModalOpen(true)}
-          onOpenGeminiStudio={handleOpenGeminiStudio}
-          onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
         />
       )}
 
-      {/* Main Focus: Question Bank Dashboard */}
-      <main className="flex-1 flex flex-col relative overflow-x-hidden overflow-y-auto">
-        <div className={`flex-1 w-full mx-auto transition-all duration-300 animate-fadeIn ${
-          isFocusMode ? 'max-w-[1800px] p-2 sm:p-3 md:p-4' : 'max-w-[1560px] p-3 sm:p-5 md:p-6'
-        }`}>
-          <QuestionBankDashboard 
-            onOpenGeminiStudio={handleOpenGeminiStudio}
-            onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
-            isFocusMode={isFocusMode}
-            onToggleFocusMode={handleToggleFocusMode}
-          />
-        </div>
-
-        {/* Regulatory & Technical Architecture Footer */}
+      {/* Unified Workspace Shell: Collapsible Left Rail + Scrollable Content Canvas */}
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {!isFocusMode && (
-          <AppFooter
-            onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
+          <WorkspaceSidebar
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            isCollapsed={isSidebarCollapsed}
+            onToggleCollapse={handleToggleSidebar}
+            isMobileOpen={isMobileSidebarOpen}
+            onCloseMobile={() => setIsMobileSidebarOpen(false)}
+            onOpenGeminiStudio={() => handleOpenGeminiStudio('CHAT')}
+            onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
+            onDispatchDashboardAction={handleDispatchDashboardAction}
           />
         )}
-      </main>
 
-      {/* Gemini AI Studio Modal (Chatbot, Image Generation/Edit, Veo Video, AutoPilot) */}
+        <main className="flex-1 min-w-0 flex flex-col relative overflow-x-hidden overflow-y-auto custom-scrollbar">
+          <div
+            className={`flex-1 w-full mx-auto transition-all duration-200 ${
+              isFocusMode ? 'max-w-[1800px] p-3 sm:p-4' : 'max-w-[1600px] p-4 sm:p-6'
+            }`}
+          >
+            <QuestionBankDashboard
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              pendingAction={pendingDashboardAction}
+              onOpenGeminiStudio={handleOpenGeminiStudio}
+              onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
+              isFocusMode={isFocusMode}
+              onToggleFocusMode={handleToggleFocusMode}
+            />
+          </div>
+
+          {!isFocusMode && (
+            <AppFooter
+              onOpenLegalDocs={() => setActiveTab('LEGAL_DOCS')}
+              onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Ctrl+K Quick Command Palette */}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onDispatchDashboardAction={handleDispatchDashboardAction}
+        onOpenGeminiStudio={() => handleOpenGeminiStudio('CHAT')}
+        onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
+        onToggleFocusMode={handleToggleFocusMode}
+        onToggleSidebar={handleToggleSidebar}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenFontModal={() => setIsFontModalOpen(true)}
+      />
+
+      {/* Gemini AI Studio Modal */}
       <GeminiAiStudioModal
         isOpen={isGeminiStudioOpen}
         onClose={() => setIsGeminiStudioOpen(false)}
         defaultTab={geminiStudioTab}
       />
 
-      {/* AutoPilot 1-Click Master Authoring Suite Modal (Same Root Level as Gemini AI Studio) */}
+      {/* AutoPilot 1-Click Master Authoring Suite Modal */}
       <AllInOneAuthoringSuiteModal
         isOpen={isAuthoringSuiteOpen}
         onClose={() => setIsAuthoringSuiteOpen(false)}
-        onSuccessAdded={(count) => {
+        onSuccessAdded={() => {
           setIsFirebaseConnected(syncService.getIsFirebaseConnected());
         }}
       />
 
-      {/* Unified API Key & Firebase Config Modal */}
+      {/* API Key Config Modal */}
       <ApiKeyConfigModal
         isOpen={isApiKeyConfigOpen}
         onClose={() => {
@@ -283,7 +405,7 @@ export default function App() {
         }}
       />
 
-      {/* Firebase Database Config Modal (legacy, still accessible from footer) */}
+      {/* Firebase Database Config Modal */}
       <FirebaseConfigModal
         isOpen={isFirebaseConfigOpen}
         onClose={() => {
@@ -299,35 +421,30 @@ export default function App() {
         onClose={() => setIsInstallModalOpen(false)}
       />
 
-      <WorkspaceSettingsModal 
+      <WorkspaceSettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         onOpenFontModal={() => setIsFontModalOpen(true)}
       />
 
-      {/* System Font & Custom Font Upload Modal */}
       <FontSettingsModal
         isOpen={isFontModalOpen}
         onClose={() => setIsFontModalOpen(false)}
       />
 
-      {/* User Role & Permission Manager Modal */}
       {isUserRolesOpen && (
-        <UserRoleManagerModal 
-          onClose={() => setIsUserRolesOpen(false)} 
+        <UserRoleManagerModal
+          onClose={() => setIsUserRolesOpen(false)}
           onLogout={() => {
             setIsUserRolesOpen(false);
             handleAdminLogout();
           }}
           onUserChanged={() => {
-            // Trigger app-level re-render if needed
             setIsFirebaseConnected(syncService.getIsFirebaseConnected());
           }}
         />
       )}
 
-
-      {/* Offline Alert Banner with Auto-Reconnect */}
       <OfflineBanner
         isFirebaseConnected={isFirebaseConnected}
         isDismissed={isOfflineBannerDismissed}
@@ -339,8 +456,8 @@ export default function App() {
         }}
       />
 
-      {/* Global Fluent UI 2 Tooltip Overlay */}
       <FluentTooltip />
+      <GlobalAppToastContainer />
     </div>
   );
 }

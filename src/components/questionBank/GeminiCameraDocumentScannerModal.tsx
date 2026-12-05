@@ -38,6 +38,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { notifyApp } from './QuestionBankToast';
 
 interface GeminiCameraDocumentScannerModalProps {
   isOpen: boolean;
@@ -369,7 +370,7 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
   const handleBatchImportQuestions = () => {
     const selectedList = extractedQuestions.filter(q => q.selected);
     if (selectedList.length === 0) {
-      alert('Vui lòng chọn ít nhất 1 câu hỏi để nhập.');
+      notifyApp('Chưa chọn câu hỏi', 'Vui lòng chọn ít nhất 1 câu hỏi để nhập.', 'warning');
       return;
     }
 

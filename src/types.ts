@@ -997,4 +997,28 @@ export interface PickedDriveFile {
   description?: string;
 }
 
+export type MainTab =
+  | 'OVERVIEW'
+  | 'QUESTIONS'
+  | 'MODERATION'
+  | 'AI_STUDIO'
+  | 'EXCEL_HUB'
+  | 'SCENARIOS'
+  | 'LEGAL_DOCS'
+  | 'MATRIX'
+  | 'STATS'
+  | 'PRACTICE';
+
+export type DashboardActionType =
+  | 'NEW_QUESTION'
+  | 'OPERATIONS_SUITE'
+  | 'PRINT_A4'
+  | 'EXPORT_QUESTIONS'
+  | 'BULK_IMPORT'
+  | 'EXAM_GENERATOR'
+  | 'DUPLICATE_CHECKER'
+  | 'TAGS_MANAGER'
+  | 'CATEGORIES_MANAGER'
+  | 'SHORTCUTS_MODAL'
+  | 'FOCUS_SEARCH';
 

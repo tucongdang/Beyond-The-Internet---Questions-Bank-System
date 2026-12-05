@@ -25,7 +25,8 @@ import {
   Info,
   Sliders,
   Flame,
-  Search
+  Search,
+  Pin
 } from 'lucide-react';
 import { QuestionItem, DigitalCompetencyDomainKey, CognitiveLevel } from '../../types';
 import { smartTaggingService, SmartTagItem, SmartTaggingAnalysis, BatchSmartTagResult } from '../../services/smartTaggingService';
@@ -34,6 +35,7 @@ import { DIGITAL_COMPETENCY_DOMAINS, COGNITIVE_LEVELS } from '../../data/digital
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 
 interface SmartTaggingModalProps {
   isOpen: boolean;
@@ -55,6 +57,8 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
   onQuestionUpdated
 }) => {
   useLockBodyScroll(isOpen);
+  const { dialogRef, headerRef, isDragging, snappedTo } = useFluentDialogDrag({ enabled: isOpen });
+  const [isPinned, setIsPinned] = useState(false);
 
   const bankQuestions = useMemo(() => {
     return allQuestions.length > 0 ? allQuestions : questionBankManager.getQuestions();
@@ -286,46 +290,59 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
       }}
     >
       <div 
+        ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl h-[92vh] max-h-[940px] flex flex-col bg-[#140827]/98 fluent-acrylic-surface border border-purple-500/40 rounded-[8px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100 font-sans"
+        className={`fluent-dialog relative w-full max-w-5xl h-[92vh] max-h-[940px] flex flex-col bg-[#140827]/98 fluent-acrylic-surface border border-purple-500/40 rounded-[6px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100 font-sans ${isDragging ? 'is-dragging' : ''} ${snappedTo ? 'fluent-dialog-snapped' : ''} ${isPinned ? 'is-pinned' : ''}`}
+        data-pinned={isPinned ? 'true' : undefined}
       >
         
         {/* Header Bar */}
-        <div className="px-5 py-4 border-b border-purple-500/30 bg-gradient-to-r from-[#21094E] via-[#2A105B] to-[#170836] flex items-center justify-between gap-4">
+        <div 
+          ref={headerRef}
+          className="fluent-dialog-header px-5 py-3.5 border-b border-purple-500/30 bg-gradient-to-r from-[#21094E] via-[#2A105B] to-[#170836] flex items-center justify-between gap-4"
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 rounded-lg bg-gradient-to-br from-amber-400/20 to-purple-600/30 border border-amber-400/40 text-amber-300 shadow-inner">
-              <Sparkles className="w-6 h-6 animate-pulse" />
+            <div className="p-2 rounded-[6px] bg-gradient-to-br from-amber-400/20 to-purple-600/30 border border-amber-400/40 text-amber-300 shadow-inner">
+              <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-white tracking-wide flex items-center gap-2">
-                  Smart Tagging & Knowledge Area Analyzer
-                </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30 flex items-center gap-1">
-                  <Cpu className="w-3 h-3" />
-                  Agent Antigravity
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-purple-500/20 text-purple-200 border border-purple-500/30">
-                  TT 02/2025 • DigComp 2.2
-                </span>
-              </div>
-              <p className="text-xs text-purple-200/70 truncate">
-                Tự động khai phá tri thức, đối soát mẫu hình ngân hàng đề và chuẩn hóa ma trận phân loại câu hỏi
+              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight font-sans truncate">
+                Phân Tích &amp; Gắn Thẻ Tri Thức Thông Minh
+              </h2>
+              <p className="text-xs text-purple-200/75 truncate font-sans">
+                Agent Antigravity · TT 02/2025/TT-BGDĐT · Chuẩn DigComp 2.2
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="fluent-dialog-header-actions flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              data-role="always-on-top"
+              aria-pressed={isPinned}
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setIsPinned(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isPinned ? 'active' : ''}`}
+              title={isPinned ? 'Bỏ ghim luôn trên cùng' : 'Ghim luôn trên cùng (Always on Top)'}
+              aria-label="Ghim cửa sổ luôn trên cùng"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
               onClick={() => {
                 vibrateTap();
                 onClose();
               }}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              className="fluent-dialog-close-btn"
               title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -473,16 +490,15 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
 
               {/* Agent Proof of Work Status */}
               {loading ? (
-                <div className="p-6 rounded-xl bg-purple-950/20 border border-purple-500/30 flex flex-col items-center justify-center gap-3 text-center animate-pulse">
+                <div className="p-6 rounded-[6px] bg-purple-950/20 border border-purple-500/30 flex flex-col items-center justify-center gap-3 text-center">
                   <div className="relative">
-                    <Cpu className="w-10 h-10 text-amber-400 animate-spin" style={{ animationDuration: '3s' }} />
-                    <Sparkles className="w-5 h-5 text-purple-400 absolute -top-1 -right-1 animate-ping" />
+                    <Cpu className="w-9 h-9 text-amber-400 animate-spin" style={{ animationDuration: '3s' }} />
                   </div>
-                  <div className="font-bold text-white text-sm">
-                    Agent Antigravity đang khai phá tri thức & đối soát mẫu hình ngân hàng...
+                  <div className="font-bold text-white text-sm font-sans">
+                    Agent Antigravity đang khai phá tri thức &amp; đối soát mẫu hình ngân hàng...
                   </div>
-                  <div className="text-xs text-purple-200/70 max-w-md">
-                    Đang giải mã cú pháp, ánh xạ khung năng lực TT 02/2025 và truy vấn ma trận xuất hiện thẻ của 40+ câu hỏi liên đới.
+                  <div className="text-xs text-purple-200/70 max-w-md font-sans">
+                    Đang giải mã cú pháp, ánh xạ khung năng lực TT 02/2025 và truy vấn ma trận xuất hiện thẻ của các câu hỏi liên đới.
                   </div>
                 </div>
               ) : analysis ? (
@@ -622,7 +638,7 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
                   </div>
 
                   {/* Interactive Tag Recommendation Grid */}
-                  <div className="p-4 rounded-xl bg-black/40 border border-purple-500/30 space-y-3">
+                  <div className="p-4 rounded-[6px] bg-black/40 border border-purple-500/30 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <Tag className="w-4 h-4 text-purple-400" />
@@ -773,14 +789,14 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
           {/* TAB 2: BATCH TAGGING MODE */}
           {activeTab === 'BATCH' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-black/40 border border-purple-500/30 flex items-center justify-between gap-4 flex-wrap">
+              <div className="p-4 rounded-[6px] bg-black/40 border border-purple-500/30 flex items-center justify-between gap-4 flex-wrap">
                 <div>
-                  <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                  <h3 className="font-bold text-white text-sm flex items-center gap-2 font-sans">
                     <Layers className="w-4 h-4 text-purple-400" />
                     Gắn Thẻ Thông Minh Hàng Loạt với Agent Antigravity
                   </h3>
-                  <p className="text-xs text-slate-400">
-                    Phân tích đồng thời {batchResults.length || questionPool.length} câu hỏi, đề xuất thẻ chuẩn ma trận BTI.
+                  <p className="text-xs text-slate-400 font-sans">
+                    Phân tích đồng thời <span className="font-mono tabular-nums">{batchResults.length || questionPool.length}</span> câu hỏi, đề xuất thẻ chuẩn ma trận BTI.
                   </p>
                 </div>
 
@@ -789,7 +805,7 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
                     type="button"
                     disabled={batchLoading}
                     onClick={() => handleRunBatchAnalysis(selectedQuestions.length > 0 ? selectedQuestions : questionPool)}
-                    className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-[4px] bg-purple-700 hover:bg-purple-600 text-white text-xs font-semibold font-sans flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                   >
                     <RotateCcw className={`w-3.5 h-3.5 ${batchLoading ? 'animate-spin' : ''}`} />
                     <span>Chạy Lại Phân Tích Hàng Loạt</span>
@@ -798,12 +814,12 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
               </div>
 
               {batchLoading ? (
-                <div className="p-8 rounded-xl bg-purple-950/20 border border-purple-500/30 flex flex-col items-center justify-center gap-3 text-center animate-pulse">
-                  <Cpu className="w-10 h-10 text-amber-400 animate-spin" />
-                  <div className="font-bold text-white text-sm">
+                <div className="p-8 rounded-[6px] bg-purple-950/20 border border-purple-500/30 flex flex-col items-center justify-center gap-3 text-center">
+                  <Cpu className="w-9 h-9 text-amber-400 animate-spin" />
+                  <div className="font-bold text-white text-sm font-sans">
                     Agent Antigravity đang chạy phân tích hàng loạt...
                   </div>
-                  <div className="text-xs text-purple-200/70">
+                  <div className="text-xs text-purple-200/70 font-sans">
                     Đang xử lý phân loại miền năng lực số và gắn thẻ chuẩn cho các câu hỏi được chọn.
                   </div>
                 </div>
@@ -912,13 +928,13 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
           {/* TAB 3: TAXONOMY & PATTERN EXPLORER */}
           {activeTab === 'TAXONOMY' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-black/40 border border-purple-500/30 flex items-center justify-between gap-4 flex-wrap">
+              <div className="p-4 rounded-[6px] bg-black/40 border border-purple-500/30 flex items-center justify-between gap-4 flex-wrap">
                 <div>
-                  <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                  <h3 className="font-bold text-white text-sm flex items-center gap-2 font-sans">
                     <BarChart2 className="w-4 h-4 text-purple-400" />
-                    Bản Đồ Cụm Thẻ & Ma Trận Phân Bố ({bankTaxonomy.totalTags} thẻ độc nhất)
+                    Bản Đồ Cụm Thẻ &amp; Ma Trận Phân Bố (<span className="font-mono tabular-nums">{bankTaxonomy.totalTags}</span> thẻ độc nhất)
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-400 font-sans">
                     Phân tích tần suất xuất hiện và cấu trúc cụm thẻ trong toàn bộ ngân hàng câu hỏi.
                   </p>
                 </div>
@@ -930,7 +946,7 @@ export const SmartTaggingModal: React.FC<SmartTaggingModalProps> = ({
                     value={taxonomySearch}
                     onChange={e => setTaxonomySearch(e.target.value)}
                     placeholder="Tìm kiếm thẻ..."
-                    className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-black/50 border border-purple-500/30 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                    className="w-full pl-9 pr-3 py-1.5 rounded-[4px] bg-black/50 border border-purple-500/30 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 font-sans"
                   />
                 </div>
               </div>

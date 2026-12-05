@@ -9,6 +9,7 @@ import { vibrateTap, vibrateSuccess, vibrateSelection, vibrateCopy, vibrateGrand
 import { useAutoScroll, AutoScrollSpeed } from '../hooks/useAutoScroll';
 import confetti from '../utils/confetti';
 import { getUserDisplayUid } from '../utils/uidUtils';
+import { notifyApp } from './questionBank/QuestionBankToast';
 import {
   Trophy,
   Crown,
@@ -159,7 +160,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
     vibrateCopy();
     soundFx.playClick();
     if (allRankedUsers.length === 0) {
-      alert(localLanguage === 'en' ? 'No leaderboard data to export!' : 'Chưa có dữ liệu bảng xếp hạng để xuất CSV!');
+      notifyApp(
+        localLanguage === 'en' ? 'No Data' : 'Chưa có dữ liệu',
+        localLanguage === 'en' ? 'No leaderboard data to export!' : 'Chưa có dữ liệu bảng xếp hạng để xuất CSV!',
+        'warning'
+      );
       return;
     }
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);

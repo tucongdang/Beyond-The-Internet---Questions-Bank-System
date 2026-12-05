@@ -49,6 +49,7 @@ import {
   NotebookLMStudyGuide, 
   NotebookLMQuestion 
 } from '../../services/notebooklmService';
+import { notifyApp } from './QuestionBankToast';
 
 interface LegalDocumentLibraryProps {
   onSelectForAI?: (doc: LegalDocument) => void;
@@ -346,7 +347,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
     } catch (err: any) {
       console.error('Upload document error:', err);
       soundFx.playError();
-      alert('Không thể đọc file văn bản: ' + (err.message || 'Lỗi không xác định'));
+      notifyApp('Lỗi đọc tệp văn bản', 'Không thể đọc file văn bản: ' + (err.message || 'Lỗi không xác định'), 'error');
     } finally {
       setIsUploading(false);
       setUploadStatusText(null);
@@ -413,7 +414,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
     } catch (err: any) {
       console.error('Error importing document from Google Drive:', err);
       soundFx.playError();
-      alert('Không thể nhập tài liệu từ Google Drive: ' + (err.message || 'Lỗi'));
+      notifyApp('Lỗi nhập từ Google Drive', 'Không thể nhập tài liệu từ Google Drive: ' + (err.message || 'Lỗi'), 'error');
     } finally {
       setIsUploading(false);
       setUploadStatusText(null);
@@ -422,7 +423,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
   const handleAddManualDoc = () => {
     if (!newDocForm.title || !newDocForm.documentNumber) {
-      alert('Vui lòng nhập đầy đủ tiêu đề và số hiệu văn bản.');
+      notifyApp('Thiếu thông tin', 'Vui lòng nhập đầy đủ tiêu đề và số hiệu văn bản.', 'warning');
       return;
     }
 
@@ -481,7 +482,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   // Generate Audio Overview Podcast
   const handleGeneratePodcast = async () => {
     if (activeSources.length === 0) {
-      alert('Vui lòng chọn ít nhất 1 nguồn tài liệu để tạo Audio Overview.');
+      notifyApp('Chưa chọn nguồn', 'Vui lòng chọn ít nhất 1 nguồn tài liệu để tạo Audio Overview.', 'warning');
       return;
     }
 
@@ -497,7 +498,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
     } catch (err: any) {
       console.error('Audio Overview Error:', err);
       soundFx.playError();
-      alert(`Lỗi tạo Audio Overview: ${err.message}`);
+      notifyApp('Lỗi tạo Audio Overview', err.message || 'Không thể tạo Audio Overview.', 'error');
     } finally {
       setIsGeneratingPodcast(false);
     }
@@ -545,7 +546,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   // Generate Study Guide
   const handleGenerateStudyGuide = async () => {
     if (activeSources.length === 0) {
-      alert('Vui lòng chọn ít nhất 1 nguồn tài liệu để tạo Cẩm nang.');
+      notifyApp('Chưa chọn nguồn', 'Vui lòng chọn ít nhất 1 nguồn tài liệu để tạo Cẩm nang.', 'warning');
       return;
     }
 
@@ -561,7 +562,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
     } catch (err: any) {
       console.error('Study Guide Error:', err);
       soundFx.playError();
-      alert(`Lỗi tổng hợp Cẩm nang: ${err.message}`);
+      notifyApp('Lỗi tổng hợp Cẩm nang', err.message || 'Không thể tổng hợp Cẩm nang.', 'error');
     } finally {
       setIsGeneratingStudyGuide(false);
     }
@@ -582,14 +583,14 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
       <div className="fluent-box p-4 sm:p-5 relative overflow-hidden bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-black/60 border border-purple-500/30 rounded-[6px] shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono font-bold mb-2 border border-purple-400/30">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-              <span>NotebookLM Legal Agent • Nghiên Cứu Pháp Lý Kiểm Chứng</span>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-sans font-semibold text-purple-300/90 mb-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>NotebookLM Legal Agent · Nghiên cứu pháp lý kiểm chứng</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-wide flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5 font-sans">
               <span>Thư Viện Pháp Lý & NotebookLM AI Agent</span>
             </h2>
-            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-3xl leading-relaxed font-sans">
               Trợ lý nghiên cứu pháp lý theo tiêu chuẩn <strong>Google NotebookLM</strong>: Hỏi đáp có trích dẫn điều khoản cụ thể, Cẩm nang nghiên cứu, Podcast Audio Overview 2 chuyên gia và Biên soạn đề thi BTI 2026 bám sát thực tiễn.
             </p>
           </div>
@@ -608,7 +609,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-purple-950/50 transition cursor-pointer shrink-0"
+              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 shadow-lg shadow-purple-950/50 transition cursor-pointer shrink-0"
               title="Upload văn bản pháp lý mới (.pdf, .txt, .docx)"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -626,7 +627,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-bold font-mono transition cursor-pointer flex items-center gap-1"
+              className="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-semibold font-sans transition cursor-pointer flex items-center gap-1"
               title="Nhập văn bản thủ công"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -637,8 +638,8 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
         {/* Upload & AI Extraction Status Indicator */}
         {isUploading && (
-          <div className="mt-3.5 p-3 rounded-[4px] bg-purple-950/60 border border-purple-500/40 flex items-center justify-between gap-3 text-xs animate-pulse">
-            <div className="flex items-center gap-2.5 text-purple-200 font-mono">
+          <div className="mt-3.5 p-3 rounded-[4px] bg-purple-950/60 border border-purple-500/40 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 text-purple-200 font-sans">
               <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
               <span>{uploadStatusText || 'Hệ thống AI đang xử lý và phân tích văn bản pháp lý...'}</span>
             </div>
@@ -1017,7 +1018,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                             </div>
 
                             {isCurrentLine && (
-                              <span className="text-amber-300 font-bold text-[10px] flex items-center gap-1 animate-pulse">
+                              <span className="text-amber-300 font-semibold text-[10px] flex items-center gap-1 font-sans">
                                 <Volume2 className="w-3.5 h-3.5 text-amber-400" />
                                 Đang phát...
                               </span>

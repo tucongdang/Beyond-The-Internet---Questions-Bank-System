@@ -851,12 +851,12 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
             </div>
           )}
 
-          {/* Loading Animation State */}
+          {/* Loading State */}
           {isGenerating && (
-            <div className="fluent-card p-6 rounded-[6px] border border-sky-500/30 text-center space-y-2.5 animate-pulse bg-[#190839]">
+            <div className="fluent-card p-6 rounded-[6px] border border-sky-500/30 text-center space-y-2.5 bg-[#190839]">
               <RefreshCw className="w-6 h-6 text-sky-400 animate-spin mx-auto" />
-              <p className="text-xs font-bold text-white font-mono">Đang kết nối Gemini Pro &amp; Khảo thí TT 02/2025...</p>
-              <p className="text-[11px] text-white/50 max-w-md mx-auto font-mono">
+              <p className="text-xs font-bold text-white font-sans">Đang kết nối Gemini Pro &amp; Khảo thí TT 02/2025...</p>
+              <p className="text-[11px] text-white/50 max-w-md mx-auto font-sans">
                 Đối chiếu căn cứ pháp lý, tính điểm phân hóa và tạo phương án nhiễu khoa học...
               </p>
             </div>
@@ -868,8 +868,8 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
               <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-theme-accent">
                 <Sparkles className="w-5 h-5 text-theme-accent" />
               </div>
-              <p className="text-xs font-bold text-white font-mono">Chưa có câu hỏi nào được sinh</p>
-              <p className="text-[11px] text-white/50 max-w-md mx-auto">
+              <p className="text-xs font-bold text-white font-sans">Chưa có câu hỏi nào được sinh</p>
+              <p className="text-[11px] text-white/50 max-w-md mx-auto font-sans">
                 Chọn giai đoạn thi, miền năng lực số và bấm &quot;Khởi Tạo Bằng AI&quot; để trợ lý tự động biên soạn câu hỏi chuẩn xác kèm căn cứ pháp lý.
               </p>
             </div>

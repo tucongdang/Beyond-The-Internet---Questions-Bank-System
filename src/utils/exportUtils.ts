@@ -1,6 +1,7 @@
 import { SPSSRow, UserResponse, QuestionItem, ActivityLogItem, ResearchItemAnalysis, GameState } from '../types';
 import { evaluateUserChoice } from '../services/audienceScoringService';
 import { UserScoreSummary } from './leaderboardUtils';
+import { notifyApp } from '../components/questionBank/QuestionBankToast';
 
 /**
  * Format a timestamp into ISO or readable string
@@ -197,7 +198,7 @@ export function generateItemAnalysis(
  */
 export function exportToCSV(rows: SPSSRow[], filename = 'BTI2026_Audience_Responses.csv') {
   if (!rows || rows.length === 0) {
-    alert('Chưa có dữ liệu phản hồi nào để xuất!');
+    notifyApp('Không có dữ liệu', 'Chưa có dữ liệu phản hồi nào để xuất.', 'warning');
     return;
   }
 
@@ -253,7 +254,7 @@ export function exportLeaderboardToCSV(
   filename = 'BTI2026_BangXepHang_TongHop.csv'
 ) {
   if (!summaries || summaries.length === 0) {
-    alert('Chưa có dữ liệu bảng xếp hạng để xuất!');
+    notifyApp('Không có dữ liệu', 'Chưa có dữ liệu bảng xếp hạng để xuất.', 'warning');
     return;
   }
 
@@ -315,7 +316,7 @@ export function exportLeaderboardToCSV(
  */
 export function exportAuditLogsToCSV(logs: ActivityLogItem[], filename = 'BTI2026_Research_Audit_Log.csv') {
   if (!logs || logs.length === 0) {
-    alert('Không có dữ liệu nhật ký hoạt động để xuất!');
+    notifyApp('Không có dữ liệu', 'Không có dữ liệu nhật ký hoạt động để xuất.', 'warning');
     return;
   }
 
@@ -379,7 +380,7 @@ export function exportAuditLogsToCSV(logs: ActivityLogItem[], filename = 'BTI202
  */
 export function exportItemAnalysisToCSV(items: ResearchItemAnalysis[], filename = 'BTI2026_Item_Psychometrics.csv') {
   if (!items || items.length === 0) {
-    alert('Chưa có dữ liệu phân tích câu hỏi!');
+    notifyApp('Không có dữ liệu', 'Chưa có dữ liệu phân tích câu hỏi.', 'warning');
     return;
   }
 
@@ -450,7 +451,7 @@ export function exportToJSON(data: unknown, filename = 'BTI2026_Full_Database_Du
  */
 export function exportToJSONLines(records: unknown[], filename = 'BTI2026_Research_Data.jsonl') {
   if (!records || records.length === 0) {
-    alert('Không có bản ghi nào để xuất JSONL!');
+    notifyApp('Không có dữ liệu', 'Không có bản ghi nào để xuất JSONL.', 'warning');
     return;
   }
   const jsonlContent = records.map(r => JSON.stringify(r)).join('\n');
@@ -468,7 +469,7 @@ export function exportToJSONLines(records: unknown[], filename = 'BTI2026_Resear
 
 export function exportShoutsToCSV(shouts: any[], filename = 'BTI2026_Audience_Shouts.csv') {
   if (!shouts || shouts.length === 0) {
-    alert('Không có dữ liệu tiếng hô để xuất!');
+    notifyApp('Không có dữ liệu', 'Không có dữ liệu tiếng hô để xuất.', 'warning');
     return;
   }
   const headers = ['Timestamp', 'SenderName', 'MSSV', 'Status', 'Emoji', 'Text', 'Likes', 'IsPinned'];
@@ -502,7 +503,7 @@ export function exportShoutsToCSV(shouts: any[], filename = 'BTI2026_Audience_Sh
 
 export function exportQAToCSV(questions: any[], filename = 'BTI2026_Audience_QA.csv') {
   if (!questions || questions.length === 0) {
-    alert('Không có dữ liệu câu hỏi để xuất!');
+    notifyApp('Không có dữ liệu', 'Không có dữ liệu câu hỏi để xuất.', 'warning');
     return;
   }
   const headers = ['Timestamp', 'SenderName', 'MSSV', 'Category', 'Status', 'Text', 'Upvotes'];

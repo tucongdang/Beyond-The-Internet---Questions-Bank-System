@@ -14,13 +14,15 @@ import {
   History,
   Lock,
   Layers,
-  Award
+  Award,
+  Pin
 } from 'lucide-react';
 import { QuestionItem } from '../../types';
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 
 interface MultiTierApprovalWorkflowModalProps {
   isOpen: boolean;
@@ -36,6 +38,16 @@ export const MultiTierApprovalWorkflowModal: React.FC<MultiTierApprovalWorkflowM
   onUpdated
 }) => {
   useLockBodyScroll(isOpen);
+  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
+  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
+    enabled: isOpen && !!question
+  });
+
+  React.useEffect(() => {
+    if (isOpen && question) {
+      resetPosition();
+    }
+  }, [isOpen, question, resetPosition]);
 
   const [currentTier, setCurrentTier] = useState<'TIER_1_AUTHOR' | 'TIER_2_PEER_REVIEW' | 'TIER_3_COUNCIL_SEAL'>('TIER_2_PEER_REVIEW');
   const [reviewerName, setReviewerName] = useState<string>('TS. Nguyễn Văn A (Ban Giám khảo BTI)');
@@ -67,7 +79,9 @@ export const MultiTierApprovalWorkflowModal: React.FC<MultiTierApprovalWorkflowM
 
   return createPortal(
     <div 
-      className="fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-fadeIn modal-backdrop-isolated select-none"
+      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md modal-backdrop-isolated select-none font-sans ${
+        isAlwaysOnTop ? 'is-pinned' : ''
+      }`}
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -75,20 +89,29 @@ export const MultiTierApprovalWorkflowModal: React.FC<MultiTierApprovalWorkflowM
       }}
     >
       <div 
+        ref={dialogRef}
+        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
         onClick={(e) => e.stopPropagation()}
-        className="fluent-dialog w-full max-w-2xl bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] select-text"
+        className={`fluent-dialog w-full max-w-2xl bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] select-text ${
+          isAlwaysOnTop ? 'is-pinned' : ''
+        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
+          snappedTo ? 'fluent-dialog-snapped' : ''
+        }`}
       >
         {/* Header */}
-        <div className="fluent-dialog-header px-5 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shadow-sm">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header px-5 py-4 flex items-center justify-between gap-3 shrink-0"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shrink-0">
               <Stamp className="w-4 h-4 text-[#190839]" />
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-white tracking-wide flex items-center gap-2 font-mono">
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2 font-sans flex-wrap">
                 <span>Quy Trình Kiểm Duyệt 3 Cấp &amp; Ký Số Điện Tử</span>
-                <span className="fluent-badge fluent-badge-accent">
-                  Hội Đồng BTI 2026
+                <span className="text-xs font-normal text-[#F7CAC9]">
+                  · Hội Đồng BTI 2026
                 </span>
               </h2>
               <p className="text-xs text-[#B6A6D8] truncate font-sans">
@@ -97,13 +120,32 @@ export const MultiTierApprovalWorkflowModal: React.FC<MultiTierApprovalWorkflowM
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="fluent-dialog-close-btn"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="fluent-dialog-header-actions shrink-0">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-label="Always on Top"
+              aria-pressed={isAlwaysOnTop}
+              onClick={() => {
+                vibrateTap();
+                setIsAlwaysOnTop(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
+              title="Ghim trên cùng (Always on Top)"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              aria-label="Đóng"
+              onClick={onClose}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* 3-Tier Step Indicator */}

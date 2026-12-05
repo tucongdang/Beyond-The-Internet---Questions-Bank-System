@@ -19,7 +19,8 @@ import {
   Clock, 
   XCircle, 
   Info,
-  BookOpen
+  BookOpen,
+  Pin
 } from 'lucide-react';
 import { AppUser, UserRole, DigitalCompetencyDomainKey } from '../../types';
 import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
@@ -27,6 +28,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 
 interface UserRoleManagerModalProps {
   onClose: () => void;
@@ -42,6 +44,14 @@ export const UserRoleManagerModal: React.FC<UserRoleManagerModalProps> = ({
   onLogout
 }) => {
   useLockBodyScroll(true);
+  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
+  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
+    enabled: true
+  });
+
+  React.useEffect(() => {
+    resetPosition();
+  }, [resetPosition]);
 
   const [users, setUsers] = useState<AppUser[]>(() => questionBankManager.getUsers());
   const [currentUser, setCurrentUser] = useState<AppUser>(() => questionBankManager.getCurrentUser());
@@ -53,6 +63,7 @@ export const UserRoleManagerModal: React.FC<UserRoleManagerModalProps> = ({
   const [pendingRoleMap, setPendingRoleMap] = useState<Record<string, UserRole>>({});
   const [pendingDomainsMap, setPendingDomainsMap] = useState<Record<string, DigitalCompetencyDomainKey[]>>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
   const approvedUsers = users.filter(u => u.status !== 'PENDING' && u.status !== 'REJECTED');
   const pendingUsers = users.filter(u => u.status === 'PENDING');
@@ -156,8 +167,10 @@ export const UserRoleManagerModal: React.FC<UserRoleManagerModalProps> = ({
   // Save Edit Profile
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorNotice(null);
     if (!editName.trim() || !editEmail.trim()) {
-      alert('Vui lòng nhập họ tên và email hợp lệ.');
+      vibrateError();
+      setErrorNotice('Vui lòng nhập họ tên và email hợp lệ.');
       return;
     }
 
@@ -268,9 +281,10 @@ export const UserRoleManagerModal: React.FC<UserRoleManagerModalProps> = ({
   // Create new user (Super Admin only)
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorNotice(null);
     if (!newUserName.trim() || !newUserEmail.trim()) {
       vibrateError();
-      alert('Vui lòng nhập đầy đủ họ tên và email.');
+      setErrorNotice('Vui lòng nhập đầy đủ họ tên và email.');
       return;
     }
 
@@ -445,48 +459,94 @@ export const UserRoleManagerModal: React.FC<UserRoleManagerModalProps> = ({
   return createPortal(
     <div 
       id="user-role-modal-overlay"
-      className="fluent-dialog-overlay fixed inset-0 z-[9999999] bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-hidden animate-fadeIn modal-backdrop-isolated select-none"
+      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-hidden modal-backdrop-isolated select-none font-sans ${
+        isAlwaysOnTop ? 'is-pinned' : ''
+      }`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div 
+        ref={dialogRef}
         id="user-role-modal-dialog"
-        className="fluent-dialog max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden bg-[#190839] text-[#F5EFF9] overscroll-contain select-text"
+        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
+        className={`fluent-dialog max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden bg-[#190839] text-[#F5EFF9] overscroll-contain select-text ${
+          isAlwaysOnTop ? 'is-pinned' : ''
+        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
+          snappedTo ? 'fluent-dialog-snapped' : ''
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="fluent-dialog-header px-5 sm:px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[6px] bg-[#f7cac9] flex items-center justify-center text-[#190839] shadow-sm font-bold shrink-0">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-[6px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shrink-0">
               <ShieldCheck className="w-5 h-5 text-[#190839]" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-white font-mono leading-tight">
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-white font-sans leading-tight truncate">
                 Phân Quyền &amp; Quản Lý Thành Viên Ban Đề Thi
               </h3>
-              <p className="text-xs text-[#B6A6D8] mt-0.5">
+              <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
                 Hỗ trợ 4 cấp vai trò RBAC &amp; phân quyền chuyên môn 6 miền năng lực số
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="fluent-dialog-close-btn"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="fluent-dialog-header-actions shrink-0">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-label="Always on Top"
+              aria-pressed={isAlwaysOnTop}
+              onClick={() => {
+                vibrateTap();
+                setIsAlwaysOnTop(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
+              title="Ghim trên cùng (Always on Top)"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              aria-label="Đóng"
+              onClick={onClose}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Modal Content */}
         <div className="fluent-dialog-body p-5 sm:px-6 py-5 overflow-y-auto space-y-4 flex-1 text-xs custom-scrollbar modal-scroll-isolated overscroll-contain">
           
+          {errorNotice && (
+            <div className="p-3 bg-rose-950/75 border border-rose-500/45 rounded-[4px] text-rose-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{errorNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorNotice(null)}
+                className="text-rose-300/70 hover:text-white cursor-pointer"
+                aria-label="Đóng lỗi"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Action Notice Toast Banner */}
           {actionNotice && (
-            <div className="p-3 bg-emerald-950/80 border border-emerald-500/50 rounded-[4px] text-emerald-200 text-xs font-mono flex items-center justify-between gap-2 animate-fadeIn shadow-lg">
+            <div className="p-3 bg-emerald-950/80 border border-emerald-500/50 rounded-[4px] text-emerald-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn shadow-lg">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>{actionNotice}</span>

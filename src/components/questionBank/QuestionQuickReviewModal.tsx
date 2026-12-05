@@ -16,7 +16,8 @@ import {
   Tag, 
   Layers,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Pin
 } from 'lucide-react';
 import { QuestionItem, ApprovalStatus, QuestionReviewRecord, CognitiveLevel } from '../../types';
 import { 
@@ -30,6 +31,7 @@ import { COGNITIVE_LEVELS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
 
 interface QuestionQuickReviewModalProps {
   isOpen: boolean;
@@ -45,6 +47,16 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
   onReviewSaved
 }) => {
   useLockBodyScroll(isOpen);
+  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
+  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
+    enabled: isOpen && !!question
+  });
+
+  useEffect(() => {
+    if (isOpen && question) {
+      resetPosition();
+    }
+  }, [isOpen, question, resetPosition]);
 
   if (!isOpen || !question) return null;
   if (typeof document === 'undefined') return null;
@@ -144,7 +156,9 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
 
   return createPortal(
     <div 
-      className="fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none font-sans"
+      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md overflow-hidden modal-backdrop-isolated select-none font-sans ${
+        isAlwaysOnTop ? 'is-pinned' : ''
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="Review Nhanh Câu Hỏi"
@@ -157,25 +171,34 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
       }}
     >
       <div 
-        className="fluent-dialog w-full max-w-2xl bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] select-text"
+        ref={dialogRef}
+        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
+        className={`fluent-dialog w-full max-w-2xl bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] select-text ${
+          isAlwaysOnTop ? 'is-pinned' : ''
+        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
+          snappedTo ? 'fluent-dialog-snapped' : ''
+        }`}
         onClick={e => e.stopPropagation()}
       >
         {/* MODAL HEADER */}
-        <div className="fluent-dialog-header p-4 sm:p-5 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shadow-sm">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header p-4 sm:p-5 flex items-center justify-between gap-3 shrink-0"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shrink-0">
               <ShieldCheck className="w-4 h-4 text-[#190839]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-base sm:text-lg text-white font-mono">
+                <h3 className="font-bold text-base text-white font-sans">
                   Review Nhanh Câu Hỏi
                 </h3>
-                <span className="fluent-badge fluent-badge-accent">
-                  {question.id}
+                <span className="text-xs font-mono tabular-nums text-[#F7CAC9]">
+                  · {question.id}
                 </span>
-                <span className="fluent-badge text-[#B6A6D8]">
-                  {question.round_name || 'BTI 2026'}
+                <span className="text-xs text-[#B6A6D8]">
+                  · {question.round_name || 'BTI 2026'}
                 </span>
               </div>
               <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
@@ -184,14 +207,32 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="fluent-dialog-close-btn"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="fluent-dialog-header-actions shrink-0">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-label="Always on Top"
+              aria-pressed={isAlwaysOnTop}
+              onClick={() => {
+                vibrateTap();
+                setIsAlwaysOnTop(prev => !prev);
+              }}
+              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
+              title="Ghim trên cùng (Always on Top)"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              aria-label="Đóng"
+              onClick={onClose}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* MODAL BODY */}
@@ -232,8 +273,8 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
             <div className="p-3.5 rounded-[4px] bg-gradient-to-r from-[#20093f] via-[#16072D] to-[#20093f] border border-amber-500/40 space-y-2 text-xs font-mono shadow-sm">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                  <div className="p-1.5 rounded-[4px] bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   </div>
                   <div>
                     <span className="font-bold text-amber-300">

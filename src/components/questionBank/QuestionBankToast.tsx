@@ -329,3 +329,48 @@ export function useQuestionBankToasts() {
     }
   };
 }
+
+export interface GlobalToastPayload {
+  title: string;
+  message?: string;
+  type?: ToastType;
+  code?: string;
+  duration?: number;
+}
+
+const APP_TOAST_EVENT = 'bti:app-toast';
+
+export function notifyApp(
+  titleOrPayload: string | GlobalToastPayload,
+  message?: string,
+  type: ToastType = 'info'
+) {
+  if (typeof window === 'undefined') return;
+  const detail: GlobalToastPayload =
+    typeof titleOrPayload === 'string'
+      ? { title: titleOrPayload, message, type }
+      : titleOrPayload;
+  window.dispatchEvent(new CustomEvent<GlobalToastPayload>(APP_TOAST_EVENT, { detail }));
+}
+
+export const GlobalAppToastContainer: React.FC = () => {
+  const { toasts, addToast, removeToast } = useQuestionBankToasts();
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const customEvent = e as CustomEvent<GlobalToastPayload>;
+      if (!customEvent.detail) return;
+      addToast(
+        customEvent.detail.title,
+        customEvent.detail.message,
+        customEvent.detail.type || 'info',
+        customEvent.detail.code,
+        customEvent.detail.duration ?? 4000
+      );
+    };
+    window.addEventListener(APP_TOAST_EVENT, handler);
+    return () => window.removeEventListener(APP_TOAST_EVENT, handler);
+  }, [addToast]);
+
+  return <QuestionBankToastContainer toasts={toasts} onDismiss={removeToast} />;
+};

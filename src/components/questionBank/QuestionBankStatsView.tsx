@@ -42,29 +42,29 @@ const StatCard: React.FC<StatCardProps> = ({
   sub,
   icon,
   cardBg = 'bg-[#1C093B]/80',
-  borderColor = 'border-purple-500/40 hover:border-purple-400/70',
+  borderColor = 'border-purple-500/35 hover:border-purple-400/70',
   valueColor = 'text-white',
   description,
   onClick
 }) => (
   <div 
     onClick={onClick}
-    className={`fluent-card p-4 rounded-[6px] relative overflow-hidden space-y-1 shadow-md transition-all duration-200 group hover:translate-y-[-1px] ${cardBg} border ${borderColor} ${onClick ? 'cursor-pointer' : 'cursor-default'}`}
+    className={`fluent-card p-4 rounded-[6px] relative overflow-hidden space-y-1.5 transition-colors group ${cardBg} border ${borderColor} ${onClick ? 'cursor-pointer' : 'cursor-default'}`}
   >
-    <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+    <div className="flex items-center justify-between text-xs text-slate-300">
       <span className="font-semibold text-slate-200">{label}</span>
-      <div className="shrink-0 transition-transform duration-200 group-hover:scale-110">
+      <div className="shrink-0">
         {icon}
       </div>
     </div>
     <div className="flex items-baseline gap-2">
-      <strong className={`text-2xl font-black font-mono tracking-tight tabular-nums ${valueColor}`}>
+      <strong className={`text-2xl font-bold font-mono tracking-tight tabular-nums ${valueColor}`}>
         {value}
       </strong>
-      {sub && <span className="text-[11px] font-mono text-slate-400">{sub}</span>}
+      {sub && <span className="text-[11px] font-mono tabular-nums text-slate-400">{sub}</span>}
     </div>
     {description && (
-      <p className="text-[10.5px] text-slate-300/80 font-mono truncate">
+      <p className="text-[11px] text-slate-300/75 truncate">
         {description}
       </p>
     )}
@@ -179,29 +179,29 @@ export const QuestionBankStatsView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Header Banner - Fluent 2 Mica Hero Card */}
-      <div className="fluent-box p-6 rounded-[8px] relative overflow-hidden space-y-3">
+    <div className="space-y-5 animate-fadeIn">
+      {/* Header Banner */}
+      <div className="fluent-box p-5 rounded-[6px] relative overflow-hidden space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[10.5px] font-mono font-bold uppercase tracking-wider mb-1.5">
+            <p className="text-xs font-semibold text-purple-200/85 mb-1 flex items-center gap-1.5">
               <BarChart3 className="w-3.5 h-3.5 text-amber-300" />
-              <span>Phân Tích Dữ Liệu Thời Gian Thực • BTI 2026</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">Thống Kê Ngân Hàng Câu Hỏi</h2>
-            <p className="text-xs text-white/60 font-sans max-w-xl">
-              Phân tích cơ cấu và chất lượng của <strong>{total}</strong> câu hỏi theo Khung năng lực số (Thông tư 02/2025/TT-BGDĐT), Cấp độ Bloom và Vòng thi.
+              <span>Phân tích dữ liệu thời gian thực · BTI 2026</span>
+            </p>
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Thống Kê Ngân Hàng Câu Hỏi</h2>
+            <p className="text-xs text-white/65 max-w-xl mt-0.5">
+              Phân tích cơ cấu và chất lượng của <strong className="font-mono tabular-nums text-white">{total}</strong> câu hỏi theo Khung năng lực số (Thông tư 02/2025/TT-BGDĐT), Cấp độ Bloom và Vòng thi.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="text-center px-4 py-2.5 rounded-[6px] bg-black/50 border border-white/10 shadow-inner">
-              <div className="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">{total}</div>
-              <div className="text-[10px] font-mono text-white/50 uppercase tracking-wider">Tổng Câu Hỏi</div>
+            <div className="text-center px-4 py-2.5 rounded-[6px] bg-black/45 border border-white/10">
+              <div className="text-2xl font-bold font-mono text-white tabular-nums tracking-tight">{total}</div>
+              <div className="text-[11px] text-white/55">Tổng câu hỏi</div>
             </div>
-            <div className="text-center px-4 py-2.5 rounded-[6px] bg-emerald-950/40 border border-emerald-500/40 shadow-inner">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-300 tabular-nums tracking-tight">{completionRate}%</div>
-              <div className="text-[10px] font-mono text-emerald-400/80 uppercase tracking-wider">Đã Phê Duyệt</div>
+            <div className="text-center px-4 py-2.5 rounded-[6px] bg-emerald-950/40 border border-emerald-500/40">
+              <div className="text-2xl font-bold font-mono text-emerald-300 tabular-nums tracking-tight">{completionRate}%</div>
+              <div className="text-[11px] text-emerald-400/85">Đã phê duyệt</div>
             </div>
           </div>
         </div>
@@ -272,12 +272,12 @@ export const QuestionBankStatsView: React.FC = () => {
       </div>
 
       {/* Charts Section: 2 Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* By Domain */}
-        <div className="fluent-box p-5 rounded-[8px] space-y-4">
+        <div className="fluent-box p-5 rounded-[6px] space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-white/10">
             <Layers className="w-4 h-4 text-purple-400" />
-            <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
+            <h3 className="text-sm font-bold text-white">
               Phân Bổ Theo 6 Miền Năng Lực Số
             </h3>
           </div>
@@ -296,10 +296,10 @@ export const QuestionBankStatsView: React.FC = () => {
         </div>
 
         {/* By Cognitive Level + Approval Badges */}
-        <div className="fluent-box p-5 rounded-[8px] space-y-4">
+        <div className="fluent-box p-5 rounded-[6px] space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-white/10">
             <Brain className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
+            <h3 className="text-sm font-bold text-white">
               Phân Bổ Theo Cấp Độ Bloom
             </h3>
           </div>
@@ -319,11 +319,11 @@ export const QuestionBankStatsView: React.FC = () => {
           <div className="pt-3 border-t border-white/10">
             <div className="flex items-center gap-2 mb-2.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold text-white font-mono uppercase tracking-wide">
+              <span className="text-xs font-bold text-white">
                 Trạng Thái Kiểm Định
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] font-mono">
+            <div className="grid grid-cols-5 gap-1.5 text-center text-[10.5px]">
               {[
                 { key: 'APPROVED', label: 'Đã Duyệt', count: approvedCount, cls: 'border-emerald-500/40 text-emerald-300 bg-emerald-950/30' },
                 { key: 'PENDING_REVIEW', label: 'Chờ Thẩm Định', count: pendingCount, cls: 'border-amber-500/40 text-amber-300 bg-amber-950/30' },
@@ -331,9 +331,9 @@ export const QuestionBankStatsView: React.FC = () => {
                 { key: 'REJECTED', label: 'Từ Chối', count: rejectedCount, cls: 'border-rose-500/40 text-rose-300 bg-rose-950/30' },
                 { key: 'NEEDS_REVISION', label: 'Cần Sửa', count: needsRevisionCount, cls: 'border-orange-500/40 text-orange-300 bg-orange-950/30' }
               ].map(s => (
-                <div key={s.key} className={`p-2 rounded-[4px] border ${s.cls} transition-all`}>
-                  <div className="text-base font-black tabular-nums">{s.count}</div>
-                  <div className="text-[9.5px] mt-0.5 truncate">{s.label}</div>
+                <div key={s.key} className={`p-2 rounded-[4px] border ${s.cls} transition-colors`}>
+                  <div className="text-base font-bold font-mono tabular-nums">{s.count}</div>
+                  <div className="text-[10px] mt-0.5 truncate">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -342,10 +342,10 @@ export const QuestionBankStatsView: React.FC = () => {
       </div>
 
       {/* Round Group Distribution */}
-      <div className="fluent-box p-5 rounded-[8px] space-y-4">
+      <div className="fluent-box p-5 rounded-[6px] space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-white/10">
           <Target className="w-4 h-4 text-sky-400" />
-          <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
+          <h3 className="text-sm font-bold text-white">
             Phân Bổ Theo Vòng Thi BTI 2026
           </h3>
         </div>
@@ -354,11 +354,11 @@ export const QuestionBankStatsView: React.FC = () => {
             const count = stats.byRoundGroup[key as keyof typeof stats.byRoundGroup] || 0;
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             return (
-              <div key={key} className="fluent-card p-3 rounded-[6px] text-center space-y-2 hover:translate-y-[-1px] transition-all">
+              <div key={key} className="fluent-card p-3 rounded-[6px] text-center space-y-1.5">
                 <div className={`h-1.5 rounded-full ${color} mx-3`} style={{ opacity: count > 0 ? 1 : 0.2 }} />
-                <div className="text-xl font-black text-white tabular-nums tracking-tight">{count}</div>
-                <div className="text-[10.5px] font-mono text-white/60 leading-tight line-clamp-1">{label}</div>
-                <div className={`text-[11px] font-mono font-bold ${count > 0 ? 'text-white/80' : 'text-white/30'}`}>{pct}%</div>
+                <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{count}</div>
+                <div className="text-[11px] text-white/65 leading-tight line-clamp-1">{label}</div>
+                <div className={`text-[11px] font-mono tabular-nums font-semibold ${count > 0 ? 'text-white/80' : 'text-white/30'}`}>{pct}%</div>
               </div>
             );
           })}
@@ -366,15 +366,15 @@ export const QuestionBankStatsView: React.FC = () => {
       </div>
 
       {/* 2D Heatmap Matrix: Domain × Cognitive Level */}
-      <div className="fluent-box p-5 rounded-[8px] space-y-4">
+      <div className="fluent-box p-5 rounded-[6px] space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wide">
+            <h3 className="text-sm font-bold text-white">
               Ma Trận Nhiệt Phân Bố: Miền × Cấp Độ Bloom
             </h3>
           </div>
-          <span className="text-[10px] font-mono text-white/50">Màu xanh đậm = Mật độ câu hỏi cao</span>
+          <span className="text-[11px] text-white/55">Màu xanh đậm = Mật độ câu hỏi cao</span>
         </div>
 
         <div className="overflow-x-auto custom-scrollbar">

@@ -38,6 +38,7 @@ import {
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
+import { notifyApp } from './QuestionBankToast';
 
 const DEFAULT_BRANCH_KEYS = ['A', 'B', 'C', 'D'] as const;
 
@@ -311,7 +312,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
     } catch (e: any) {
       console.error('AI Scenario error:', e);
       soundFx.playError();
-      alert(e.message || 'Lỗi tạo kịch bản.');
+      notifyApp('Lỗi tạo kịch bản AI', e.message || 'Lỗi tạo kịch bản.', 'error');
     } finally {
       setIsGeneratingAi(false);
     }

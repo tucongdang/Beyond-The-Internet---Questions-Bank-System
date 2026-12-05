@@ -62,8 +62,11 @@ import {
   CognitiveLevel, 
   DigitalCompetencyDomainKey, 
   ApprovalStatus,
-  PickedDriveFile
+  PickedDriveFile,
+  MainTab,
+  DashboardActionType
 } from '../../types';
+import { MAIN_TAB_LABELS } from '../WorkspaceSidebar';
 import { 
   DIGITAL_COMPETENCY_DOMAINS, 
   COGNITIVE_LEVELS, 
@@ -142,9 +145,10 @@ import { getTagColorScheme } from '../../utils/tagColorUtils';
 import { QuestionBankStatsView } from './QuestionBankStatsView';
 import { PracticeExamView } from './PracticeExamView';
 
-type MainTab = 'OVERVIEW' | 'QUESTIONS' | 'MODERATION' | 'AI_STUDIO' | 'EXCEL_HUB' | 'SCENARIOS' | 'LEGAL_DOCS' | 'MATRIX' | 'STATS' | 'PRACTICE';
-
 interface QuestionBankDashboardProps {
+  activeTab?: MainTab;
+  onTabChange?: (tab: MainTab) => void;
+  pendingAction?: { type: DashboardActionType; searchText?: string; nonce: number } | null;
   onOpenGeminiStudio?: (tab?: 'CHAT' | 'AUTOPILOT' | 'ANTIGRAVITY' | 'DEEP_RESEARCH' | 'IMAGE' | 'VIDEO') => void;
   onOpenAuthoringSuite?: () => void;
   isFocusMode?: boolean;
@@ -152,6 +156,9 @@ interface QuestionBankDashboardProps {
 }
 
 export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({ 
+  activeTab: propActiveTab,
+  onTabChange,
+  pendingAction,
   onOpenGeminiStudio,
   onOpenAuthoringSuite,
   isFocusMode: propIsFocusMode,
@@ -165,7 +172,13 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   });
   const isFocusMode = propIsFocusMode ?? internalIsFocusMode;
 
-  const [activeTab, setActiveTab] = useState<MainTab>('OVERVIEW');
+  const [internalActiveTab, setInternalActiveTab] = useState<MainTab>('OVERVIEW');
+  const activeTab = propActiveTab ?? internalActiveTab;
+  const setActiveTab = React.useCallback((tab: MainTab) => {
+    setInternalActiveTab(tab);
+    onTabChange?.(tab);
+  }, [onTabChange]);
+
   const [questions, setQuestions] = useState<QuestionItem[]>(() => questionBankManager.getQuestions());
   const [stats, setStats] = useState(() => questionBankManager.getMatrixStats());
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
@@ -191,7 +204,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     if (isFocusMode && (activeTab === 'OVERVIEW' || activeTab === 'MATRIX' || activeTab === 'LEGAL_DOCS' || activeTab === 'EXCEL_HUB')) {
       setActiveTab('QUESTIONS');
     }
-  }, [isFocusMode]);
+  }, [isFocusMode, activeTab, setActiveTab]);
   // Drag and Drop state with lock/unlock control
   const [isDragDropEnabled, setIsDragDropEnabled] = useState<boolean>(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -424,17 +437,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   const [activeHeaderMenu, setActiveHeaderMenu] = useState<'import' | 'export' | 'ai' | 'more' | null>(null);
   const headerMenuRef = useRef<HTMLDivElement>(null);
 
-  // Tab Tools Dropdown State
-  const [isToolsDropdownOpen, setIsToolsDropdownOpen] = useState(false);
-  const toolsDropdownRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (headerMenuRef.current && !headerMenuRef.current.contains(event.target as Node)) {
         setActiveHeaderMenu(null);
-      }
-      if (toolsDropdownRef.current && !toolsDropdownRef.current.contains(event.target as Node)) {
-        setIsToolsDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -1048,6 +1054,62 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   };
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const lastHandledActionNonceRef = useRef<number | null>(null);
+
+  // Sync external actions dispatched from Top Bar / Sidebar / Command Palette
+  useEffect(() => {
+    if (!pendingAction || pendingAction.nonce === lastHandledActionNonceRef.current) return;
+    lastHandledActionNonceRef.current = pendingAction.nonce;
+
+    switch (pendingAction.type) {
+      case 'NEW_QUESTION':
+        setSelectedQuestion(null);
+        setShowAddQuestionModal(true);
+        break;
+      case 'OPERATIONS_SUITE':
+        setOperationsSuiteDefaultTab('LIFECYCLE');
+        setShowOperationsSuiteModal(true);
+        break;
+      case 'PRINT_A4':
+        setShowPrintPreviewModal(true);
+        break;
+      case 'EXPORT_QUESTIONS':
+        setShowExportModal(true);
+        break;
+      case 'BULK_IMPORT':
+        setShowBulkImportModal(true);
+        break;
+      case 'EXAM_GENERATOR':
+        setShowExamModal(true);
+        break;
+      case 'DUPLICATE_CHECKER':
+        setShowDuplicateCheckerModal(true);
+        break;
+      case 'TAGS_MANAGER':
+        setShowTagsManagerModal(true);
+        break;
+      case 'CATEGORIES_MANAGER':
+        setShowCategoriesManagerModal(true);
+        break;
+      case 'SHORTCUTS_MODAL':
+        setShowShortcutsModal(true);
+        break;
+      case 'FOCUS_SEARCH':
+        if (pendingAction.searchText !== undefined) {
+          setSearchQuery(pendingAction.searchText);
+        }
+        if (activeTab !== 'QUESTIONS') {
+          setActiveTab('QUESTIONS');
+        }
+        setTimeout(() => {
+          searchInputRef.current?.focus();
+          searchInputRef.current?.select();
+        }, 40);
+        break;
+      default:
+        break;
+    }
+  }, [pendingAction, activeTab, setActiveTab]);
 
   // Comprehensive Global Keyboard Shortcuts for Question Bank System
   useEffect(() => {
@@ -1107,8 +1169,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
       if (isModalOpen) return;
 
-      // 2. SHORTCUT: Ctrl + K / Cmd + K / ? / F1 -> Open Shortcuts Help Modal
-      if ((isModifier && (e.key === 'k' || e.key === 'K')) || (!isTyping && e.key === '?') || e.key === 'F1') {
+      // 2. SHORTCUT: ? / F1 -> Open Shortcuts Help Modal (Ctrl+K opens Command Palette in App shell)
+      if ((!isTyping && e.key === '?') || e.key === 'F1') {
         e.preventDefault();
         e.stopPropagation();
         vibrateTap();
@@ -1322,23 +1384,33 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     filteredQuestions
   ]);
 
+  const tabDescriptions: Record<MainTab, string> = {
+    OVERVIEW: 'Cơ cấu ngân hàng đề theo Thông tư 02/2025/TT-BGDĐT, Nghị định 13/2023/NĐ-CP & 4 vòng thi BTI 2026.',
+    QUESTIONS: 'Tìm kiếm toàn văn, lọc ma trận năng lực số, chỉnh sửa và thẩm định kho câu hỏi.',
+    MODERATION: 'Hàng đợi kiểm duyệt, đối soát nội dung và phê duyệt phát hành.',
+    AI_STUDIO: 'Soạn thảo và chuẩn hóa câu hỏi tự động cùng Gemini AI Studio.',
+    EXCEL_HUB: 'Tải mẫu chuẩn và nhập/xuất dữ liệu câu hỏi từ bảng tính Excel.',
+    SCENARIOS: 'Biên tập kịch bản tình huống phân nhánh thực tế.',
+    LEGAL_DOCS: 'Tra cứu căn cứ pháp lý TT 02/2025/TT-BGDĐT và NĐ 13/2023/NĐ-CP.',
+    MATRIX: 'Ma trận độ phủ 6 miền năng lực số × 4 bậc nhận thức.',
+    STATS: 'Phân tích phân bố câu hỏi, độ khó và tiến độ kiểm duyệt.',
+    PRACTICE: 'Trải nghiệm thi thử mô phỏng tính giờ theo chuẩn BTI 2026.'
+  };
+
   return (
-    <div className="space-y-6 pb-20 sm:pb-6">
+    <div className="space-y-5 pb-16 sm:pb-6">
       {/* Sleek Minimal Focus Mode Bar */}
       {isFocusMode && (
-        <div className="flex items-center justify-between gap-3 px-3.5 py-1.5 rounded-[4px] bg-[#241148]/90 border border-amber-500/40 text-xs backdrop-blur-md shadow-md animate-fadeIn">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#fbbf24]" />
-            <span className="font-mono font-bold text-amber-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-amber-400" />
-              <span>Focus Mode</span>
-            </span>
-            <span className="text-[10px] text-white/50 hidden md:inline font-mono">
-              • Đã ẩn các công cụ phụ để tối đa không gian soạn câu hỏi
+        <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-[6px] bg-[#241148]/95 border border-amber-500/35 text-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Target className="w-4 h-4 text-amber-300 shrink-0" />
+            <span className="font-semibold text-amber-200 text-xs">Chế độ tập trung</span>
+            <span className="text-xs text-[#B6A6D8]/70 hidden md:inline truncate">
+              · Đã ẩn thanh điều hướng để tối đa không gian biên soạn
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1347,7 +1419,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 setSelectedQuestion(null);
                 setShowAddQuestionModal(true);
               }}
-              className="fluent-btn-primary px-2.5 py-1 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
+              className="fluent-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
               title="Thêm Câu Hỏi Mới (Ctrl + N)"
             >
               <Plus className="w-3.5 h-3.5 text-[#190839]" />
@@ -1362,663 +1434,508 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 if (onToggleFocusMode) onToggleFocusMode();
                 else setInternalIsFocusMode(false);
               }}
-              className="px-2.5 py-1 rounded-[4px] bg-white/10 hover:bg-white/20 text-white font-mono text-xs flex items-center gap-1.5 cursor-pointer transition border border-white/20"
+              className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs flex items-center gap-1.5 cursor-pointer"
               title="Thoát Chế Độ Tập Trung (Alt + F hoặc Esc)"
             >
               <Minimize2 className="w-3.5 h-3.5 text-amber-300" />
-              <span>Thoát [Alt+F / Esc]</span>
+              <span>Thoát (Alt+F)</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Top Banner & User Profile Header (Hidden in Focus Mode) */}
+      {/* Sleek 1-Row Contextual View Header (Hidden in Focus Mode) */}
       {!isFocusMode && (
-        <div className="fluent-card p-4 sm:p-5 relative rounded-[4px] shadow-md z-30">
-          <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
-            <div className="min-w-[280px] flex-1 space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-theme-accent/15 text-theme-accent text-xs font-mono font-semibold mb-1 border border-theme-accent/30">
-                <Layers className="w-3.5 h-3.5 text-theme-accent" />
-                <span>Hệ Thống Quản Lý Ngân Hàng Câu Hỏi BTI 2026</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug break-words">
-                BEYOND THE INTERNET 2026 • QUESTION BANK SYSTEM
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-white/10 relative z-30">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                {MAIN_TAB_LABELS[activeTab]}
               </h1>
-              <p className="text-xs sm:text-sm text-[#B6A6D8] leading-relaxed max-w-3xl">
-                Cấu trúc theo chuẩn Khung năng lực số người học (Thông tư 02/2025/TT-BGDĐT), Nghị định 13/2023/NĐ-CP và kịch bản thi đấu BTI 2026.
-              </p>
+              <div className="flex items-center gap-2 text-xs text-[#B6A6D8]/80 font-mono tabular-nums">
+                <span>{questions.length} câu hỏi</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-emerald-300/90">{stats.byStatus?.APPROVED || 0} đã duyệt</span>
+                {pendingModerationCount > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-amber-300">{pendingModerationCount} chờ duyệt</span>
+                  </>
+                )}
+              </div>
+            </div>
+            <p className="text-xs sm:text-[13px] text-[#B6A6D8]/80 leading-relaxed max-w-2xl">
+              {tabDescriptions[activeTab]}
+            </p>
+          </div>
+
+          {/* Contextual Action Toolbar */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0 relative" ref={headerMenuRef}>
+            {/* Nhập Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  vibrateTap();
+                  setActiveHeaderMenu(prev => prev === 'import' ? null : 'import');
+                }}
+                className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
+                  activeHeaderMenu === 'import' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
+                }`}
+                title="Nhập câu hỏi từ Excel, Google Drive hoặc Quét AI"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Nhập</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${activeHeaderMenu === 'import' ? 'rotate-180' : ''}`} />
+              </button>
+
+              {activeHeaderMenu === 'import' && (
+                <div className="absolute right-0 mt-1.5 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/8">
+                  <div className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowBulkGeneratorModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Zap className="w-4 h-4 text-sky-400 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-semibold">Sinh Hàng Loạt AI</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Tạo nhiều câu theo chủ đề BTI</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowBulkImportModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-semibold">Nhập Excel / Văn bản</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Dán từ Excel, Word hoặc tệp thô</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowGeminiScannerModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Camera className="w-4 h-4 text-amber-300 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-semibold">Quét Đề AI (Ảnh / PDF)</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Nhận diện và chuẩn hóa câu hỏi</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        setActiveHeaderMenu(null);
+                        handleImportFromDrive();
+                      }}
+                      disabled={isDrivePickerLoading}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <HardDrive className={`w-4 h-4 text-cyan-400 shrink-0 ${isDrivePickerLoading ? 'animate-spin' : ''}`} />
+                      <div className="min-w-0">
+                        <div className="font-semibold">Nhập từ Google Drive</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Chọn tệp Doc/Sheet trực tiếp</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Clean 1-Row Command Bar with Purpose-Grouped Dropdowns */}
-            <div className="flex flex-wrap items-center gap-2 shrink-0 xl:items-center relative" ref={headerMenuRef}>
-              {/* Primary Action Button */}
+            {/* Xuất Dropdown */}
+            <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   vibrateTap();
-                  soundFx.playClick();
-                  setSelectedQuestion(null);
-                  setShowAddQuestionModal(true);
+                  setActiveHeaderMenu(prev => prev === 'export' ? null : 'export');
                 }}
-                className="fluent-btn-primary px-4 py-2 text-xs font-bold flex items-center gap-2 cursor-pointer rounded-[4px] shadow-lg shadow-theme-accent/20 hover:scale-[1.02] active:scale-[0.98] transition"
-                title="Thêm Câu Hỏi Mới (Ctrl + N)"
+                className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
+                  activeHeaderMenu === 'export' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
+                }`}
+                title="Xuất Ngân Hàng Câu Hỏi hoặc In A4"
               >
-                <Plus className="w-4 h-4 text-[#190839]" />
-                <span>Thêm Câu Hỏi</span>
-                <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/20 text-[#190839] border border-black/20 font-bold ml-0.5">
-                  Ctrl+N
-                </kbd>
+                <Download className="w-3.5 h-3.5 text-sky-400" />
+                <span>Xuất &amp; In</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${activeHeaderMenu === 'export' ? 'rotate-180' : ''}`} />
               </button>
 
-              {/* Nhập Dropdown Group */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    setActiveHeaderMenu(prev => prev === 'import' ? null : 'import');
-                  }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-[4px] border flex items-center gap-1.5 cursor-pointer transition ${
-                    activeHeaderMenu === 'import'
-                      ? 'bg-emerald-600 text-white border-emerald-400'
-                      : 'bg-[#241148]/80 hover:bg-[#3E1D74]/80 text-emerald-300 border-emerald-500/30'
-                  }`}
-                  title="Nhập câu hỏi từ Excel, Google Drive hoặc Quét AI"
-                >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                  <span>Nhập</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform ${activeHeaderMenu === 'import' ? 'rotate-180' : ''}`} />
-                </button>
-
-                {activeHeaderMenu === 'import' && (
-                  <div className="absolute right-0 mt-2 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-emerald-500/30 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/10 font-sans">
-                    <div className="py-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowBulkGeneratorModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-sky-600/20 transition cursor-pointer"
-                      >
-                        <Zap className="w-4 h-4 text-sky-400" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1.5">
-                            <span>Sinh Hàng Loạt (Antigravity)</span>
-                            <span className="text-[9px] bg-sky-400/20 text-sky-300 px-1 rounded font-mono">Sandbox AI</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Sinh nhiều câu hỏi cùng lúc theo chủ đề BTI</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowBulkImportModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-emerald-600/20 transition cursor-pointer"
-                      >
-                        <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                        <div>
-                          <div className="font-bold">Nhập Hàng Loạt (Text/Excel)</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Paste từ Excel, Word hoặc tệp thô</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowGeminiScannerModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-purple-600/20 transition cursor-pointer"
-                      >
-                        <Camera className="w-4 h-4 text-amber-300" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1.5">
-                            <span>Quét Đề AI (Camera / PDF)</span>
-                            <span className="text-[9px] bg-amber-400/20 text-amber-300 px-1 rounded font-mono">Gemini 3.8</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Chuyển ảnh/scan thành câu hỏi chuẩn</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          setActiveHeaderMenu(null);
-                          handleImportFromDrive();
-                        }}
-                        disabled={isDrivePickerLoading}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-cyan-600/20 transition cursor-pointer disabled:opacity-50"
-                      >
-                        <HardDrive className={`w-4 h-4 text-cyan-400 ${isDrivePickerLoading ? 'animate-spin' : ''}`} />
-                        <div>
-                          <div className="font-bold">Import từ Google Drive</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Chọn file Doc/Sheet trực tiếp từ Drive</div>
-                        </div>
-                      </button>
+              {activeHeaderMenu === 'export' && (
+                <div className="absolute right-0 mt-1.5 w-56 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vibrateTap();
+                      soundFx.playClick();
+                      setActiveHeaderMenu(null);
+                      setShowExportModal(true);
+                    }}
+                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                  >
+                    <Download className="w-4 h-4 text-sky-400 shrink-0" />
+                    <div>
+                      <div className="font-semibold">Xuất Đề (PDF / JSON)</div>
+                      <div className="text-[11px] text-[#B6A6D8]/75">Tùy chọn định dạng &amp; chia sẻ</div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  </button>
 
-              {/* AutoPilot 1-Click Master Authoring Suite */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vibrateTap();
+                      soundFx.playClick();
+                      setActiveHeaderMenu(null);
+                      setShowPrintPreviewModal(true);
+                    }}
+                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <div>
+                      <div className="font-semibold">In &amp; Xem Trước A4</div>
+                      <div className="text-[11px] text-[#B6A6D8]/75">Chuẩn A4 khảo thí chính thức</div>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 7 Nghiệp Vụ Khảo Thí */}
+            <button
+              type="button"
+              onClick={() => handleOpenOperationsSuite('LIFECYCLE')}
+              className="fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
+              title="Bộ 7 Nghiệp Vụ Khảo Thí & Vận Hành NHCH"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <span>Nghiệp Vụ Khảo Thí</span>
+              <span className="font-mono tabular-nums text-[11px] text-cyan-300/90">7</span>
+            </button>
+
+            {/* Thử Nghiệm Quiz */}
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                const selectedList = selectedIds.size > 0
+                  ? questions.filter(q => selectedIds.has(q.id))
+                  : filteredQuestions.length > 0 ? filteredQuestions : questions;
+                setInteractiveQuizQuestions(selectedList);
+                setShowInteractiveQuizModal(true);
+              }}
+              className="fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
+              title="Mô phỏng thi thử tương tác"
+            >
+              <PlayCircle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span className="hidden sm:inline">Thử Nghiệm</span>
+              <span className="font-mono tabular-nums text-[11px] text-amber-300/90">
+                {selectedIds.size > 0 ? selectedIds.size : filteredQuestions.length}
+              </span>
+            </button>
+
+            {/* AutoPilot Soạn Đề */}
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setShowAllInOneModal(true);
+              }}
+              className="fluent-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
+              title="AutoPilot Soạn Đề Toàn Diện 1-Click"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#190839] shrink-0" />
+              <span>AutoPilot Soạn Đề</span>
+            </button>
+
+            {/* AI & Tiện Ích Overflow Dropdown */}
+            <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   vibrateTap();
-                  soundFx.playClick();
-                  setShowAllInOneModal(true);
+                  setActiveHeaderMenu(prev => prev === 'ai' ? null : 'ai');
                 }}
-                className="px-3.5 py-2 text-xs font-black flex items-center gap-1.5 cursor-pointer rounded-[4px] border border-amber-400/50 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:brightness-110 text-slate-950 transition shadow-md shadow-amber-500/20 active:scale-95"
-                title="Studio Soạn Đề Toàn Diện 1-Click: Ôm trọn 7 công đoạn soạn thảo, nhiễu, pháp lý, IRT và biến thể"
+                className={`fluent-btn-secondary px-2.5 py-1.5 text-xs flex items-center gap-1 cursor-pointer rounded-[4px] ${
+                  activeHeaderMenu === 'ai' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
+                }`}
+                title="Công cụ AI & Tiện ích quản trị"
               >
-                <Sparkles className="w-4 h-4 text-slate-950 animate-pulse" />
-                <span>⚡ Ôm Trọn Gói (AutoPilot)</span>
+                <MoreHorizontal className="w-4 h-4" />
               </button>
 
-              {/* 7 Core NHCH Operations Suite Button */}
-              <button
-                type="button"
-                onClick={() => handleOpenOperationsSuite('LIFECYCLE')}
-                className="px-3 py-2 text-xs font-black flex items-center gap-1.5 cursor-pointer rounded-[4px] border border-cyan-400/50 bg-gradient-to-r from-cyan-500/20 via-blue-500/25 to-indigo-500/20 hover:from-cyan-500/35 hover:to-indigo-500/35 text-cyan-200 hover:text-white transition shadow-md shadow-cyan-500/15 active:scale-95"
-                title="Bộ Nghiệp Vụ Khảo Thí & Vận Hành NHCH (7 Nghiệp Vụ Chuyên Sâu): Cách ly vòng đời, Ma trận khoảng trống, Thẩm định nhiễu, Biến thể 1:1, Niêm phong SHA-256, Word Studio, Linter pháp lý"
-              >
-                <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span className="hidden lg:inline font-bold">Nghiệp Vụ Khảo Thí</span>
-                <span className="lg:hidden font-bold">Khảo Thí</span>
-                <span className="text-[10px] bg-cyan-400/25 text-cyan-300 px-1 py-0.2 rounded font-mono font-bold">
-                  7
-                </span>
-              </button>
-
-              {/* Quick Interactive Quiz Preview */}
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  const selectedList = selectedIds.size > 0 
-                    ? questions.filter(q => selectedIds.has(q.id))
-                    : filteredQuestions.length > 0 ? filteredQuestions : questions;
-                  setInteractiveQuizQuestions(selectedList);
-                  setShowInteractiveQuizModal(true);
-                }}
-                className="px-3 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer rounded-[4px] border border-amber-400/40 bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 transition shadow-sm"
-                title="Mô phỏng trải nghiệm thi thử tương tác với Progress Tracker & Phản hồi tức thì"
-              >
-                <Zap className="w-4 h-4 text-amber-400 animate-pulse" />
-                <span className="hidden sm:inline">Thử Nghiệm Quiz</span>
-                <span className="text-[10px] bg-amber-500/30 px-1 py-0.2 rounded font-mono font-bold">
-                  {selectedIds.size > 0 ? selectedIds.size : filteredQuestions.length}
-                </span>
-              </button>
-
-              {/* Quick Print A4 */}
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setShowPrintPreviewModal(true);
-                }}
-                className="fluent-btn-secondary px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] border border-white/15 hover:border-emerald-400/40 text-slate-200 hover:text-white transition"
-                title="Xem Trước & In A4 (PDF)"
-              >
-                <Printer className="w-4 h-4 text-emerald-400" />
-                <span className="hidden sm:inline">In A4</span>
-              </button>
-
-              {/* Xuất Dropdown Group */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    setActiveHeaderMenu(prev => prev === 'export' ? null : 'export');
-                  }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-[4px] border flex items-center gap-1.5 cursor-pointer transition ${
-                    activeHeaderMenu === 'export'
-                      ? 'bg-sky-600 text-white border-sky-400'
-                      : 'bg-[#241148]/80 hover:bg-[#3E1D74]/80 text-sky-300 border-sky-500/30'
-                  }`}
-                  title="Xuất Ngân Hàng Câu Hỏi thành tệp PDF hoặc JSON"
-                >
-                  <Download className="w-4 h-4 text-sky-400" />
-                  <span>Xuất</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform ${activeHeaderMenu === 'export' ? 'rotate-180' : ''}`} />
-                </button>
-
-                {activeHeaderMenu === 'export' && (
-                  <div className="absolute right-0 mt-2 w-56 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-sky-500/30 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/10 font-sans">
-                    <div className="py-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowExportModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-sky-600/20 transition cursor-pointer"
-                      >
-                        <Download className="w-4 h-4 text-sky-400" />
-                        <div>
-                          <div className="font-bold">Xuất Đề (PDF • JSON)</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Tùy chọn format và chia sẻ</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowPrintPreviewModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-emerald-600/20 transition cursor-pointer"
-                      >
-                        <Printer className="w-4 h-4 text-emerald-400" />
-                        <div>
-                          <div className="font-bold">In & Xuất Trang Đề A4</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Chuẩn A4 khảo thí chính thức</div>
-                        </div>
-                      </button>
+              {activeHeaderMenu === 'ai' && (
+                <div className="absolute right-0 mt-1.5 w-72 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/8 max-h-[75vh] overflow-y-auto custom-scrollbar">
+                  <div className="py-1">
+                    <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
+                      Công cụ AI &amp; Thẩm định
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowExamModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Dices className="w-4 h-4 text-amber-300 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Tạo Đề Thi Thử AI</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Cân bằng ma trận độ khó BTI</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowDuplicateCheckerModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <ShieldAlert className="w-4 h-4 text-rose-300 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Kiểm Tra Trùng Lặp AI</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Quét và đối sánh câu hỏi trùng</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        const target = filteredQuestions[0] || questions[0];
+                        if (target) {
+                          setSmartTaggingTargetQuestion(target);
+                          setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : [target]);
+                          setShowSmartTaggingModal(true);
+                        } else {
+                          addToast('Thông báo', 'Ngân hàng câu hỏi hiện đang trống.', 'info');
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Tag className="w-4 h-4 text-purple-300 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Gắn Thẻ Thông Minh</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Phân tầng ma trận năng lực số</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        const target = filteredQuestions[0] || questions[0];
+                        if (target) {
+                          setSelectedQualityReviewQuestion(target);
+                          setShowQualityReviewModal(true);
+                        } else {
+                          addToast('Thông báo', 'Vui lòng chọn hoặc thêm câu hỏi để tiến hành thẩm định.', 'info');
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Scale className="w-4 h-4 text-amber-300 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Thẩm Định Pháp Quy</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Đối soát văn bản &amp; tính thời sự</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowDifficultyBatchModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <TrendingUp className="w-4 h-4 text-amber-300 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Chuẩn Hóa Độ Khó AI</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Gợi ý bậc nhận thức TT 02/2025</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowSimulatorModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Giả Lập An Toàn Số</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Mô phỏng tình huống NĐ 13/2023</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowCertificateModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Award className="w-4 h-4 text-amber-400 shrink-0" />
+                      <div>
+                        <div className="font-semibold">Chứng Nhận Năng Lực Số</div>
+                        <div className="text-[11px] text-[#B6A6D8]/75">Cấp chứng chỉ kèm mã QR</div>
+                      </div>
+                    </button>
                   </div>
-                )}
-              </div>
 
-              {/* AI Tools Dropdown */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    setActiveHeaderMenu(prev => prev === 'ai' ? null : 'ai');
-                  }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-[4px] border flex items-center gap-1.5 cursor-pointer transition ${
-                    activeHeaderMenu === 'ai'
-                      ? 'bg-purple-700 text-white border-purple-400'
-                      : 'bg-[#241148]/80 hover:bg-[#3E1D74]/80 text-amber-300 border-amber-400/30'
-                  }`}
-                  title="Bộ công cụ trí tuệ nhân tạo Gemini AI Studio"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-                  <span>AI Tools</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform ${activeHeaderMenu === 'ai' ? 'rotate-180' : ''}`} />
-                </button>
-
-                {activeHeaderMenu === 'ai' && (
-                  <div className="absolute right-0 mt-2 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-purple-500/40 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/10 font-sans">
-                    <div className="py-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowAllInOneModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-amber-600/30 transition cursor-pointer bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-transparent border-b border-amber-500/25"
-                      >
-                        <Zap className="w-4 h-4 text-amber-300 animate-pulse shrink-0" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1 text-amber-200">
-                            <span>AutoPilot Master Suite (Ôm Trọn Gói)</span>
-                            <span className="text-[9px] bg-amber-400 text-slate-950 font-bold px-1 rounded font-mono">1-Click</span>
-                          </div>
-                          <div className="text-[10px] text-amber-300/80">Soạn ➜ Nhiễu ➜ TT 02/2025 ➜ NĐ 13 ➜ IRT ➜ 3 Biến thể</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          handleOpenOperationsSuite('LIFECYCLE');
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-cyan-600/30 transition cursor-pointer bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-transparent border-b border-cyan-500/25"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-cyan-300 shrink-0" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1 text-cyan-200">
-                            <span>Nghiệp Vụ Khảo Thí & Kho Đề (7 Nghiệp Vụ)</span>
-                            <span className="text-[9px] bg-cyan-400 text-slate-950 font-bold px-1 rounded font-mono">NHCH</span>
-                          </div>
-                          <div className="text-[10px] text-cyan-300/80">Vòng đời & Cách ly ➜ Ma trận ➜ Nhiễu ➜ Biến thể ➜ Niêm phong SHA ➜ Word ➜ Linter</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowExamModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-amber-600/20 transition cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-300" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>AI Mock Quiz Generator</span>
-                            <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">Auto</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Tạo đề thi cân bằng ma trận BTI</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowDuplicateCheckerModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-rose-600/20 transition cursor-pointer"
-                      >
-                        <ShieldAlert className="w-4 h-4 text-rose-300" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Detect Duplicates AI</span>
-                            <span className="text-[9px] bg-rose-500/20 text-rose-300 px-1 rounded font-mono">Gemini</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Quét & xử lý câu hỏi trùng lặp</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          const target = filteredQuestions[0] || questions[0];
-                          if (target) {
-                            setSmartTaggingTargetQuestion(target);
-                            setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : [target]);
-                            setShowSmartTaggingModal(true);
-                          } else {
-                            addToast('Thông báo', 'Ngân hàng câu hỏi hiện đang trống.', 'info');
-                          }
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-purple-600/20 transition cursor-pointer"
-                      >
-                        <Tag className="w-4 h-4 text-purple-300 animate-pulse" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Smart Tagging System</span>
-                            <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1 rounded font-mono">Agent Antigravity</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Tự động gắn thẻ tri thức & phân tầng ma trận BTI</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          const target = filteredQuestions[0] || questions[0];
-                          if (target) {
-                            setSelectedQualityReviewQuestion(target);
-                            setShowQualityReviewModal(true);
-                          } else {
-                            addToast('Thông báo', 'Vui lòng chọn hoặc thêm câu hỏi để tiến hành thẩm định.', 'info');
-                          }
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-amber-600/20 transition cursor-pointer"
-                      >
-                        <Scale className="w-4 h-4 text-amber-300" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Question Quality Review</span>
-                            <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">Deep Research Pro</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Đối soát văn bản pháp lý & phát hiện thông tin lỗi thời</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowDifficultyBatchModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-amber-600/20 transition cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-amber-300" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Advisor Độ Khó AI</span>
-                            <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">BTI Matrix</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Gợi ý & chuẩn hóa độ khó theo chuẩn TT 02/2025</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowSimulatorModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-sky-600/20 transition cursor-pointer"
-                      >
-                        <ShieldAlert className="w-4 h-4 text-sky-400" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Giả Lập An Toàn Số Tương Tác</span>
-                            <span className="text-[9px] bg-sky-500/20 text-sky-300 px-1 rounded font-mono">Sandbox</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Mô phỏng Phishing & ứng phó sự cố NĐ 13/2023</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowCertificateModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-amber-600/20 transition cursor-pointer"
-                      >
-                        <Award className="w-4 h-4 text-amber-400" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1">
-                            <span>Chứng Nhận Năng Lực Số BTI</span>
-                            <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">QR Seal</span>
-                          </div>
-                          <div className="text-[10px] text-[#B6A6D8]">Cấp chứng chỉ chuẩn TT 02/2025 kèm mã QR</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowGeminiScannerModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-purple-600/20 transition cursor-pointer"
-                      >
-                        <Camera className="w-4 h-4 text-purple-300" />
-                        <div>
-                          <div className="font-bold">Quét Đề AI (Camera / PDF)</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Tự động bóc tách từ ảnh & file</div>
-                        </div>
-                      </button>
+                  <div className="py-1">
+                    <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
+                      Quản lý &amp; Điều hướng
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowBtiMatrixQuickPopup(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Target className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>Tra Cứu Nhanh Ma Trận BTI</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowTagsManagerModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Tag className="w-4 h-4 text-purple-400 shrink-0" />
+                      <span>Quản Lý Tags</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowCategoriesManagerModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <FolderPlus className="w-4 h-4 text-sky-400 shrink-0" />
+                      <span>Quản Lý Danh Mục</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        setShowShortcutsModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center justify-between text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Keyboard className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>Bảng Phím Tắt</span>
+                      </span>
+                      <kbd className="font-mono text-[10px] text-white/50">?</kbd>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        setActiveHeaderMenu(null);
+                        if (onToggleFocusMode) onToggleFocusMode();
+                        else setInternalIsFocusMode(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center justify-between text-amber-200 hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Maximize2 className="w-4 h-4 text-amber-400 shrink-0" />
+                        <span>Bật Focus Mode</span>
+                      </span>
+                      <kbd className="font-mono text-[10px] text-amber-300/75">Alt+F</kbd>
+                    </button>
                   </div>
-                )}
-              </div>
-
-              {/* Overflow More (...) Dropdown */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    setActiveHeaderMenu(prev => prev === 'more' ? null : 'more');
-                  }}
-                  className={`px-2.5 py-2 text-xs font-semibold rounded-[4px] border flex items-center gap-1 cursor-pointer transition ${
-                    activeHeaderMenu === 'more'
-                      ? 'bg-theme-accent text-[#190839] border-theme-accent'
-                      : 'bg-[#241148]/80 hover:bg-[#3E1D74]/80 text-[#F5EFF9]/80 hover:text-white border-theme-accent/25'
-                  }`}
-                  title="Thêm tiện ích & quản lý khác"
-                >
-                  <MoreHorizontal className="w-4 h-4" />
-                </button>
-
-                {activeHeaderMenu === 'more' && (
-                  <div className="absolute right-0 mt-2 w-60 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-theme-accent/30 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/10 font-sans">
-                    <div className="py-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowBtiMatrixQuickPopup(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/10 transition cursor-pointer"
-                      >
-                        <Target className="w-4 h-4 text-amber-400" />
-                        <div>
-                          <div className="font-bold">Tra Cứu Ma Trận BTI</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Kiểm tra độ phủ khung năng lực số</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowTagsManagerModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/10 transition cursor-pointer"
-                      >
-                        <Tag className="w-4 h-4 text-purple-400" />
-                        <div>
-                          <div className="font-bold">Quản Lý Tags</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Thẻ phân loại câu hỏi</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowCategoriesManagerModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/10 transition cursor-pointer"
-                      >
-                        <FolderPlus className="w-4 h-4 text-sky-400" />
-                        <div>
-                          <div className="font-bold">Quản Lý Danh Mục</div>
-                          <div className="text-[10px] text-[#B6A6D8]">Cấu trúc cây chủ đề & miền năng lực</div>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          setShowShortcutsModal(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center justify-between text-white hover:bg-white/10 transition cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Keyboard className="w-4 h-4 text-amber-300" />
-                          <span>Bảng Phím Tắt</span>
-                        </div>
-                        <kbd className="text-[9px] font-mono px-1 py-0.2 rounded bg-black/40 text-theme-accent border border-theme-accent/30 font-bold">
-                          Ctrl+K
-                        </kbd>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          vibrateTap();
-                          soundFx.playClick();
-                          setActiveHeaderMenu(null);
-                          if (onToggleFocusMode) onToggleFocusMode();
-                          else setInternalIsFocusMode(true);
-                        }}
-                        className="w-full px-3 py-2 text-left flex items-center justify-between text-amber-300 hover:bg-amber-500/10 transition cursor-pointer border-t border-white/10 mt-1 pt-2 font-medium"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Target className="w-4 h-4 text-amber-400" />
-                          <span>Bật Focus Mode</span>
-                        </div>
-                        <kbd className="text-[9px] font-mono px-1 py-0.2 rounded bg-black/40 text-amber-300 border border-amber-500/30 font-bold">
-                          Alt+F
-                        </kbd>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
-
       {/* Unsaved IndexedDB Draft Resume Alert Banner */}
       {unsavedIndexedDbDraft && !showAddQuestionModal && (
-        <div className="p-3 sm:p-3.5 rounded-[6px] bg-gradient-to-r from-amber-950/90 via-[#2e150a] to-amber-950/90 border-2 border-amber-500/70 shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 text-xs">
+        <div className="p-3.5 rounded-[6px] bg-amber-950/55 border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-[4px] bg-amber-500 text-slate-950 flex items-center justify-center font-bold shrink-0 shadow">
-              <Database className="w-4 h-4 text-slate-950 animate-pulse" />
+            <div className="w-8 h-8 rounded-[4px] bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <div className="flex items-center gap-2 flex-wrap font-mono">
-                <span className="font-bold text-amber-200">
-                  ⚡ Bạn có bản nháp câu hỏi chưa lưu trong IndexedDB:
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-amber-200">
+                  Bản nháp câu hỏi chưa lưu trong IndexedDB
                 </span>
-                <span className="px-2 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px]">
-                  {questionDraftService.formatFriendlyTime(unsavedIndexedDbDraft.savedAt)}
+                <span className="text-[11px] font-mono tabular-nums text-amber-300/80">
+                  · {questionDraftService.formatFriendlyTime(unsavedIndexedDbDraft.savedAt)}
                 </span>
               </div>
-              <p className="text-[11px] text-amber-100/90 font-sans truncate max-w-xl">
+              <p className="text-xs text-amber-100/85 truncate max-w-xl">
                 {unsavedIndexedDbDraft.titleSnippet ? `"${unsavedIndexedDbDraft.titleSnippet}"` : 'Bản nháp đang soạn thảo dở dang'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 font-mono">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -2027,10 +1944,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 setSelectedQuestion(null);
                 setShowAddQuestionModal(true);
               }}
-              className="px-3.5 py-1.5 rounded-[4px] bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-bold flex items-center gap-1.5 transition cursor-pointer shadow active:scale-95 text-xs"
+              className="fluent-btn-primary px-3.5 py-1.5 rounded-[4px] flex items-center gap-1.5 cursor-pointer text-xs"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-950 stroke-[2.5]" />
-              <span>Tiếp Tục Soạn Thảo (Resume)</span>
+              <RotateCcw className="w-3.5 h-3.5 text-[#190839]" />
+              <span>Tiếp Tục Soạn Thảo</span>
             </button>
 
             <button
@@ -2042,278 +1959,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 setUnsavedIndexedDbDraft(null);
                 addToast('Đã xóa bản nháp', 'Bản nháp IndexedDB đã được dọn sạch.', 'info');
               }}
-              className="px-2.5 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer border border-white/15"
+              className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] cursor-pointer"
               title="Xóa bỏ bản nháp này"
             >
-              <Trash2 className="w-3.5 h-3.5 text-slate-400 hover:text-red-400" />
+              <Trash2 className="w-3.5 h-3.5 text-slate-400 hover:text-rose-400" />
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Fluent 2 Pivot Navigation Tabs (Hidden in Focus Mode) */}
-      {!isFocusMode && (
-        <div className="bg-[#241148]/60 p-1 rounded-[4px] border border-theme-accent/20 flex overflow-x-auto sm:overflow-visible gap-1 backdrop-blur-md items-center relative z-20">
-          {/* Tab 1: Tổng Quan */}
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setActiveTab('OVERVIEW');
-            }}
-            className={`px-3.5 py-2 rounded-[4px] text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'OVERVIEW'
-                ? 'bg-theme-accent text-[#190839] shadow-md shadow-theme-accent/20 font-bold'
-                : 'text-[#F5EFF9]/75 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>Tổng Quan</span>
-          </button>
-
-          {/* Tab 2: Kho Câu Hỏi */}
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setActiveTab('QUESTIONS');
-            }}
-            className={`px-3.5 py-2 rounded-[4px] text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'QUESTIONS'
-                ? 'bg-theme-accent text-[#190839] shadow-md shadow-theme-accent/20 font-bold'
-                : 'text-[#F5EFF9]/75 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Kho Câu Hỏi</span>
-            <span className={`px-1.5 py-0.2 rounded-[2px] text-[10px] font-mono ${
-              activeTab === 'QUESTIONS' ? 'bg-[#190839]/20 text-[#190839] font-bold' : 'bg-[#190839]/60 text-[#B6A6D8]'
-            }`}>
-              {questions.length}
-            </span>
-          </button>
-
-          {/* Tab 3: Kiểm Duyệt (with Pending Count Badge) */}
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setActiveTab('MODERATION');
-            }}
-            className={`px-3.5 py-2 rounded-[4px] text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'MODERATION'
-                ? 'bg-theme-accent text-[#190839] shadow-md shadow-theme-accent/20 font-bold'
-                : 'text-[#F5EFF9]/75 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <ShieldCheck className={`w-4 h-4 ${activeTab === 'MODERATION' ? 'text-[#190839]' : 'text-emerald-400'}`} />
-            <span>Kiểm Duyệt</span>
-            {pendingModerationCount > 0 && (
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                activeTab === 'MODERATION'
-                  ? 'bg-[#190839] text-amber-300'
-                  : 'bg-amber-400 text-slate-950 shadow-sm'
-              }`}>
-                {pendingModerationCount}
-              </span>
-            )}
-          </button>
-
-          {/* Tab 4: AI Studio */}
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setActiveTab('AI_STUDIO');
-            }}
-            className={`px-3.5 py-2 rounded-[4px] text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'AI_STUDIO'
-                ? 'bg-theme-accent text-[#190839] shadow-md shadow-theme-accent/20 font-bold'
-                : 'text-[#F5EFF9]/75 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Sparkles className={`w-4 h-4 ${activeTab === 'AI_STUDIO' ? 'text-[#190839]' : 'text-amber-400'}`} />
-            <span>AI Studio</span>
-          </button>
-
-          {/* Tab 5: Công Cụ Dropdown (Excel Hub, Scenarios, Legal Docs, Matrix) */}
-          <div className="relative shrink-0" ref={toolsDropdownRef}>
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                setIsToolsDropdownOpen(prev => !prev);
-              }}
-              className={`px-3.5 py-2 rounded-[4px] text-xs font-semibold whitespace-nowrap transition flex items-center gap-2 cursor-pointer ${
-                ['EXCEL_HUB', 'SCENARIOS', 'LEGAL_DOCS', 'MATRIX', 'STATS', 'PRACTICE'].includes(activeTab)
-                  ? 'bg-theme-accent text-[#190839] shadow-md shadow-theme-accent/20 font-bold'
-                  : 'text-[#F5EFF9]/75 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {activeTab === 'EXCEL_HUB' && <FileSpreadsheet className="w-4 h-4 text-emerald-900" />}
-              {activeTab === 'SCENARIOS' && <Theater className="w-4 h-4 text-purple-900" />}
-              {activeTab === 'LEGAL_DOCS' && <Scale className="w-4 h-4 text-amber-900" />}
-              {activeTab === 'MATRIX' && <BarChart3 className="w-4 h-4 text-[#190839]" />}
-              {activeTab === 'STATS' && <TrendingUp className="w-4 h-4 text-[#190839]" />}
-              {activeTab === 'PRACTICE' && <PlayCircle className="w-4 h-4 text-[#190839]" />}
-              {!['EXCEL_HUB', 'SCENARIOS', 'LEGAL_DOCS', 'MATRIX', 'STATS', 'PRACTICE'].includes(activeTab) && (
-                <FolderPlus className="w-4 h-4 text-purple-300" />
-              )}
-
-              <span>
-                {activeTab === 'EXCEL_HUB' && 'Mẫu Excel'}
-                {activeTab === 'SCENARIOS' && 'Kịch Tương Tác'}
-                {activeTab === 'LEGAL_DOCS' && 'Thư Viện Pháp Lý'}
-                {activeTab === 'MATRIX' && 'Ma Trận BTI'}
-                {activeTab === 'STATS' && 'Thống Kê'}
-                {activeTab === 'PRACTICE' && 'Thi Thử'}
-                {!['EXCEL_HUB', 'SCENARIOS', 'LEGAL_DOCS', 'MATRIX', 'STATS', 'PRACTICE'].includes(activeTab) && 'Công Cụ Mở Rộng'}
-              </span>
-
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isToolsDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {isToolsDropdownOpen && (
-              <div className="absolute right-0 sm:left-0 mt-2 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-theme-accent/30 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/10 font-sans">
-                <div className="py-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('EXCEL_HUB');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'EXCEL_HUB'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                      <span>Mẫu Excel Phần Mềm Thi</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('SCENARIOS');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'SCENARIOS'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Theater className="w-4 h-4 text-purple-400" />
-                      <span>Kịch Tương Tác</span>
-                    </div>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                      {stats.scenariosCount}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('LEGAL_DOCS');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'LEGAL_DOCS'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Scale className="w-4 h-4 text-amber-400" />
-                      <span>Thư Viện Pháp Lý</span>
-                    </div>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                      {stats.documentsCount}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('MATRIX');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'MATRIX'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <BarChart3 className="w-4 h-4 text-theme-accent" />
-                      <span>Ma Trận &amp; Độ Phủ BTI</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('STATS');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'STATS'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <TrendingUp className="w-4 h-4 text-purple-400" />
-                      <span>Thống Kê Ngân Hàng</span>
-                    </div>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                      {stats.total}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveTab('PRACTICE');
-                      setIsToolsDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between transition cursor-pointer ${
-                      activeTab === 'PRACTICE'
-                        ? 'bg-theme-accent/20 text-theme-accent font-bold'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <PlayCircle className="w-4 h-4 text-emerald-400" />
-                      <span>Thi Thử BTI 2026</span>
-                    </div>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                      Luyện Tập
-                    </span>
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -2474,24 +2124,24 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           )}
 
           {/* Unified Compact Control & Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-[4px] bg-[#190839]/90 border border-theme-accent/25 text-xs font-mono shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[6px] bg-[#190839]/90 border border-white/10 text-xs">
             {/* Left side: View switcher, selection mode, drag-drop, item count */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               {/* View Mode Switcher */}
-              <div className="inline-flex rounded-[3px] bg-[#241148] p-0.5 border border-theme-accent/25">
+              <div className="inline-flex rounded-[4px] bg-[#241148] p-0.5 border border-white/10">
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('compact')}
-                  className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                     viewMode === 'compact'
-                      ? 'bg-theme-accent text-[#190839] shadow-sm'
+                      ? 'bg-[#F7CAC9] text-[#190839]'
                       : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
                   }`}
-                  title="Bảng Rút Gọn (Compact View) - Hiển thị gọn nhiều câu trên màn hình (Alt + V)"
+                  title="Bảng Rút Gọn (Alt + V)"
                 >
                   <List className="w-3.5 h-3.5" />
                   <span>Bảng Gọn</span>
-                  <span className={`px-1 py-0.2 rounded text-[9px] font-mono ${viewMode === 'compact' ? 'bg-[#190839]/25 text-[#190839] font-black' : 'bg-black/40 text-slate-400'}`}>
+                  <span className={`font-mono tabular-nums text-[11px] ${viewMode === 'compact' ? 'text-[#190839]/80 font-bold' : 'text-white/50'}`}>
                     {filteredQuestions.length}
                   </span>
                 </button>
@@ -2499,12 +2149,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('detailed')}
-                  className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                     viewMode === 'detailed'
-                      ? 'bg-theme-accent text-[#190839] shadow-sm'
+                      ? 'bg-[#F7CAC9] text-[#190839]'
                       : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
                   }`}
-                  title="Chế độ Thẻ Chi Tiết (Detailed View) (Alt + V)"
+                  title="Chế độ Thẻ Chi Tiết (Alt + V)"
                 >
                   <LayoutList className="w-3.5 h-3.5" />
                   <span>Thẻ Chi Tiết</span>
@@ -2513,18 +2163,15 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('heatmap')}
-                  className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                     viewMode === 'heatmap'
-                      ? 'bg-gradient-to-r from-amber-400 to-amber-300 text-[#190839] shadow-sm font-black'
-                      : 'text-amber-300/80 hover:text-amber-200 hover:bg-white/5'
+                      ? 'bg-amber-400 text-[#190839]'
+                      : 'text-amber-300/85 hover:text-amber-200 hover:bg-white/5'
                   }`}
-                  title="Chế độ xem Ma Trận Độ Phủ trực quan Heatmap 2D (Alt + H)"
+                  title="Ma Trận Độ Phủ Heatmap 2D (Alt + H)"
                 >
-                  <Grid className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Ma Trận Heatmap</span>
-                  <span className="px-1 py-0.2 rounded text-[9px] font-mono bg-amber-950/60 text-amber-300 border border-amber-400/40">
-                    2D
-                  </span>
+                  <Grid className="w-3.5 h-3.5" />
+                  <span>Heatmap 2D</span>
                 </button>
               </div>
 
@@ -2532,30 +2179,25 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               <button
                 type="button"
                 onClick={handleToggleSelectionMode}
-                className={`px-2.5 py-1 rounded-[3px] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
                   isSelectionMode
-                    ? 'bg-amber-500 text-slate-950 ring-1 ring-amber-300 shadow-sm'
-                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border border-theme-accent/25'
+                    ? 'bg-amber-500 text-slate-950 border-amber-400'
+                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border-white/10'
                 }`}
                 title="Bật/Tắt chế độ chọn nhiều câu hỏi"
               >
-                <CheckSquare className={`w-3.5 h-3.5 ${isSelectionMode ? 'text-slate-950' : 'text-theme-accent'}`} />
+                <CheckSquare className={`w-3.5 h-3.5 ${isSelectionMode ? 'text-slate-950' : 'text-[#F7CAC9]'}`} />
                 <span>{isSelectionMode ? `Chọn (${selectedIds.size})` : 'Chọn nhiều'}</span>
-                {selectedIds.size > 0 && !isSelectionMode && (
-                  <span className="px-1 py-0.2 rounded bg-theme-accent text-[#190839] text-[9px] font-bold">
-                    {selectedIds.size}
-                  </span>
-                )}
               </button>
 
               {/* Drag and Drop Lock/Unlock */}
               <button
                 type="button"
                 onClick={handleToggleDragDrop}
-                className={`px-2 py-1 rounded-[3px] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
                   isDragDropEnabled
-                    ? 'bg-amber-500 text-slate-950 ring-1 ring-amber-300 animate-pulse'
-                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border border-theme-accent/25'
+                    ? 'bg-amber-500 text-slate-950 border-amber-400'
+                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border-white/10'
                 }`}
                 title={isDragDropEnabled ? 'Kéo thả đang BẬT: Nhấn để Khóa' : 'Kéo thả đang KHÓA: Nhấn để Mở khóa sắp xếp'}
               >
@@ -2569,20 +2211,20 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
               {/* Compact table expand/collapse all */}
               {viewMode === 'compact' && filteredQuestions.length > 0 && (
-                <div className="flex items-center gap-1 border-l border-white/10 pl-1.5">
+                <div className="flex items-center gap-1 border-l border-white/10 pl-2">
                   <button
                     type="button"
                     onClick={handleExpandAllCompact}
-                    className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[10px] flex items-center gap-1 transition cursor-pointer"
+                    className="px-2 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer"
                     title="Mở rộng tất cả dòng"
                   >
-                    <Maximize2 className="w-3 h-3 text-theme-accent" />
+                    <Maximize2 className="w-3 h-3 text-[#F7CAC9]" />
                     <span className="hidden md:inline">Mở rộng</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleCollapseAllCompact}
-                    className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[10px] flex items-center gap-1 transition cursor-pointer"
+                    className="px-2 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer"
                     title="Thu gọn tất cả dòng"
                   >
                     <Minimize2 className="w-3 h-3 text-slate-400" />
@@ -2592,8 +2234,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               )}
 
               {/* Count indicator */}
-              <span className="text-[11px] text-[#B6A6D8] pl-1 hidden lg:inline">
-                ({filteredQuestions.length}/{questions.length} câu)
+              <span className="text-xs font-mono tabular-nums text-[#B6A6D8]/80 pl-1 hidden lg:inline">
+                {filteredQuestions.length}/{questions.length} câu
               </span>
             </div>
 
@@ -2603,10 +2245,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => handleReindexRound(filterRoundGroup)}
-                  className={`px-2 py-1 border rounded-[3px] text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer ${getRoundReindexInfo(filterRoundGroup)?.color}`}
+                  className={`px-2.5 py-1 border rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${getRoundReindexInfo(filterRoundGroup)?.color}`}
                   title={`Đánh lại mã (${getRoundReindexInfo(filterRoundGroup)?.example})`}
                 >
-                  <Layers className="w-3 h-3" />
+                  <Layers className="w-3.5 h-3.5" />
                   <span className="hidden md:inline">Đánh lại mã</span>
                 </button>
               )}
@@ -2619,14 +2261,14 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                   soundFx.playClick();
                   setShowOverviewHeaderInQuestions(prev => !prev);
                 }}
-                className={`px-2 py-1 rounded-[3px] text-[11px] font-mono flex items-center gap-1 transition cursor-pointer border ${
+                className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
                   showOverviewHeaderInQuestions
-                    ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold shadow-sm'
+                    ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
                     : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border-white/10'
                 }`}
                 title="Bật/Tắt biểu đồ phân tích cơ cấu ngân hàng đề"
               >
-                <BarChart3 className="w-3 h-3 text-theme-accent" />
+                <BarChart3 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{showOverviewHeaderInQuestions ? 'Ẩn biểu đồ' : 'Biểu đồ'}</span>
               </button>
 
@@ -2634,11 +2276,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 <button
                   type="button"
                   onClick={handleResetAllFilters}
-                  className="px-2 py-1 rounded-[3px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-[11px] font-mono flex items-center gap-1 transition cursor-pointer"
+                  className="px-2.5 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs flex items-center gap-1.5 transition cursor-pointer"
                   title="Xóa tất cả bộ lọc hiện tại để xem toàn bộ ngân hàng câu hỏi"
                 >
-                  <RotateCcw className="w-3 h-3 text-amber-400" />
-                  <span className="hidden sm:inline">Đặt lại bộ lọc</span>
+                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">Đặt lại lọc</span>
                 </button>
               )}
             </div>
@@ -2738,27 +2380,27 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             />
           ) : viewMode === 'compact' ? (
             /* COMPACT HIGH-DENSITY TABLE VIEW */
-            <div className="fluent-card overflow-hidden border border-theme-accent/25 rounded-[4px] shadow-lg bg-[#190839]">
+            <div className="fluent-surface overflow-hidden rounded-[6px] bg-[#190839]">
               {/* Table Header */}
-              <div className="bg-[#241148] border-b border-theme-accent/25 px-3 py-2 text-[11px] font-mono font-bold text-[#B6A6D8] grid grid-cols-12 gap-2 items-center select-none sticky top-0 z-10 shadow-sm">
+              <div className="bg-[#241148] border-b border-white/10 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#B6A6D8]/85 grid grid-cols-12 gap-2 items-center select-none sticky top-0 z-10">
                 <div className="col-span-3 sm:col-span-2 md:col-span-2 flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={selectedIds.size === filteredQuestions.length && filteredQuestions.length > 0}
                     onChange={handleSelectAllVisible}
-                    className="w-3.5 h-3.5 rounded-[2px] bg-[#190839] border-theme-accent/30 text-theme-accent accent-theme-accent focus:ring-0 cursor-pointer"
+                    className="w-3.5 h-3.5 rounded-[4px] bg-[#190839] border-white/25 text-[#F7CAC9] accent-[#F7CAC9] focus:ring-0 cursor-pointer"
                     title="Chọn tất cả câu hỏi trong danh sách lọc"
                     data-testid="compact-select-all-checkbox"
                     aria-label="Chọn tất cả câu hỏi trong danh sách"
                   />
-                  <span>MÃ CÂU</span>
+                  <span>Mã câu</span>
                 </div>
-                <div className="col-span-2 hidden md:block">PHẦN THI / VÒNG</div>
-                <div className="col-span-2 hidden lg:block">MIỀN NL &amp; MỨC ĐỘ</div>
-                <div className="col-span-9 sm:col-span-6 md:col-span-5 lg:col-span-3">NỘI DUNG CÂU HỎI</div>
-                <div className="col-span-2 hidden sm:block text-center">ĐÁP ÁN ĐÚNG</div>
-                <div className="col-span-1 hidden xl:block text-center">TRẠNG THÁI</div>
-                <div className="col-span-3 sm:col-span-2 md:col-span-1 text-right pr-1">THAO TÁC</div>
+                <div className="col-span-2 hidden md:block">Phần thi</div>
+                <div className="col-span-2 hidden lg:block">Miền &amp; Mức độ</div>
+                <div className="col-span-9 sm:col-span-6 md:col-span-5 lg:col-span-3">Nội dung câu hỏi</div>
+                <div className="col-span-2 hidden sm:block text-center">Đáp án</div>
+                <div className="col-span-1 hidden xl:block text-center">Trạng thái</div>
+                <div className="col-span-3 sm:col-span-2 md:col-span-1 text-right pr-1">Thao tác</div>
               </div>
 
               {/* Table Body */}
@@ -2778,11 +2420,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                       onDragOver={(e) => handleDragOver(e, q.id)}
                       onDragLeave={(e) => handleDragLeave(e, q.id)}
                       onDrop={(e) => handleDrop(e, q.id)} 
-                      className={`transition-colors ${
+                      className={`transition-colors duration-150 ${
                         isDragDropEnabled ? 'cursor-grab active:cursor-grabbing' : ''
                       } ${
                         isSelected 
-                          ? 'bg-[#3E1D74]/40 border-l-2 border-l-theme-accent' 
+                          ? 'bg-[#3E1D74]/45 ring-1 ring-inset ring-[#F7CAC9]/40' 
                           : idx % 2 === 0 
                             ? 'bg-transparent hover:bg-[#241148]/70' 
                             : 'bg-white/[0.015] hover:bg-[#241148]/70'
@@ -4441,27 +4083,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Mobile Floating Action Button (FAB) */}
-      <div className="sm:hidden fixed bottom-16 right-4 z-40">
-        <button
-          type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setSelectedQuestion(null);
-            setShowAddQuestionModal(true);
-          }}
-          className="w-12 h-12 rounded-full bg-theme-accent text-[#190839] shadow-xl shadow-theme-accent/40 flex items-center justify-center font-bold active:scale-95 transition-transform border border-white/20 cursor-pointer"
-          aria-label="Thêm câu hỏi mới"
-        >
-          <Plus className="w-6 h-6 text-[#190839]" />
-        </button>
-      </div>
-
-      {/* Mobile Fixed Bottom Navigation Bar */}
+      {/* Mobile Compact Bottom Navigation Bar (4 concise views, <= 15% mobile height budget) */}
       <nav
         aria-label="Thanh điều hướng di động"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0c031d]/95 backdrop-blur-xl border-t border-theme-accent/20 px-2 py-1.5 flex items-center justify-around shadow-2xl"
+        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 h-11 bg-[#0c031d]/95 backdrop-blur-xl border-t border-white/10 px-2 flex items-center justify-around"
       >
         <button
           type="button"
@@ -4470,8 +4095,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             soundFx.playClick();
             setActiveTab('QUESTIONS');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded font-sans transition cursor-pointer ${
-            activeTab === 'QUESTIONS' ? 'text-theme-accent font-bold' : 'text-[#B6A6D8] hover:text-white'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
+            activeTab === 'QUESTIONS' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -4485,8 +4110,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             soundFx.playClick();
             setActiveTab('OVERVIEW');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded font-sans transition cursor-pointer ${
-            activeTab === 'OVERVIEW' ? 'text-theme-accent font-bold' : 'text-[#B6A6D8] hover:text-white'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
+            activeTab === 'OVERVIEW' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <LayoutDashboard className="w-4 h-4" />
@@ -4500,14 +4125,16 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             soundFx.playClick();
             setActiveTab('MODERATION');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded font-sans relative transition cursor-pointer ${
-            activeTab === 'MODERATION' ? 'text-theme-accent font-bold' : 'text-[#B6A6D8] hover:text-white'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] relative transition cursor-pointer ${
+            activeTab === 'MODERATION' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
           <span className="text-[10px] leading-tight">Kiểm Duyệt</span>
           {pendingModerationCount > 0 && (
-            <span className="absolute top-0 right-2 w-2 h-2 rounded-full bg-amber-400" />
+            <span className="absolute top-0.5 right-1.5 font-mono tabular-nums text-[9px] font-bold text-amber-300">
+              {pendingModerationCount}
+            </span>
           )}
         </button>
 
@@ -4518,29 +4145,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             soundFx.playClick();
             setActiveTab('AI_STUDIO');
           }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded font-sans transition cursor-pointer ${
-            activeTab === 'AI_STUDIO' ? 'text-theme-accent font-bold' : 'text-[#B6A6D8] hover:text-white'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
+            activeTab === 'AI_STUDIO' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <Sparkles className="w-4 h-4" />
           <span className="text-[10px] leading-tight">AI Studio</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setIsToolsDropdownOpen(prev => !prev);
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded font-sans transition cursor-pointer ${
-            ['EXCEL_HUB', 'SCENARIOS', 'LEGAL_DOCS', 'MATRIX'].includes(activeTab)
-              ? 'text-theme-accent font-bold'
-              : 'text-[#B6A6D8] hover:text-white'
-          }`}
-        >
-          <FolderPlus className="w-4 h-4" />
-          <span className="text-[10px] leading-tight">Công Cụ</span>
         </button>
       </nav>
 

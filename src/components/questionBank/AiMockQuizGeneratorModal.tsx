@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { notifyApp } from './QuestionBankToast';
 import {
   Sparkles,
   X,
@@ -147,7 +148,7 @@ export const AiMockQuizGeneratorModal: React.FC<AiMockQuizGeneratorModalProps> =
     if (totalPercentage !== 100) {
       soundFx.playWarning();
       vibrateWarning();
-      alert(`Tổng tỷ lệ độ khó phải bằng 100% (Hiện tại là ${totalPercentage}%). Vui lòng điều chỉnh lại.`);
+      notifyApp('Tỷ lệ độ khó chưa hợp lệ', `Tổng tỷ lệ độ khó phải bằng 100% (hiện tại là ${totalPercentage}%).`, 'warning');
       return;
     }
 

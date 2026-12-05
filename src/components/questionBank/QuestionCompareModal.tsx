@@ -1,7 +1,7 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { X, Scale, CheckCircle2, AlertTriangle, Image as ImageIcon, Volume2, Video } from 'lucide-react';
+import { Scale, AlertTriangle, Image as ImageIcon, Volume2, Video } from 'lucide-react';
 import { QuestionItem } from '../../types';
+import { FluentDialogShell } from '../common/FluentDialogShell';
 
 interface QuestionCompareModalProps {
   isOpen: boolean;
@@ -118,43 +118,38 @@ export const QuestionCompareModal: React.FC<QuestionCompareModalProps> = ({
 
   const simScore = calculateSimilarity(q1.question_text, q2.question_text);
 
-  return createPortal(
-    <div className="fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-xl animate-fadeIn modal-backdrop-isolated select-none">
-      <div 
-        onClick={e => e.stopPropagation()}
-        className="fluent-dialog w-full max-w-5xl max-h-[92vh] flex flex-col rounded-[8px] bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden font-sans select-text"
+  const modalFooter = (
+    <div className="w-full flex justify-end">
+      <button
+        type="button"
+        onClick={onClose}
+        className="fluent-btn-primary px-6 py-2 text-xs font-sans font-bold"
       >
-        {/* Header */}
-        <div className="fluent-dialog-header px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[6px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shadow-sm">
-              <Scale className="w-5 h-5 text-[#190839]" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white font-mono leading-tight">So sánh nội dung câu hỏi</h2>
-              <p className="text-xs text-[#B6A6D8] mt-0.5">Đối chiếu trực tiếp 2 câu hỏi để phát hiện trùng lặp</p>
-            </div>
-          </div>
-          <button 
-            onClick={onClose}
-            className="fluent-dialog-close-btn"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        Đóng bảng so sánh
+      </button>
+    </div>
+  );
 
-        {/* Content */}
-        <div className="fluent-dialog-body flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 custom-scrollbar">
-          
-          {/* Similarity Warning */}
-          {simScore > 50 && (
-            <div className="p-3.5 rounded-[6px] bg-amber-950/40 border border-amber-500/40 flex flex-col items-center justify-center text-center shadow-md">
-              <AlertTriangle className="w-7 h-7 text-amber-400 mb-1.5" />
-              <h3 className="text-sm font-bold text-amber-300 font-mono">Nội dung có độ tương đồng cao</h3>
-              <p className="text-xs text-amber-200/90 mt-1">2 câu hỏi này có <strong className="tabular-nums">{simScore}%</strong> từ vựng giống nhau. Hãy kiểm tra kỹ xem có phải là 1 câu bị lặp không.</p>
-            </div>
-          )}
+  return (
+    <FluentDialogShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="So sánh nội dung câu hỏi"
+      subtitle="Đối chiếu trực tiếp 2 câu hỏi để phát hiện trùng lặp"
+      icon={<Scale className="w-5 h-5 text-[#F7CAC9]" />}
+      maxWidthClass="max-w-5xl"
+      maxHeightClass="max-h-[92vh]"
+      bodyClassName="p-5 sm:p-6 space-y-4 custom-scrollbar"
+      footer={modalFooter}
+    >
+      {/* Similarity Warning */}
+      {simScore > 50 && (
+        <div className="p-3.5 rounded-[6px] bg-amber-950/40 border border-amber-500/40 flex flex-col items-center justify-center text-center">
+          <AlertTriangle className="w-7 h-7 text-amber-400 mb-1.5" />
+          <h3 className="text-sm font-bold text-amber-300 font-sans">Nội dung có độ tương đồng cao</h3>
+          <p className="text-xs text-amber-200/90 mt-1 font-sans">2 câu hỏi này có <strong className="font-mono tabular-nums">{simScore}%</strong> từ vựng giống nhau. Hãy kiểm tra kỹ xem có phải là 1 câu bị lặp không.</p>
+        </div>
+      )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Question 1 */}
@@ -217,21 +212,6 @@ export const QuestionCompareModal: React.FC<QuestionCompareModalProps> = ({
               </div>
             </div>
           </div>
-
-        </div>
-
-        {/* Footer */}
-        <div className="fluent-dialog-footer p-4 flex justify-end">
-          <button 
-            type="button"
-            onClick={onClose}
-            className="fluent-btn-primary px-6 py-2 text-xs font-mono font-bold"
-          >
-            Đóng bảng so sánh
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
+    </FluentDialogShell>
   );
 };

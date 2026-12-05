@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { notifyApp } from './QuestionBankToast';
 import { 
   FolderEdit, 
   X, 
@@ -122,12 +123,12 @@ export const BulkCategoryChangeModal: React.FC<BulkCategoryChangeModalProps> = (
     e.preventDefault();
 
     if (count === 0) {
-      alert('Chưa có câu hỏi nào được chọn.');
+      notifyApp('Chưa chọn câu hỏi', 'Chưa có câu hỏi nào được chọn.', 'warning');
       return;
     }
 
     if (!updateCategory && !updateRoundGroup && !updateStage && !updateDomain && !updateLevel && !updateLegal && !updateStatus && !reindexIdPrefix) {
-      alert('Vui lòng tích chọn ít nhất 1 thuộc tính để cập nhật hàng loạt.');
+      notifyApp('Thiếu thông tin cập nhật', 'Vui lòng tích chọn ít nhất 1 thuộc tính để cập nhật hàng loạt.', 'warning');
       return;
     }
 

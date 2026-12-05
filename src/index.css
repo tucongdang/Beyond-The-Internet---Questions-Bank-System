@@ -181,7 +181,7 @@ body.modal-open {
 }
 
 body, input, button, select, textarea {
-  font-family: var(--app-font-family, 'Lexend'), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -589,48 +589,98 @@ body.battery-saver-active,
   font-family: inherit !important;
 }
 
-/* Fluent 2 Acrylic & Mica System - Deep Twilight Violet & Rose Quartz var(--bti-accent, #F7CAC9) Theme */
+/* Unified Single-Elevation Surface System - Deep Twilight Violet & Rose Quartz Theme */
+.fluent-surface,
 .fluent-box,
 .fluent-card {
-  background: rgba(25, 8, 57, 0.65);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
-  border-radius: 4px;
-  box-shadow: 0 4px 20px -2px rgba(13, 4, 32, 0.65), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.12);
-  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background: rgba(25, 8, 57, 0.72);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.16);
+  border-radius: 6px;
+  box-shadow: 0 4px 18px -4px rgba(8, 2, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.fluent-surface:hover,
 .fluent-box:hover,
 .fluent-card:hover {
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.38);
-  box-shadow: 0 8px 30px -2px rgba(13, 4, 32, 0.8), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.22);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.3);
+}
+
+.fluent-divider {
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .fluent-box-header,
 .fluent-card-header {
-  border-bottom: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.15);
+  border-bottom: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
 }
 
 .fluent-box-nested {
-  background: rgba(13, 4, 32, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.15);
+  background: rgba(13, 4, 32, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+
+/* Workspace Shell Sidebar & Rail */
+.fluent-sidebar {
+  background: rgba(13, 4, 32, 0.88);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fluent-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
   border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(245, 239, 249, 0.72);
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.fluent-rail-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.fluent-rail-item.is-active {
+  background: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.32);
+  color: var(--bti-accent, #F7CAC9);
+  font-weight: 700;
+}
+
+.fluent-rail-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  bottom: 22%;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--bti-accent, #F7CAC9);
 }
 
 /* Fluent 2 Question Card & Container System */
 .fluent-question-box {
-  background: rgba(36, 17, 72, 0.72);
-  backdrop-filter: blur(32px) saturate(160%);
-  -webkit-backdrop-filter: blur(32px) saturate(160%);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.22);
-  border-radius: 4px;
-  box-shadow: 0 6px 24px -2px rgba(13, 4, 32, 0.65), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
+  background: rgba(30, 14, 62, 0.74);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px -4px rgba(13, 4, 32, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
   overflow: hidden;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fluent-question-box::before {
@@ -639,16 +689,15 @@ body.battery-saver-active,
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
+  height: 2px;
   background: linear-gradient(90deg, var(--bti-accent, #F7CAC9) 0%, #E39A96 50%, #B6A6D8 100%);
   pointer-events: none;
   z-index: 10;
 }
 
 .fluent-question-box:hover {
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.55);
-  box-shadow: 0 12px 36px -4px rgba(13, 4, 32, 0.85), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.26);
-  transform: translateY(-1px);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.44);
+  box-shadow: 0 10px 28px -4px rgba(13, 4, 32, 0.75), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.18);
 }
 
 /* Fluent 2 Option Button (Refined Interaction) */
@@ -659,34 +708,30 @@ body.battery-saver-active,
   border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.18);
   border-radius: 4px;
   box-shadow: 0 1px 3px rgba(13, 4, 32, 0.3), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.08);
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.12s ease;
   position: relative;
   overflow: hidden;
 }
 
 .fluent-option-btn:hover:not(:disabled) {
   background: rgba(36, 17, 72, 0.88);
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.5);
-  box-shadow: 0 4px 16px rgba(13, 4, 32, 0.5), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
-  transform: translateY(-1px);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.45);
 }
 
 .fluent-option-btn:active:not(:disabled) {
-  transform: scale(0.985);
-  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 2px rgba(13, 4, 32, 0.5), inset 0 1px 2px rgba(13, 4, 32, 0.4);
+  transform: scale(0.99);
 }
 
 .fluent-option-btn.selected {
-  background: rgba(168, 85, 247, 0.25) !important;
+  background: rgba(168, 85, 247, 0.24) !important;
   border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.75) !important;
-  box-shadow: 0 0 24px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.3) !important;
+  box-shadow: 0 0 20px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.22), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25) !important;
 }
 
 .fluent-option-badge {
   background: rgba(13, 4, 32, 0.8);
   border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25);
-  border-radius: 2px;
+  border-radius: 4px;
   font-family: inherit;
   box-shadow: inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.1);
 }
@@ -698,117 +743,84 @@ body.battery-saver-active,
   border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.5);
   border-radius: 4px;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
 }
 
 .fluent-btn-primary:hover:not(:disabled) {
   background: #FCEEEC;
   color: #190839;
-  box-shadow: 0 4px 16px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .fluent-btn-primary:active:not(:disabled) {
   background: #E39A96;
-  transform: translateY(0.5px) scale(0.98);
-  box-shadow: 0 1px 2px rgba(13, 4, 32, 0.4);
+  transform: scale(0.985);
 }
 
 .fluent-btn-secondary {
-  background: rgba(36, 17, 72, 0.75);
+  background: rgba(36, 17, 72, 0.78);
   color: #F5EFF9;
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25);
+  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.24);
   border-radius: 4px;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(13, 4, 32, 0.3), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.1);
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(13, 4, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .fluent-btn-secondary:hover:not(:disabled) {
   background: rgba(62, 29, 116, 0.85);
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.45);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.42);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(13, 4, 32, 0.4), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
-  transform: translateY(-1px);
 }
 
 .fluent-btn-secondary:active:not(:disabled) {
-  transform: translateY(0.5px) scale(0.98);
+  transform: scale(0.985);
   background: rgba(25, 8, 57, 0.9);
-}
-
-/* Fluent 2 Form Controls (Inputs, Selects) */
-.fluent-input {
-  background: rgba(13, 4, 32, 0.68);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.22);
-  border-radius: 4px;
-  color: #F5EFF9;
-  transition: all 0.16s ease;
-  box-shadow: inset 0 1px 2px rgba(13, 4, 32, 0.35);
-}
-
-.fluent-input:hover:not(:disabled) {
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.4);
-  background: rgba(13, 4, 32, 0.85);
-}
-
-.fluent-input:focus {
-  outline: none;
-  border-color: var(--bti-accent, #F7CAC9);
-  box-shadow: 0 0 0 2px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.35), inset 0 1px 2px rgba(13, 4, 32, 0.3);
-  background: rgba(13, 4, 32, 0.95);
 }
 
 /* Fluent Stat Card */
 .fluent-stat-card {
-  background: rgba(25, 8, 57, 0.68);
+  background: rgba(25, 8, 57, 0.7);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
-  border-radius: 4px;
+  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.18);
+  border-radius: 6px;
   padding: 0.875rem 1rem;
-  box-shadow: 0 2px 10px rgba(13, 4, 32, 0.35), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.1);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 10px rgba(13, 4, 32, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
 }
 
 .fluent-stat-card:hover {
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.42);
-  box-shadow: 0 6px 20px rgba(13, 4, 32, 0.5), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.2);
-  transform: translateY(-1px);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.38);
+  box-shadow: 0 6px 18px rgba(13, 4, 32, 0.48), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
 }
 
 /* Fluent UI 2 Button Interaction System (Tactile Elevation & Touch Feedback) */
 .hover-effect,
 .fluent-btn {
   position: relative;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .hover-effect:hover,
 .fluent-btn:hover {
-  filter: brightness(1.12);
-  border-color: rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .hover-effect:active,
 .fluent-btn:active {
-  filter: brightness(0.92);
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  transform: scale(0.985);
 }
 
 .hover-effect:disabled,
 .fluent-btn:disabled {
   opacity: 0.5;
   transform: none !important;
-  filter: none !important;
   cursor: not-allowed;
 }
 
@@ -831,71 +843,65 @@ body.battery-saver-active,
 }
 
 .fluent-tablist .fui-Tab {
-  font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif !important;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif !important;
   font-weight: 600 !important;
   font-size: 0.75rem !important;
-  letter-spacing: 0.025em !important;
+  letter-spacing: 0.02em !important;
   border-radius: 4px !important;
   padding: 0.5rem 0.875rem !important;
-  min-height: 40px !important;
-  color: rgba(255, 255, 255, 0.7) !important;
+  min-height: 38px !important;
+  color: rgba(255, 255, 255, 0.72) !important;
   background: transparent !important;
   border: 1px solid transparent !important;
-  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease !important;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   cursor: pointer !important;
   position: relative !important;
-  transform-origin: center center !important;
 }
 
 .fluent-tablist .fui-Tab:hover {
   color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
-  transform: translateY(-1px) scale(1.01) !important;
 }
 
 .fluent-tablist .fui-Tab:active {
-  transform: scale(0.97) !important;
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transform: scale(0.98) !important;
 }
 
 .fluent-tablist .fui-Tab[aria-selected="true"] {
   color: #ffffff !important;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(79, 70, 229, 0.85), rgba(147, 51, 234, 0.85)) !important;
-  border-color: rgba(96, 165, 250, 0.6) !important;
-  box-shadow: 0 4px 14px -1px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  background: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.16) !important;
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.42) !important;
   font-weight: 700 !important;
-  transform: scale(1.02) !important;
 }
 
 .fluent-tablist .fui-Tab[aria-selected="true"]::after {
   content: '' !important;
   position: absolute !important;
   bottom: 0 !important;
-  left: 15% !important;
-  right: 15% !important;
+  left: 18% !important;
+  right: 18% !important;
   height: 2px !important;
-  background: #60a5fa !important;
+  background: var(--bti-accent, #F7CAC9) !important;
   border-radius: 2px !important;
-  box-shadow: 0 0 8px #60a5fa !important;
 }
 
-/* Fluent UI 2 Tab Panel Motion & Transitions (Windows 11 Page Entrance Timing: 380ms) */
+/* Fluent UI 2 Tab Panel Motion & Transitions */
 .fluent-tab-panel {
-  animation: fluentTabEnter 0.38s cubic-bezier(0.13, 0.77, 0.32, 0.99) forwards;
+  animation: fluentTabEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
 
 @keyframes fluentTabEnter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.995);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -908,30 +914,26 @@ body.battery-saver-active,
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0.015em;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   border: 1px solid transparent;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center center;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .fluent-subtab-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .fluent-subtab-btn:active:not(:disabled) {
-  transform: scale(0.97);
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.985);
 }
 
 .fluent-subtab-btn.active,
 .fluent-subtab-btn[aria-selected="true"] {
-  transform: scale(1.02);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* Fluent UI Header Action Bar & Command Groups */
@@ -951,8 +953,7 @@ body.battery-saver-active,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
 }
 
 .fluent-action-btn {
@@ -960,44 +961,42 @@ body.battery-saver-active,
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding: 0.45rem 0.75rem;
+  padding: 0.425rem 0.75rem;
   min-height: 34px;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: 0.015em;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
   border: 1px solid transparent;
   outline: none;
 }
 
 .fluent-action-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .fluent-action-btn:active {
-  transform: translateY(0.5px) scale(0.98);
+  transform: scale(0.985);
 }
 
 .fluent-action-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-  filter: none;
 }
 
 /* Fluent UI Navbar & Telemetry System */
 .fluent-navbar {
-  background: transparent;
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  background: rgba(13, 4, 32, 0.84);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 16px -4px rgba(0, 0, 0, 0.45);
 }
 
 .fluent-nav-btn {
@@ -1005,44 +1004,42 @@ body.battery-saver-active,
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  height: 36px;
-  min-width: 36px;
+  height: 34px;
+  min-width: 34px;
   padding: 0 0.625rem;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif;
-  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.84);
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
   cursor: pointer;
   user-select: none;
 }
 
 .fluent-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
   color: #ffffff;
-  transform: translateY(-1px);
 }
 
 .fluent-nav-btn:active {
-  transform: translateY(0.5px) scale(0.98);
+  transform: scale(0.985);
 }
 
 .fluent-nav-btn-accent {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(79, 70, 229, 0.85));
-  border-color: rgba(96, 165, 250, 0.4);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: var(--bti-accent, #F7CAC9);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.6);
+  color: #190839;
+  font-weight: 700;
 }
 
 .fluent-nav-btn-accent:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(99, 102, 241, 0.95));
-  border-color: rgba(147, 197, 253, 0.6);
-  color: #ffffff;
+  background: #FCEEEC;
+  border-color: #FCEEEC;
+  color: #190839;
 }
 
 .fluent-telemetry-chip {
@@ -1145,12 +1142,12 @@ body.battery-saver-active,
 }
 
 .fluent-dialog {
-  background: rgba(25, 10, 48, 0.95);
+  background: rgba(22, 9, 44, 0.96);
   backdrop-filter: blur(32px) saturate(160%);
   -webkit-backdrop-filter: blur(32px) saturate(160%);
-  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25);
-  border-radius: 8px;
-  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.85), 0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.15);
+  border: 1px solid rgba(var(--bti-accent-rgb, 247, 202, 201), 0.24);
+  border-radius: 6px;
+  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.85), 0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
   position: relative;
   resize: both;
@@ -1421,99 +1418,76 @@ body.battery-saver-active,
 .fluent-input,
 .fluent-textarea,
 .fluent-select {
-  background: rgba(10, 3, 25, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(13, 4, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-  color: #ffffff;
-  font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+  color: #F5EFF9;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.875rem;
   padding: 0.5rem 0.75rem;
   outline: none;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
-.fluent-input:hover,
-.fluent-textarea:hover,
-.fluent-select:hover {
-  background: rgba(15, 5, 35, 0.75);
-  border-color: rgba(255, 255, 255, 0.16);
-  border-bottom-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.5);
+.fluent-input:hover:not(:disabled),
+.fluent-textarea:hover:not(:disabled),
+.fluent-select:hover:not(:disabled) {
+  background: rgba(18, 6, 40, 0.85);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.35);
 }
 
 .fluent-input:focus,
 .fluent-textarea:focus,
 .fluent-select:focus {
-  background: rgba(20, 8, 45, 0.85);
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.4);
-  border-bottom-color: var(--bti-accent, #F7CAC9);
-  box-shadow: 0 0 0 1px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.25), inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  background: rgba(18, 6, 40, 0.95);
+  border-color: var(--bti-accent, #F7CAC9);
+  box-shadow: 0 0 0 2px rgba(var(--bti-accent-rgb, 247, 202, 201), 0.28), inset 0 1px 2px rgba(0, 0, 0, 0.32);
 }
 
 .fluent-input::placeholder,
 .fluent-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.38);
 }
 
-/* Fluent Badge / Chip */
+/* Fluent Badge / Chip (Restrained) */
 .fluent-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 3px;
-  font-family: 'Lexend', ui-monospace, monospace;
+  padding: 0.18rem 0.45rem;
+  border-radius: 4px;
+  font-family: var(--app-font-family, 'SVN-Gilroy', 'Gilroy', 'Lexend'), ui-sans-serif, sans-serif;
   font-size: 0.6875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .fluent-badge-accent {
-  background: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.15);
-  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.35);
+  background: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.14);
+  border-color: rgba(var(--bti-accent-rgb, 247, 202, 201), 0.32);
   color: var(--bti-accent, #F7CAC9);
 }
 
 .fluent-badge-success {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.32);
   color: #34d399;
 }
 
 .fluent-badge-danger {
-  background: rgba(244, 63, 94, 0.15);
-  border-color: rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.32);
   color: #fb7185;
 }
 
 .fluent-badge-warning {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
   color: #fbbf24;
-}
-
-/* Fluent Card / Panel */
-.fluent-card {
-  background: rgba(25, 8, 57, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.fluent-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Fluent Toast */

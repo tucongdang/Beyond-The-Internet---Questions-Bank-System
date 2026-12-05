@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   FileJson,
   Sparkles,
-  HardDriveDownload
+  HardDriveDownload,
+  Pin
 } from 'lucide-react';
 import { AccentTheme, THEMES, getAccentTheme, setAccentTheme, getWorkspaceHighContrast, setWorkspaceHighContrast } from '../utils/themeManager';
 import { getActiveFont, PRESET_FONTS, applyPresetFont, ActiveFontState } from '../utils/fontManager';
@@ -25,6 +26,7 @@ import { questionBankManager } from '../services/questionBankManager';
 import { INITIAL_QUESTION_BANK } from '../data/questionBank';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../utils/hapticUtils';
+import { useFluentDialogDrag } from '../hooks/useFluentDialogDrag';
 
 interface WorkspaceSettingsModalProps {
   isOpen: boolean;
@@ -38,6 +40,8 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
   onOpenFontModal
 }) => {
   useLockBodyScroll(isOpen);
+  const { dialogRef, headerRef, isDragging, snappedTo } = useFluentDialogDrag({ enabled: isOpen });
+  const [isPinned, setIsPinned] = useState(false);
   
   const [accentTheme, setAccentThemeState] = useState<AccentTheme>(getAccentTheme());
   const [isHighContrast, setIsHighContrast] = useState<boolean>(getWorkspaceHighContrast());
@@ -152,25 +156,49 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
         onClick={() => { vibrateTap(); onClose(); }}
       />
-      <div className="relative w-full max-w-md bg-[#190839] border border-theme-accent/30 rounded-lg shadow-2xl overflow-hidden animate-fadeIn flex flex-col max-h-[90vh]">
+      <div
+        ref={dialogRef}
+        className={`fluent-dialog relative w-full max-w-md bg-[#190839] border border-theme-accent/30 rounded-[6px] shadow-2xl overflow-hidden animate-fadeIn flex flex-col max-h-[90vh] ${isDragging ? 'is-dragging' : ''} ${snappedTo ? 'fluent-dialog-snapped' : ''} ${isPinned ? 'is-pinned' : ''}`}
+        data-pinned={isPinned ? 'true' : undefined}
+      >
         
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-white/5">
-          <div className="flex items-center gap-2">
+        <div
+          ref={headerRef}
+          className="fluent-dialog-header px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/5"
+        >
+          <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-[4px] bg-theme-accent/20 text-theme-accent flex items-center justify-center border border-theme-accent/30">
               <Settings className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white font-mono tracking-wider">Cài Đặt Workspace</h2>
-              <p className="text-[10px] text-white/50 font-mono">Tùy chỉnh không gian làm việc cá nhân</p>
+              <h2 className="text-sm font-bold text-white font-sans">Cài Đặt Workspace</h2>
+              <p className="text-[11px] text-white/55 font-sans">Tùy chỉnh không gian làm việc cá nhân</p>
             </div>
           </div>
-          <button
-            onClick={() => { vibrateTap(); onClose(); }}
-            className="w-8 h-8 flex items-center justify-center rounded-[4px] text-white/50 hover:text-white hover:bg-white/10 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="fluent-dialog-header-actions flex items-center gap-1.5">
+            <button
+              type="button"
+              data-role="always-on-top"
+              aria-pressed={isPinned}
+              onClick={() => { vibrateTap(); soundFx.playClick(); setIsPinned(prev => !prev); }}
+              className={`fluent-dialog-pin-btn ${isPinned ? 'active' : ''}`}
+              title={isPinned ? 'Bỏ ghim luôn trên cùng' : 'Ghim luôn trên cùng (Always on Top)'}
+              aria-label="Ghim cửa sổ luôn trên cùng"
+            >
+              <Pin className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              data-role="close"
+              onClick={() => { vibrateTap(); onClose(); }}
+              className="fluent-dialog-close-btn"
+              title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}
@@ -180,11 +208,11 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
           <div className="p-4 rounded-[4px] bg-white/5 border border-white/10 space-y-3">
             <div className="flex items-center gap-2.5 mb-2">
               <Palette className="w-4 h-4 text-theme-accent" />
-              <h4 className="text-xs font-bold text-white uppercase tracking-widest font-mono">
+              <h4 className="text-xs font-bold text-white font-sans">
                 Màu Chủ Đạo Giao Diện
               </h4>
             </div>
-            <p className="text-[11px] text-white/50 mb-3">
+            <p className="text-[11px] text-white/50 mb-3 font-sans">
               Tùy chỉnh màu sắc điểm nhấn của ứng dụng theo sở thích cá nhân. Áp dụng ngay lập tức.
             </p>
             <div className="flex items-center gap-3">
@@ -212,15 +240,15 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
               <div className="flex items-center gap-2.5">
                 <Type className="w-4 h-4 text-theme-accent" />
                 <div>
-                  <h4 className="text-xs font-bold text-white uppercase tracking-widest font-mono">
+                  <h4 className="text-xs font-bold text-white font-sans">
                     Phông Chữ Hệ Thống
                   </h4>
-                  <p className="text-[10px] text-white/50">
+                  <p className="text-[11px] text-white/50 font-sans">
                     Áp dụng cho toàn bộ văn bản, đề thi và trang in ấn.
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-theme-accent/20 text-theme-accent border border-theme-accent/30">
+              <span className="text-[11px] font-sans font-semibold text-theme-accent">
                 {activeFont.fontName}
               </span>
             </div>
@@ -276,10 +304,10 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
               <div className="flex items-center gap-2.5">
                 <Contrast className="w-4 h-4 text-amber-400" />
                 <div>
-                  <h4 className="text-xs font-bold text-white uppercase tracking-widest font-mono">
+                  <h4 className="text-xs font-bold text-white font-sans">
                     Chế Độ Tương Phản Cao
                   </h4>
-                  <p className="text-[10px] text-white/50">
+                  <p className="text-[11px] text-white/50 font-sans">
                     Nền đen tối ưu (Pure Black) giúp văn bản rõ nét, hỗ trợ thị lực.
                   </p>
                 </div>
@@ -301,19 +329,19 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
           <div className="p-4 rounded-[4px] bg-gradient-to-b from-white/10 to-white/5 border border-theme-accent/30 space-y-3 shadow-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded bg-theme-accent/20 border border-theme-accent/40 flex items-center justify-center text-theme-accent shrink-0">
+                <div className="w-8 h-8 rounded-[4px] bg-theme-accent/20 border border-theme-accent/40 flex items-center justify-center text-theme-accent shrink-0">
                   <Database className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="text-xs font-bold text-white uppercase tracking-widest font-mono">
+                    <h4 className="text-xs font-bold text-white font-sans">
                       Sao Lưu Ngân Hàng Đề
                     </h4>
-                    <span className="px-1.5 py-0.2 rounded text-[9.5px] font-mono font-bold bg-theme-accent/20 text-theme-accent border border-theme-accent/30">
-                      {questionCount} câu
+                    <span className="text-xs text-theme-accent font-mono tabular-nums font-semibold">
+                      · {questionCount} câu
                     </span>
                   </div>
-                  <p className="text-[10px] text-white/60 font-sans">
+                  <p className="text-[11px] text-white/60 font-sans">
                     Xuất toàn bộ ngân hàng câu hỏi thành tệp JSON lưu về máy tính.
                   </p>
                 </div>
@@ -321,7 +349,7 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
             </div>
 
             {backupStatus.status === 'success' && backupStatus.message && (
-              <div className="p-2.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-2 animate-fadeIn font-sans">
+              <div className="p-2.5 rounded-[4px] bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-2 animate-fadeIn font-sans">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="leading-tight">{backupStatus.message}</span>
               </div>
@@ -333,12 +361,11 @@ export const WorkspaceSettingsModal: React.FC<WorkspaceSettingsModalProps> = ({
                 type="button"
                 onClick={handleBackupQuestionBank}
                 disabled={backupStatus.status === 'exporting'}
-                className="flex-1 py-2.5 px-4 bg-gradient-to-r from-theme-accent/80 via-theme-accent to-purple-500 hover:brightness-110 active:scale-[0.99] text-[#160A2A] font-bold rounded text-xs font-mono shadow-md flex items-center justify-center gap-2 transition cursor-pointer border border-white/20"
+                className="flex-1 py-2.5 px-4 bg-gradient-to-r from-theme-accent/80 via-theme-accent to-purple-500 hover:brightness-110 active:scale-[0.99] text-[#160A2A] font-bold rounded-[4px] text-xs font-sans shadow-md flex items-center justify-center gap-2 transition cursor-pointer border border-white/20"
                 title="Tải xuống tệp JSON sao lưu toàn bộ ngân hàng câu hỏi về máy cá nhân"
               >
                 <HardDriveDownload className="w-4 h-4 text-[#160A2A]" />
-                <span>Sao lưu</span>
-                <span className="text-[10px] font-sans font-normal opacity-85 px-1.5 py-0.5 rounded bg-black/15">.JSON</span>
+                <span>Sao lưu dữ liệu (.JSON)</span>
               </button>
             </div>
           </div>

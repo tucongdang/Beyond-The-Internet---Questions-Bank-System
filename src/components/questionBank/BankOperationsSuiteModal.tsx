@@ -35,6 +35,7 @@ import { wordExamService } from '../../services/wordExamService';
 import { regulatoryLinterService } from '../../services/regulatoryLinterService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
+import { FluentDialogShell } from '../common/FluentDialogShell';
 
 export type BankOperationsTabKey = 
   | 'LIFECYCLE' 
@@ -63,6 +64,7 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   // General Questions state
   const [questions, setQuestions] = useState<QuestionItem[]>(() => questionBankManager.getQuestions());
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const refreshData = () => {
     const qList = questionBankManager.getQuestions();
@@ -79,9 +81,13 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const handleQuarantineStage = () => {
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
+    setSuccessMsg(null);
     const stageQuestions = questions.filter(q => q.stage === quarantineStage);
     if (stageQuestions.length === 0) {
-      alert(`Không tìm thấy câu hỏi nào thuộc giai đoạn ${quarantineStage} để cách ly.`);
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg(`Không tìm thấy câu hỏi nào thuộc giai đoạn ${quarantineStage} để cách ly.`);
       return;
     }
     const count = questionLifecycleService.quarantineQuestionsForMatch(
@@ -98,6 +104,8 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const handleReleaseAllQuarantine = () => {
     vibrateTap();
     soundFx.playPop();
+    setErrorMsg(null);
+    setSuccessMsg(null);
     const ids = quarantinedQuestions.map(q => q.id);
     const count = questionLifecycleService.releaseQuarantine(ids);
     refreshData();
@@ -123,8 +131,12 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const existingTwins = useMemo(() => isomorphicVariantService.getVariantsForQuestion(selectedParentQId), [selectedParentQId, questions]);
 
   const handleCreateTwin = () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
     if (!parentQuestion || !twinQuestionText.trim() || !twinCorrectKey.trim()) {
-      alert('Vui lòng điền nội dung câu hỏi và đáp án cho biến thể song sinh.');
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg('Vui lòng điền nội dung câu hỏi và đáp án cho biến thể song sinh.');
       return;
     }
     vibrateTap();
@@ -153,9 +165,13 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const handleCreateSeal = async () => {
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
+    setSuccessMsg(null);
     const stageQs = questions.filter(q => q.stage === sealStage);
     if (stageQs.length === 0) {
-      alert(`Không có câu hỏi nào thuộc giai đoạn ${sealStage} để niêm phong.`);
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg(`Không có câu hỏi nào thuộc giai đoạn ${sealStage} để niêm phong.`);
       return;
     }
     const sealed = await examSealService.sealExamPackage(
@@ -176,6 +192,7 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const handleVerifySeal = async (sealId: string) => {
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
     try {
       const res = await examSealService.verifySealIntegrity(sealId, 'Thư Ký Giám Sát');
       setVerifyResult({
@@ -191,7 +208,9 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
         vibrateWarning();
       }
     } catch (e: any) {
-      alert(e.message || 'Lỗi đối soát mã băm');
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg(e.message || 'Lỗi đối soát mã băm');
     }
   };
 
@@ -203,6 +222,8 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
     if (!wordInputText.trim()) return;
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
+    setSuccessMsg(null);
     const { questions: parsed, warnings } = wordExamService.parseWordExamText(wordInputText);
     if (parsed.length > 0) {
       questionBankManager.batchImport(parsed);
@@ -212,13 +233,16 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
       setWordInputText('');
       setSuccessMsg(`Đã bóc tách và nhập khẩu thành công ${parsed.length} câu hỏi từ định dạng Word.`);
     } else {
-      alert(warnings.join('\n') || 'Không tìm thấy câu hỏi hợp lệ.');
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg(warnings.join(' · ') || 'Không tìm thấy câu hỏi hợp lệ trong văn bản.');
     }
   };
 
   const handleExportWord = (stage?: CompetitionStage) => {
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
     setIsExportingWord(true);
     try {
       const exportQs = stage ? questions.filter(q => q.stage === stage) : questions;
@@ -228,9 +252,12 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
       wordExamService.exportExamToWord(exportQs, title, true);
       soundFx.playCorrect();
       vibrateSuccess();
+      setSuccessMsg(`Đã xuất tệp Word (.doc) thành công (${exportQs.length} câu hỏi).`);
     } catch (e: any) {
       console.error(e);
-      alert('Lỗi xuất file Word');
+      soundFx.playError();
+      vibrateWarning();
+      setErrorMsg(e?.message || 'Lỗi xuất file Word');
     } finally {
       setIsExportingWord(false);
     }
@@ -241,6 +268,7 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
   const handleAutoFixAllTerminology = () => {
     vibrateTap();
     soundFx.playClick();
+    setErrorMsg(null);
     const count = regulatoryLinterService.autoFixTerminology(questions.map(q => q.id));
     refreshData();
     soundFx.playCorrect();
@@ -248,101 +276,114 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
     setSuccessMsg(`Đã tự động chuẩn hóa thuật ngữ CNTT và cập nhật căn cứ pháp lý hiện hành cho ${count} câu hỏi.`);
   };
 
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="bg-[#120524] border border-purple-500/40 rounded-[8px] w-full max-w-6xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden font-sans text-slate-100">
-        
-        {/* Top Header Bar */}
-        <div className="px-5 py-4 border-b border-purple-500/30 bg-gradient-to-r from-purple-950/80 via-[#180730] to-[#0c182b] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[6px] bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-950/50">
-              <ShieldCheck className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold uppercase">
-                  Assessment Item Bank Operations Suite
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
-                  BTI 2026 Core
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black font-mono text-white tracking-tight">
-                Trung Tâm Nghiệp Vụ Khảo Thí & Sức Khỏe Ngân Hàng Câu Hỏi
-              </h2>
-            </div>
+  const tabsSubHeader = (
+    <div className="shrink-0">
+      {errorMsg && (
+        <div className="px-5 py-2.5 bg-rose-950/55 border-b border-rose-500/40 text-rose-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span className="truncate">{errorMsg}</span>
           </div>
-
           <button
             type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-[4px] bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center transition cursor-pointer"
+            onClick={() => setErrorMsg(null)}
+            className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+            aria-label="Đóng thông báo lỗi"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
 
-        {/* Global Notification Banner */}
-        {successMsg && (
-          <div className="px-5 py-2.5 bg-emerald-950/50 border-b border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center justify-between gap-2 animate-fadeIn">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{successMsg}</span>
-            </div>
-            <button 
-              type="button" 
-              onClick={() => setSuccessMsg(null)}
-              className="text-white/60 hover:text-white cursor-pointer"
-            >
-              ✕
-            </button>
+      {successMsg && (
+        <div className="px-5 py-2.5 bg-emerald-950/50 border-b border-emerald-500/40 text-emerald-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="truncate">{successMsg}</span>
           </div>
-        )}
-
-        {/* 7 Functional Tabs Navigation */}
-        <div className="flex border-b border-white/10 bg-black/40 overflow-x-auto gap-1 px-4 pt-1.5 scrollbar-thin">
-          {[
-            { id: 'LIFECYCLE', label: '1. Vòng Đời & Cách Ly', icon: Layers, badge: `${vaultStats.vaultCounts.ARCHIVED} Cách ly` },
-            { id: 'GAP_ANALYSIS', label: '2. Khoảng Trống Ma Trận', icon: Compass, badge: `${gapAnalysis.healthScore}% Sức khỏe` },
-            { id: 'PSYCHOMETRICS', label: '3. Thẩm Định & Lệch Đáp Án', icon: Activity, badge: `${itemFlaws.length} Lỗi` },
-            { id: 'VARIANTS', label: '4. Biến Thể Song Sinh 1:1', icon: GitBranch, badge: 'Dự phòng' },
-            { id: 'SEAL_VAULT', label: '5. Niêm Phong SHA-256', icon: Lock, badge: `${sealedPackages.length} Gói` },
-            { id: 'WORD_STUDIO', label: '6. Soạn Thảo Word .docx', icon: FileText, badge: 'In ấn & Soi' },
-            { id: 'LINTER', label: '7. Thuật Ngữ & Pháp Lý', icon: BookOpen, badge: `${linterIssues.length} Chuẩn hóa` },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setActiveTab(tab.id as BankOperationsTabKey);
-                }}
-                className={`px-3.5 py-2.5 text-xs font-mono font-bold flex items-center gap-2 border-b-2 -mb-px transition cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'border-purple-400 text-purple-200 bg-purple-950/40'
-                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-purple-400' : 'text-slate-400'}`} />
-                <span>{tab.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  isActive ? 'bg-purple-500/30 text-purple-200' : 'bg-black/40 text-slate-400'
-                }`}>
-                  {tab.badge}
-                </span>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+            aria-label="Đóng thông báo"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
+      )}
 
-        {/* Modal Main Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+      {/* 7 Functional Tabs Navigation */}
+      <div className="flex border-b border-white/10 bg-black/35 overflow-x-auto gap-1 px-4 pt-1.5 scrollbar-none">
+        {[
+          { id: 'LIFECYCLE', label: '1. Vòng Đời & Cách Ly', icon: Layers, count: `${vaultStats.vaultCounts.ARCHIVED} cách ly` },
+          { id: 'GAP_ANALYSIS', label: '2. Khoảng Trống Ma Trận', icon: Compass, count: `${gapAnalysis.healthScore}%` },
+          { id: 'PSYCHOMETRICS', label: '3. Thẩm Định & Lệch Đáp Án', icon: Activity, count: `${itemFlaws.length} lỗi` },
+          { id: 'VARIANTS', label: '4. Biến Thể Song Sinh 1:1', icon: GitBranch, count: 'Dự phòng' },
+          { id: 'SEAL_VAULT', label: '5. Niêm Phong SHA-256', icon: Lock, count: `${sealedPackages.length} gói` },
+          { id: 'WORD_STUDIO', label: '6. Soạn Thảo Word .docx', icon: FileText, count: 'In ấn' },
+          { id: 'LINTER', label: '7. Thuật Ngữ & Pháp Lý', icon: BookOpen, count: `${linterIssues.length} mục` },
+        ].map(tab => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setErrorMsg(null);
+                setActiveTab(tab.id as BankOperationsTabKey);
+              }}
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold flex items-center gap-2 border-b-2 -mb-px transition cursor-pointer whitespace-nowrap ${
+                isActive
+                  ? 'border-[#F7CAC9] text-white bg-[#241148]/70'
+                  : 'border-transparent text-[#B6A6D8]/80 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/70'}`} />
+              <span>{tab.label}</span>
+              <span className={`text-[11px] font-mono tabular-nums ${isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/55'}`}>
+                · {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const modalFooter = (
+    <div className="w-full flex items-center justify-between gap-3 text-xs font-sans text-[#B6A6D8]">
+      <div>
+        Hệ thống ngân hàng khảo thí chuẩn:{' '}
+        <strong className="text-white font-mono tabular-nums">{questions.length} câu hỏi</strong>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="px-4 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold cursor-pointer transition"
+      >
+        Đóng Trung Tâm Nghiệp Vụ
+      </button>
+    </div>
+  );
+
+  return (
+    <FluentDialogShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Trung Tâm Nghiệp Vụ Khảo Thí & Sức Khỏe Ngân Hàng"
+      subtitle="BTI 2026 Core · Vòng đời đề thi, ma trận TT 02/2025, đo lường CTT, biến thể song sinh & niêm phong SHA-256"
+      icon={<ShieldCheck className="w-5 h-5 text-[#F7CAC9]" />}
+      maxWidthClass="max-w-6xl"
+      maxHeightClass="max-h-[92vh]"
+      bodyClassName="p-4 sm:p-6 space-y-6 custom-scrollbar"
+      subHeader={tabsSubHeader}
+      footer={modalFooter}
+    >
+      <div>
+        <div className="space-y-6">
 
           {/* TAB 1: LIFECYCLE & MATCH QUARANTINE */}
           {activeTab === 'LIFECYCLE' && (
@@ -1038,22 +1079,7 @@ export const BankOperationsSuiteModal: React.FC<BankOperationsSuiteModalProps> =
           )}
 
         </div>
-
-        {/* Modal Footer Bar */}
-        <div className="px-5 py-3 border-t border-purple-500/30 bg-black/60 flex items-center justify-between text-xs font-mono text-slate-400">
-          <div>
-            Hệ thống ngân hàng khảo thí chuẩn: <strong className="text-white">{questions.length} câu hỏi</strong>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition"
-          >
-            Đóng Trung Tâm Nghiệp Vụ
-          </button>
-        </div>
-
       </div>
-    </div>
+    </FluentDialogShell>
   );
 };
