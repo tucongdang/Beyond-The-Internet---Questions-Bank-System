@@ -199,7 +199,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => handleNavClick('AI_STUDIO')}
               className={`fluent-rail-item ${activeTab === 'AI_STUDIO' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="AI Studio Nội Bộ (Alt+7)"
+              title="AI Studio & AutoPilot Soạn Đề (Alt+7)"
             >
               <Sparkles className="w-4 h-4 shrink-0" />
               {!collapsed && <span className="truncate flex-1 text-left">AI Studio</span>}
@@ -209,20 +209,10 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => handleActionClick(onOpenAuthoringSuite)}
               className={`fluent-rail-item ${collapsed ? 'justify-center px-2' : ''}`}
-              title="AutoPilot 1-Click Soạn Đề Toàn Diện"
+              title="AutoPilot 1-Click Soạn Đề Toàn Diện (Ctrl+K)"
             >
               <Zap className="w-4 h-4 shrink-0 text-amber-300/90" />
               {!collapsed && <span className="truncate flex-1 text-left">AutoPilot Soạn Đề</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleActionClick(onOpenGeminiStudio)}
-              className={`fluent-rail-item ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Gemini Studio Pro (Chat, Image, Veo)"
-            >
-              <Wand2 className="w-4 h-4 shrink-0 text-[#F7CAC9]/90" />
-              {!collapsed && <span className="truncate flex-1 text-left">Gemini Studio Pro</span>}
             </button>
 
             <button
