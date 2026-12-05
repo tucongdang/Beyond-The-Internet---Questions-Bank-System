@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   Sparkles, 
   Send, 
@@ -7,18 +6,13 @@ import {
   CheckCircle2, 
   Scale, 
   ArrowRight, 
-  X, 
   Layers, 
   BookOpen, 
-  ExternalLink,
   ChevronDown,
   ChevronUp,
   FileQuestion,
-  HelpCircle,
-  ShieldCheck,
-  Check
+  ShieldCheck
 } from 'lucide-react';
-import { LegalDocument } from '../../types';
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
@@ -27,6 +21,7 @@ import {
   NotebookLMCitation, 
   NotebookLMChatMessage 
 } from '../../services/notebooklmService';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 export interface NotebookLMChatViewProps {
   onUseForExamQuestion?: (params: {
@@ -171,32 +166,32 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
 
   return (
     <div className={`fluent-box rounded-[8px] flex flex-col p-4 sm:p-5 space-y-4 shadow-xl ${className}`}>
-      {/* Header bar - Fluent 2 Header */}
+      {/* Header bar */}
       {!compactHeader && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[10.5px] font-mono font-bold uppercase tracking-wider mb-1">
-              <Sparkles className="w-3 h-3 text-amber-300" />
-              <span>Grounded Legal Assistant • NotebookLM</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-white/5 text-theme-accent border border-white/12 text-[11px] font-sans font-semibold mb-1.5">
+              <Sparkles className="w-3 h-3 text-theme-accent" />
+              <span>Grounded Legal Assistant · NotebookLM</span>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">Trợ Lý Pháp Lý Chuyên Sâu BTI</h3>
+            <h3 className="text-base sm:text-lg font-bold font-sans text-white tracking-tight">Trợ Lý Pháp Lý Chuyên Sâu BTI</h3>
             <p className="text-xs text-white/60 font-sans">
               Hỏi đáp quy định, đối chiếu điều khoản và trích dẫn chuẩn hóa theo văn bản pháp quy.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/40 px-2.5 py-1 rounded-[4px] border border-emerald-500/30 flex items-center gap-1.5 shadow-sm">
+            <span className="text-[11px] font-sans text-emerald-300 bg-emerald-950/35 px-2.5 py-1 rounded-[4px] border border-emerald-500/30 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{activeSources.length}/{documents.length} Nguồn Bật</span>
+              <span><strong className="font-mono tabular-nums">{activeSources.length}/{documents.length}</strong> Nguồn Bật</span>
             </span>
 
             <button
               type="button"
               onClick={() => { vibrateTap(); setShowSourcesPanel(!showSourcesPanel); }}
-              className="fluent-btn-secondary px-2.5 py-1 text-xs font-mono flex items-center gap-1.5 cursor-pointer"
+              className="fluent-btn-secondary px-2.5 py-1 text-xs font-sans font-medium flex items-center gap-1.5 cursor-pointer"
             >
-              <Layers className="w-3.5 h-3.5 text-purple-400" />
+              <Layers className="w-3.5 h-3.5 text-theme-accent" />
               <span>{showSourcesPanel ? 'Ẩn Nguồn' : 'Chọn Nguồn'}</span>
               {showSourcesPanel ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
@@ -204,15 +199,15 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
         </div>
       )}
 
-      {/* Expandable Sources Selector Drawer - Fluent 2 Nested Box */}
+      {/* Expandable Sources Selector Drawer */}
       {showSourcesPanel && (
-        <div className="fluent-box-nested p-4 rounded-[6px] space-y-3 animate-fadeIn border border-purple-500/30">
-          <div className="flex items-center justify-between text-xs font-mono text-white/70">
+        <div className="fluent-box-nested p-4 rounded-[6px] space-y-3 animate-fadeIn border border-white/12">
+          <div className="flex items-center justify-between text-xs font-sans text-white/75">
             <span className="font-bold text-amber-300">Tài liệu pháp lý đang nạp vào bộ nhớ Agent:</span>
             <button
               type="button"
               onClick={toggleAllSources}
-              className="text-[11px] text-purple-300 hover:text-white underline cursor-pointer"
+              className="text-[11px] font-sans text-theme-accent hover:text-white underline cursor-pointer"
             >
               {selectedSourceIds.size === documents.length ? 'Bỏ chọn tất cả' : 'Chọn toàn bộ nguồn'}
             </button>
@@ -227,8 +222,8 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
                   onClick={() => toggleSource(doc.id)}
                   className={`flex items-start gap-2.5 p-2 rounded-[4px] border text-xs cursor-pointer transition select-none ${
                     isChecked
-                      ? 'bg-purple-950/70 border-purple-400/50 text-white shadow-sm ring-1 ring-purple-400/30'
-                      : 'bg-black/30 border-white/10 text-white/50 hover:bg-white/5 hover:text-white/80'
+                      ? 'bg-[#26114B] border-theme-accent/45 text-white'
+                      : 'bg-[#0D0420]/60 border-white/10 text-white/55 hover:bg-white/5 hover:text-white/80'
                   }`}
                 >
                   <input
@@ -262,23 +257,23 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
             <div
               className={`max-w-[92%] sm:max-w-[85%] text-xs leading-relaxed transition-all ${
                 msg.role === 'user'
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-[8px] rounded-br-[2px] p-3.5 shadow-md'
-                  : 'fluent-box-nested rounded-[8px] rounded-bl-[2px] p-4 text-white/90 shadow-md space-y-3 border border-white/15'
+                  ? 'bg-[#2D1458] border border-theme-accent/35 text-white rounded-[6px] rounded-br-[2px] p-3.5 shadow-md'
+                  : 'fluent-box-nested rounded-[6px] rounded-bl-[2px] p-4 text-white/90 shadow-md space-y-3 border border-white/12'
               }`}
             >
               {/* Speaker Header */}
-              <div className="flex items-center justify-between gap-3 text-[10px] font-mono text-white/50 border-b border-white/10 pb-1.5">
+              <div className="flex items-center justify-between gap-3 text-[11px] font-sans text-white/55 border-b border-white/10 pb-1.5">
                 <span className="font-bold flex items-center gap-1.5">
                   {msg.role === 'user' ? (
                     <span className="text-white/90">Bạn</span>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span className="text-amber-200">NotebookLM Legal Agent</span>
+                      <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
+                      <span className="text-theme-accent">NotebookLM Legal Agent</span>
                     </>
                   )}
                 </span>
-                <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                <span className="font-mono tabular-nums text-[10px]">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
 
               {/* Message Body */}
@@ -288,20 +283,20 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
 
               {/* Key Takeaway Box */}
               {msg.keyTakeaway && (
-                <div className="mt-2.5 p-2.5 bg-emerald-950/30 border border-emerald-500/35 rounded-[4px] font-mono text-[11px] text-emerald-300 flex items-start gap-2 shadow-inner">
+                <div className="mt-2.5 p-2.5 bg-emerald-950/30 border border-emerald-500/35 rounded-[4px] font-sans text-xs text-emerald-200 flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-emerald-200">Kết luận then chốt:</strong> {msg.keyTakeaway}
+                    <strong className="text-emerald-100">Kết luận then chốt:</strong> {msg.keyTakeaway}
                   </div>
                 </div>
               )}
 
-              {/* Citations Chips - Fluent 2 Chips */}
+              {/* Citations Chips */}
               {msg.citations && msg.citations.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1.5 font-mono">
-                  <span className="text-[10.5px] uppercase font-bold text-amber-300 flex items-center gap-1.5">
+                <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1.5 font-sans">
+                  <span className="text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
                     <Scale className="w-3.5 h-3.5 text-amber-400" />
-                    Căn cứ trích dẫn kiểm chứng ({msg.citations.length}):
+                    Căn cứ trích dẫn kiểm chứng (<span className="font-mono tabular-nums">{msg.citations.length}</span>):
                   </span>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {msg.citations.map((cite, i) => (
@@ -313,7 +308,7 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
                           soundFx.playClick();
                           setActiveCitation(cite);
                         }}
-                        className="px-2.5 py-1 rounded-[4px] text-[10.5px] bg-amber-500/15 border border-amber-500/35 text-amber-200 hover:bg-amber-500/30 hover:border-amber-400 transition cursor-pointer flex items-center gap-1 shadow-sm active:scale-95"
+                        className="px-2.5 py-1 rounded-[4px] text-[11px] font-mono bg-amber-500/15 border border-amber-500/35 text-amber-200 hover:bg-amber-500/25 hover:border-amber-400 transition cursor-pointer flex items-center gap-1"
                         title="Xem chi tiết đoạn trích dẫn từ văn bản pháp lý"
                       >
                         <span>[{cite.documentNumber} - {cite.article}]</span>
@@ -325,18 +320,18 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
 
               {/* Suggested Follow-up Questions */}
               {msg.suggestedFollowUps && msg.suggestedFollowUps.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1.5 font-mono">
-                  <span className="text-[10px] text-purple-300/80 block uppercase tracking-wider">Gợi ý câu hỏi tiếp theo:</span>
+                <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1.5 font-sans">
+                  <span className="text-[11px] font-semibold text-purple-200/80 block">Gợi ý câu hỏi tiếp theo:</span>
                   <div className="flex flex-col gap-1.5">
                     {msg.suggestedFollowUps.map((sug, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => handleSendChat(sug)}
-                        className="text-left text-[11px] text-white/80 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-[4px] border border-white/10 transition flex items-center justify-between group cursor-pointer active:scale-[0.99]"
+                        className="text-left text-xs text-white/85 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-[4px] border border-white/10 transition flex items-center justify-between group cursor-pointer"
                       >
                         <span className="font-sans">• {sug}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-purple-400 opacity-0 group-hover:opacity-100 transition shrink-0 ml-1.5" />
+                        <ArrowRight className="w-3.5 h-3.5 text-theme-accent opacity-0 group-hover:opacity-100 transition shrink-0 ml-1.5" />
                       </button>
                     ))}
                   </div>
@@ -349,7 +344,7 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleApplyToStudio(msg)}
-                    className="fluent-btn-primary px-3 py-1.5 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
+                    className="fluent-btn-primary px-3 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
                     title="Chuyển dữ liệu này sang màn hình soạn thảo câu hỏi thi BTI"
                   >
                     <FileQuestion className="w-3.5 h-3.5 text-[#190839]" />
@@ -362,15 +357,15 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
         ))}
 
         {isChatLoading && (
-          <div className="fluent-box-nested flex items-center gap-2.5 p-3.5 rounded-[6px] text-xs font-mono text-purple-300 animate-pulse border border-purple-500/30">
-            <RefreshCw className="w-4 h-4 animate-spin text-purple-400" />
-            <span>NotebookLM Agent đang tra cứu và kiểm chứng từ {activeSources.length} nguồn tài liệu...</span>
+          <div className="fluent-box-nested flex items-center gap-2.5 p-3.5 rounded-[6px] text-xs font-sans text-purple-200 border border-white/15">
+            <RefreshCw className="w-4 h-4 animate-spin text-theme-accent" />
+            <span>NotebookLM Agent đang tra cứu và kiểm chứng từ <strong className="font-mono tabular-nums">{activeSources.length}</strong> nguồn tài liệu...</span>
           </div>
         )}
         <div ref={chatBottomRef} />
       </div>
 
-      {/* Input Bar & Quick Prompts - Fluent 2 Input Controls */}
+      {/* Input Bar & Quick Prompts */}
       <div className="space-y-2.5 pt-2 border-t border-white/10">
         <form
           onSubmit={e => {
@@ -385,13 +380,13 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
             value={chatInput}
             onChange={e => setChatInput(e.target.value)}
             disabled={isChatLoading}
-            className="fluent-input flex-1 bg-black/60 border border-white/20 rounded-[4px] px-3.5 py-2.5 text-xs text-white placeholder-white/40 focus:border-theme-accent focus:outline-none font-sans"
+            className="fluent-input flex-1 bg-[#0D0420] border border-white/15 rounded-[4px] px-3.5 py-2.5 text-xs text-white placeholder-white/40 focus:border-theme-accent focus:outline-none font-sans"
           />
 
           <button
             type="submit"
             disabled={isChatLoading || !chatInput.trim()}
-            className="fluent-btn-primary px-4 py-2.5 text-xs font-bold font-mono transition cursor-pointer flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="fluent-btn-primary px-4 py-2.5 text-xs font-bold font-sans transition cursor-pointer flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             <Send className="w-3.5 h-3.5 text-[#190839]" />
             <span>Gửi</span>
@@ -399,90 +394,79 @@ export const NotebookLMChatView: React.FC<NotebookLMChatViewProps> = ({
         </form>
 
         {/* Quick Prompts */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10.5px] font-mono text-white/70 custom-scrollbar">
-          <span className="text-white/40 shrink-0">Gợi ý nhanh:</span>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-sans text-white/75 custom-scrollbar">
+          <span className="text-white/45 shrink-0">Gợi ý nhanh:</span>
           <button
             type="button"
             onClick={() => handleSendChat("Tóm tắt các điểm mới và phạm vi điều chỉnh của các văn bản đang chọn")}
-            className="px-2 py-0.5 bg-white/5 hover:bg-white/15 border border-white/10 rounded-[3px] shrink-0 transition cursor-pointer"
+            className="px-2.5 py-1 bg-white/5 hover:bg-white/12 border border-white/12 rounded-[4px] shrink-0 transition cursor-pointer"
           >
             Tóm tắt điểm mới
           </button>
           <button
             type="button"
             onClick={() => handleSendChat("Liệt kê các hành vi bị cấm và chế tài xử lý theo luật")}
-            className="px-2 py-0.5 bg-white/5 hover:bg-white/15 border border-white/10 rounded-[3px] shrink-0 transition cursor-pointer"
+            className="px-2.5 py-1 bg-white/5 hover:bg-white/12 border border-white/12 rounded-[4px] shrink-0 transition cursor-pointer"
           >
             Hành vi bị cấm
           </button>
           <button
             type="button"
             onClick={() => handleSendChat("Quy định cụ thể về bảo vệ dữ liệu cá nhân của người học và học sinh")}
-            className="px-2 py-0.5 bg-white/5 hover:bg-white/15 border border-white/10 rounded-[3px] shrink-0 transition cursor-pointer"
+            className="px-2.5 py-1 bg-white/5 hover:bg-white/12 border border-white/12 rounded-[4px] shrink-0 transition cursor-pointer"
           >
             Bảo vệ dữ liệu cá nhân
           </button>
           <button
             type="button"
             onClick={() => handleSendChat("Gợi ý 3 chủ đề tình huống hay cho đề thi BTI 2026")}
-            className="px-2 py-0.5 bg-white/5 hover:bg-white/15 border border-white/10 rounded-[3px] shrink-0 transition cursor-pointer"
+            className="px-2.5 py-1 bg-white/5 hover:bg-white/12 border border-white/12 rounded-[4px] shrink-0 transition cursor-pointer"
           >
             Chủ đề thi BTI 2026
           </button>
         </div>
       </div>
 
-      {/* Citation Preview Modal - Fluent 2 Dialog */}
-      {activeCitation && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-[99999999] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
-          onClick={() => setActiveCitation(null)}
-        >
-          <div 
-            className="fluent-box rounded-[8px] max-w-lg w-full p-5 space-y-3.5 shadow-2xl text-white font-sans border border-amber-500/40"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <span className="font-mono font-bold text-amber-300 text-xs flex items-center gap-1.5 uppercase tracking-wide">
-                <Scale className="w-4 h-4 text-amber-400" />
-                <span>Trích Dẫn Căn Cứ Pháp Lý Kiểm Chứng</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveCitation(null)}
-                className="text-white/60 hover:text-white cursor-pointer p-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* Citation Preview Modal */}
+      <ResponsiveModal
+        isOpen={Boolean(activeCitation)}
+        onClose={() => setActiveCitation(null)}
+        maxWidth="lg"
+        zIndexClass="z-[90]"
+        icon={
+          <div className="w-8 h-8 rounded-[4px] bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <Scale className="w-4 h-4" />
+          </div>
+        }
+        title="Trích Dẫn Căn Cứ Pháp Lý Kiểm Chứng"
+        footer={
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setActiveCitation(null)}
+              className="fluent-btn-primary px-4 py-2 text-xs font-sans font-bold cursor-pointer"
+            >
+              Đóng
+            </button>
+          </div>
+        }
+      >
+        {activeCitation && (
+          <div className="space-y-3 text-xs font-sans">
+            <div>
+              <span className="text-white/55 block text-[11px] font-medium mb-0.5">Văn bản pháp quy:</span>
+              <span className="font-bold text-white text-sm">{activeCitation.sourceTitle} (<span className="font-mono">{activeCitation.documentNumber}</span>)</span>
             </div>
-
-            <div className="space-y-2.5 text-xs">
-              <div>
-                <span className="text-white/50 block text-[10.5px] font-mono uppercase">Văn bản pháp quy:</span>
-                <span className="font-bold text-white text-xs">{activeCitation.sourceTitle} ({activeCitation.documentNumber})</span>
-              </div>
-              <div>
-                <span className="text-white/50 block text-[10.5px] font-mono uppercase">Điều khoản căn cứ:</span>
-                <span className="font-bold text-amber-300 font-mono text-xs">{activeCitation.article}</span>
-              </div>
-              <div className="p-3.5 bg-black/50 rounded-[4px] border border-white/15 text-white/90 leading-relaxed italic font-serif">
-                "{activeCitation.snippet}"
-              </div>
+            <div>
+              <span className="text-white/55 block text-[11px] font-medium mb-0.5">Điều khoản căn cứ:</span>
+              <span className="font-bold text-amber-300 font-mono text-xs">{activeCitation.article}</span>
             </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => setActiveCitation(null)}
-                className="fluent-btn-primary px-4 py-1.5 text-xs font-mono font-bold cursor-pointer"
-              >
-                Đóng
-              </button>
+            <div className="p-3.5 bg-[#0D0420] rounded-[4px] border border-white/12 text-white/90 leading-relaxed italic font-serif">
+              "{activeCitation.snippet}"
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+        )}
+      </ResponsiveModal>
     </div>
   );
 };

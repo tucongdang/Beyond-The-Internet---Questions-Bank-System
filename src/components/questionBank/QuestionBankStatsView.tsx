@@ -41,8 +41,8 @@ const StatCard: React.FC<StatCardProps> = ({
   value,
   sub,
   icon,
-  cardBg = 'bg-[#1C093B]/80',
-  borderColor = 'border-purple-500/35 hover:border-purple-400/70',
+  cardBg = 'bg-[#160A2A]',
+  borderColor = 'border-white/12 hover:border-theme-accent/40',
   valueColor = 'text-white',
   description,
   onClick
@@ -51,8 +51,8 @@ const StatCard: React.FC<StatCardProps> = ({
     onClick={onClick}
     className={`fluent-card p-4 rounded-[6px] relative overflow-hidden space-y-1.5 transition-colors group ${cardBg} border ${borderColor} ${onClick ? 'cursor-pointer' : 'cursor-default'}`}
   >
-    <div className="flex items-center justify-between text-xs text-slate-300">
-      <span className="font-semibold text-slate-200">{label}</span>
+    <div className="flex items-center justify-between text-xs font-sans text-white/75">
+      <span className="font-semibold text-white/90">{label}</span>
       <div className="shrink-0">
         {icon}
       </div>
@@ -61,10 +61,10 @@ const StatCard: React.FC<StatCardProps> = ({
       <strong className={`text-2xl font-bold font-mono tracking-tight tabular-nums ${valueColor}`}>
         {value}
       </strong>
-      {sub && <span className="text-[11px] font-mono tabular-nums text-slate-400">{sub}</span>}
+      {sub && <span className="text-[11px] font-sans text-white/50">{sub}</span>}
     </div>
     {description && (
-      <p className="text-[11px] text-slate-300/75 truncate">
+      <p className="text-[11px] font-sans text-white/55 truncate">
         {description}
       </p>
     )}
@@ -97,9 +97,9 @@ const HBar: React.FC<HBarProps> = ({ label, count, total, color, badge }) => {
           <span className="text-white/40 text-[10px] font-mono">({pct}%)</span>
         </div>
       </div>
-      <div className="h-2 bg-black/40 rounded-full overflow-hidden border border-white/5">
+      <div className="h-2 bg-[#0D0420] rounded-[3px] overflow-hidden border border-white/10">
         <div
-          className={`h-full rounded-full transition-all duration-700 ${color}`}
+          className={`h-full rounded-[3px] transition-all duration-700 ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -207,15 +207,15 @@ export const QuestionBankStatsView: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Cards Row - Fluent 2 Cards Synchronized with Image 1 */}
+      {/* KPI Cards Row - Cosmic Indigo Surface Discipline */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <StatCard
           label="Đã Duyệt"
           value={approvedCount}
           sub={`${total > 0 ? Math.round((approvedCount / total) * 100) : 0}%`}
           icon={<CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-          cardBg="bg-emerald-950/25"
-          borderColor="border-emerald-500/40 hover:border-emerald-400/70"
+          cardBg="bg-[#160A2A]"
+          borderColor="border-emerald-500/30 hover:border-emerald-400/60"
           valueColor="text-emerald-300"
           description="Đã thẩm định sẵn sàng thi"
         />
@@ -224,8 +224,8 @@ export const QuestionBankStatsView: React.FC = () => {
           value={pendingCount}
           sub="câu"
           icon={<Clock className="w-4 h-4 text-amber-400" />}
-          cardBg="bg-amber-950/25"
-          borderColor="border-amber-500/40 hover:border-amber-400/70"
+          cardBg="bg-[#160A2A]"
+          borderColor="border-amber-500/30 hover:border-amber-400/60"
           valueColor="text-amber-300"
           description="Đang chờ Hội đồng duyệt"
         />
@@ -234,8 +234,8 @@ export const QuestionBankStatsView: React.FC = () => {
           value={draftCount}
           sub="câu"
           icon={<FileText className="w-4 h-4 text-sky-400" />}
-          cardBg="bg-sky-950/25"
-          borderColor="border-sky-500/40 hover:border-sky-400/70"
+          cardBg="bg-[#160A2A]"
+          borderColor="border-sky-500/30 hover:border-sky-400/60"
           valueColor="text-sky-300"
           description="Biên soạn & lưu nháp"
         />
@@ -244,8 +244,8 @@ export const QuestionBankStatsView: React.FC = () => {
           value={rejectedCount + needsRevisionCount}
           sub="câu"
           icon={<XCircle className="w-4 h-4 text-rose-400" />}
-          cardBg="bg-rose-950/25"
-          borderColor="border-rose-500/40 hover:border-rose-400/70"
+          cardBg="bg-[#160A2A]"
+          borderColor="border-rose-500/30 hover:border-rose-400/60"
           valueColor="text-rose-300"
           description="Cần bổ sung, chỉnh sửa"
         />
@@ -253,20 +253,20 @@ export const QuestionBankStatsView: React.FC = () => {
           label="7 Ngày Qua"
           value={last7d}
           sub="câu mới"
-          icon={<TrendingUp className="w-4 h-4 text-purple-400" />}
-          cardBg="bg-[#1C093B]/80"
-          borderColor="border-purple-500/40 hover:border-purple-400/70"
-          valueColor="text-purple-300"
+          icon={<TrendingUp className="w-4 h-4 text-theme-accent" />}
+          cardBg="bg-[#160A2A]"
+          borderColor="border-white/12 hover:border-theme-accent/50"
+          valueColor="text-theme-accent"
           description="Cập nhật tuần gần nhất"
         />
         <StatCard
           label="30 Ngày Qua"
           value={last30d}
           sub="câu mới"
-          icon={<Sparkles className="w-4 h-4 text-indigo-400" />}
-          cardBg="bg-indigo-950/25"
-          borderColor="border-indigo-500/40 hover:border-indigo-400/70"
-          valueColor="text-indigo-300"
+          icon={<Sparkles className="w-4 h-4 text-purple-300" />}
+          cardBg="bg-[#160A2A]"
+          borderColor="border-white/12 hover:border-purple-400/50"
+          valueColor="text-white"
           description="Cập nhật tháng gần nhất"
         />
       </div>
@@ -378,16 +378,16 @@ export const QuestionBankStatsView: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-xs font-mono border-collapse">
+          <table className="w-full text-xs font-sans border-collapse">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="text-left text-white/50 font-bold p-2.5 w-40 uppercase tracking-wider">Miền / Cấp Độ</th>
+                <th className="text-left text-white/60 font-semibold p-2.5 w-40">Miền / Cấp Độ</th>
                 {cogLevels.map(l => (
-                  <th key={l} className="text-center text-white/70 font-bold p-2.5 min-w-[90px] uppercase tracking-wider">
+                  <th key={l} className="text-center text-white/75 font-semibold p-2.5 min-w-[90px]">
                     {cogLabels[l].split(' ')[0]}
                   </th>
                 ))}
-                <th className="text-center text-white/70 font-bold p-2.5 uppercase tracking-wider">Tổng</th>
+                <th className="text-center text-white/75 font-semibold p-2.5">Tổng</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -396,79 +396,79 @@ export const QuestionBankStatsView: React.FC = () => {
                 return (
                   <tr key={d} className="hover:bg-white/[0.03] transition-colors">
                     <td className="p-2.5 text-white/85 font-sans text-xs whitespace-nowrap font-medium">
-                      <span className={`inline-block w-2 h-2 rounded-full mr-2 ${domainColors[d]}`} />
+                      <span className={`inline-block w-2 h-2 rounded-[2px] mr-2 ${domainColors[d]}`} />
                       {domainLabels[d].split(':')[0]}
                     </td>
                     {cogLevels.map(l => {
                       const val = stats.matrix2D[d]?.[l] || 0;
                       const intensity = maxMatrixVal > 0 ? val / maxMatrixVal : 0;
                       const bg = val === 0
-                        ? 'bg-white/5 text-white/20'
+                        ? 'bg-white/5 text-white/25'
                         : intensity > 0.75
-                          ? 'bg-emerald-500/70 text-slate-950 font-black shadow-sm ring-1 ring-emerald-400/50'
+                          ? 'bg-emerald-500/70 text-[#0D0420] font-bold border border-emerald-400/60'
                           : intensity > 0.5
                             ? 'bg-emerald-500/40 text-white font-bold'
                             : intensity > 0.25
                               ? 'bg-emerald-500/20 text-emerald-300'
                               : 'bg-emerald-500/10 text-emerald-400/70';
                       return (
-                        <td key={l} className="p-1.5 text-center">
+                        <td key={l} className="p-1.5 text-center font-mono">
                           <span className={`inline-block px-3 py-1 rounded-[4px] ${bg} min-w-[42px] tabular-nums transition-all`}>
                             {val}
                           </span>
                         </td>
                       );
                     })}
-                    <td className="p-2.5 text-center font-bold text-white/90 tabular-nums">{rowTotal}</td>
+                    <td className="p-2.5 text-center font-mono font-bold text-white/90 tabular-nums">{rowTotal}</td>
                   </tr>
                 );
               })}
               {/* Totals row */}
-              <tr className="border-t-2 border-white/15 bg-white/[0.02]">
-                <td className="p-2.5 font-bold text-white/80 uppercase tracking-wider text-xs">Tổng cộng</td>
+              <tr className="border-t border-white/15 bg-white/[0.02]">
+                <td className="p-2.5 font-bold font-sans text-white/85 text-xs">Tổng cộng</td>
                 {cogLevels.map(l => (
-                  <td key={l} className="p-2.5 text-center font-bold text-white/90 tabular-nums">
+                  <td key={l} className="p-2.5 text-center font-mono font-bold text-white/90 tabular-nums">
                     {domains.reduce((sum, d) => sum + (stats.matrix2D[d]?.[l] || 0), 0)}
                   </td>
                 ))}
-                <td className="p-2.5 text-center font-black text-theme-accent text-sm tabular-nums">{total}</td>
+                <td className="p-2.5 text-center font-mono font-bold text-theme-accent text-sm tabular-nums">{total}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Bottom Summary Cards - Fluent 2 Cards */}
+      {/* Bottom Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="fluent-card p-4 rounded-[6px] flex items-center gap-3">
-          <Theater className="w-7 h-7 text-purple-400 shrink-0" />
+        <div className="fluent-card bg-[#160A2A] border border-white/12 p-4 rounded-[6px] flex items-center gap-3">
+          <Theater className="w-6 h-6 text-purple-300 shrink-0" />
           <div>
-            <div className="text-xl font-black text-white tabular-nums tracking-tight">{stats.scenariosCount}</div>
-            <div className="text-[10px] font-mono text-white/50 uppercase">Kịch Bản Tương Tác</div>
+            <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{stats.scenariosCount}</div>
+            <div className="text-[11px] font-sans text-white/60">Kịch Bản Tương Tác</div>
           </div>
         </div>
 
-        <div className="fluent-card p-4 rounded-[6px] flex items-center gap-3">
-          <Scale className="w-7 h-7 text-amber-400 shrink-0" />
+        <div className="fluent-card bg-[#160A2A] border border-white/12 p-4 rounded-[6px] flex items-center gap-3">
+          <Scale className="w-6 h-6 text-amber-300 shrink-0" />
           <div>
-            <div className="text-xl font-black text-white tabular-nums tracking-tight">{stats.documentsCount}</div>
-            <div className="text-[10px] font-mono text-white/50 uppercase">Văn Bản Pháp Lý</div>
+            <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{stats.documentsCount}</div>
+            <div className="text-[11px] font-sans text-white/60">Văn Bản Pháp Lý</div>
           </div>
         </div>
 
-        <div className="fluent-card p-4 rounded-[6px] flex items-center gap-3">
-          <BookOpen className="w-7 h-7 text-emerald-400 shrink-0" />
+        <div className="fluent-card bg-[#160A2A] border border-white/12 p-4 rounded-[6px] flex items-center gap-3">
+          <BookOpen className="w-6 h-6 text-emerald-300 shrink-0" />
           <div>
-            <div className="text-xl font-black text-white tabular-nums tracking-tight">{approvedCount}</div>
-            <div className="text-[10px] font-mono text-white/50 uppercase">Câu Sẵn Sàng Thi</div>
+            <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{approvedCount}</div>
+            <div className="text-[11px] font-sans text-white/60">Câu Sẵn Sàng Thi</div>
           </div>
         </div>
 
-        <div className="fluent-card p-4 rounded-[6px] flex items-center gap-3">
-          <Zap className="w-7 h-7 text-sky-400 shrink-0" />
+        <div className="fluent-card bg-[#160A2A] border border-white/12 p-4 rounded-[6px] flex items-center gap-3">
+          <Zap className="w-6 h-6 text-sky-300 shrink-0" />
           <div>
-            <div className="text-xl font-black text-white tabular-nums tracking-tight">{last7d}</div>
-            <div className="text-[10px] font-mono text-white/50 uppercase">Câu Mới (7 ngày)</div>
+            <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{last7d}</div>
+            <div className="text-[11px] font-sans text-white/60">Câu Mới (7 ngày)</div>
           </div>
         </div>
       </div>

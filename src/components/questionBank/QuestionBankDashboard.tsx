@@ -83,7 +83,6 @@ import { ExcelTemplateHub } from './ExcelTemplateHub';
 import { InteractiveScenarioEditor } from './InteractiveScenarioEditor';
 import { LegalDocumentLibrary } from './LegalDocumentLibrary';
 import { RandomExamGeneratorModal } from './RandomExamGeneratorModal';
-import { AiMockQuizGeneratorModal } from './AiMockQuizGeneratorModal';
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { BulkQuestionImportModal } from './BulkQuestionImportModal';
 import { BulkQuestionGeneratorModal } from './BulkQuestionGeneratorModal';
@@ -98,18 +97,15 @@ import { BulkCategoryChangeModal } from './BulkCategoryChangeModal';
 import { BulkDeleteConfirmModal } from './BulkDeleteConfirmModal';
 import { QuestionHistoryModal } from './QuestionHistoryModal';
 import { QuestionCompareModal } from './QuestionCompareModal';
-import { CustomTagsManagerModal } from './CustomTagsManagerModal';
-import { CustomCategoriesManagerModal } from './CustomCategoriesManagerModal';
-import { DuplicateCheckerModal } from './DuplicateCheckerModal';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { QuestionExportModal } from './QuestionExportModal';
 import { QuestionQuickPreviewModal } from './QuestionQuickPreviewModal';
 import { QuestionQuickReviewModal } from './QuestionQuickReviewModal';
 import { QuestionQualityReviewModal } from './QuestionQualityReviewModal';
 import { InteractiveQuizPreviewModal } from './InteractiveQuizPreviewModal';
-import { SmartTaggingModal } from './SmartTaggingModal';
-import { AllInOneAuthoringSuiteModal } from './AllInOneAuthoringSuiteModal';
-import { BankOperationsSuiteModal, BankOperationsTabKey } from './BankOperationsSuiteModal';
+import { AutopilotAuthoringPage } from './AutopilotAuthoringPage';
+import { BankOperationsPage, BankOperationsTabKey } from './BankOperationsPage';
+import { BankManagementPage, ManagementSectionKey } from './BankManagementPage';
 import { questionReviewService, getStatusInfo } from '../../services/questionReviewService';
 import { BtiCompetencyMatrixQuickPopup } from './BtiCompetencyMatrixQuickPopup';
 import { GeminiCameraDocumentScannerModal } from './GeminiCameraDocumentScannerModal';
@@ -118,6 +114,7 @@ import { googlePickerService, loadPickerApi } from '../../services/googlePickerS
 import { driveImportProcessorService } from '../../services/driveImportProcessorService';
 import { MatrixStatusFilterType } from './BtiCompetencyMatrixFilterBar';
 import { ShortcutMappingModal } from '../ShortcutMappingModal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { shortcutService } from '../../services/shortcutService';
 import { Printer, Award } from 'lucide-react';
 import { QuestionBankEmptyState } from './QuestionBankEmptyState';
@@ -133,7 +130,6 @@ import { generateAutoTagsWithAI, mergeTagsList } from '../../services/aiAutoTagg
 import { batchClassifyAndTagWithMatrix } from '../../services/smartCategorizationService';
 import { BulkUpdatePreviewModal, BulkPreviewItem } from './BulkUpdatePreviewModal';
 import { DifficultyBadgeAndMeter } from './DifficultyBadgeAndMeter';
-import { DifficultyBatchSuggestionModal } from './DifficultyBatchSuggestionModal';
 import { 
   fullTextSearchQuestions, 
   SearchResultItem, 
@@ -153,6 +149,8 @@ interface QuestionBankDashboardProps {
   onOpenAuthoringSuite?: () => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
+  onAdminLogout?: () => void;
+  onUserChanged?: () => void;
 }
 
 export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({ 
@@ -162,7 +160,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   onOpenGeminiStudio,
   onOpenAuthoringSuite,
   isFocusMode: propIsFocusMode,
-  onToggleFocusMode
+  onToggleFocusMode,
+  onAdminLogout,
+  onUserChanged
 }) => {
   const [internalIsFocusMode, setInternalIsFocusMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -255,7 +255,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   const [showOverviewHeaderInQuestions, setShowOverviewHeaderInQuestions] = useState<boolean>(false);
 
   // Modals
-  const [showExamModal, setShowExamModal] = useState<boolean>(false);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState<boolean>(false);
   const [editorInitialRound, setEditorInitialRound] = useState<BtiRoundGroupKey | undefined>(undefined);
   const [editorInitialDomain, setEditorInitialDomain] = useState<string | undefined>(undefined);
@@ -404,10 +403,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   const [showGeminiScannerModal, setShowGeminiScannerModal] = useState<boolean>(false);
   const [showBulkCategoryModal, setShowBulkCategoryModal] = useState<boolean>(false);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState<boolean>(false);
-  const [showTagsManagerModal, setShowTagsManagerModal] = useState<boolean>(false);
-  const [showCategoriesManagerModal, setShowCategoriesManagerModal] = useState<boolean>(false);
-  const [showDuplicateCheckerModal, setShowDuplicateCheckerModal] = useState<boolean>(false);
-  const [showDifficultyBatchModal, setShowDifficultyBatchModal] = useState<boolean>(false);
   const [showPrintPreviewModal, setShowPrintPreviewModal] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showBtiMatrixQuickPopup, setShowBtiMatrixQuickPopup] = useState<boolean>(false);
@@ -419,18 +414,26 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   const [selectedQualityReviewQuestion, setSelectedQualityReviewQuestion] = useState<QuestionItem | null>(null);
   const [showInteractiveQuizModal, setShowInteractiveQuizModal] = useState<boolean>(false);
   const [interactiveQuizQuestions, setInteractiveQuizQuestions] = useState<QuestionItem[]>([]);
-  const [showSmartTaggingModal, setShowSmartTaggingModal] = useState<boolean>(false);
   const [smartTaggingTargetQuestion, setSmartTaggingTargetQuestion] = useState<QuestionItem | null>(null);
   const [smartTaggingSelectedQuestions, setSmartTaggingSelectedQuestions] = useState<QuestionItem[]>([]);
-  const [showAllInOneModal, setShowAllInOneModal] = useState<boolean>(false);
-  const [showOperationsSuiteModal, setShowOperationsSuiteModal] = useState<boolean>(false);
+  const [autopilotPrefillPrompt, setAutopilotPrefillPrompt] = useState<string | null>(null);
   const [operationsSuiteDefaultTab, setOperationsSuiteDefaultTab] = useState<BankOperationsTabKey>('LIFECYCLE');
+  const [managementSection, setManagementSection] = useState<ManagementSectionKey>('CATEGORIES');
+  const [managementTriggerNonce, setManagementTriggerNonce] = useState<number>(0);
+
+  const openManagementSection = React.useCallback((section: ManagementSectionKey) => {
+    vibrateTap();
+    soundFx.playClick();
+    setManagementSection(section);
+    setManagementTriggerNonce((prev) => prev + 1);
+    setActiveTab('MANAGEMENT');
+  }, [setActiveTab]);
 
   const handleOpenOperationsSuite = (tab: BankOperationsTabKey = 'LIFECYCLE') => {
     vibrateTap();
     soundFx.playClick();
     setOperationsSuiteDefaultTab(tab);
-    setShowOperationsSuiteModal(true);
+    setActiveTab('OPERATIONS');
   };
 
   // Hero Command Bar Dropdowns State
@@ -956,12 +959,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       addToast('Chưa chọn câu hỏi', 'Vui lòng chọn ít nhất 1 câu hỏi để tự động gắn thẻ thông minh (Smart Tagging).', 'warning');
       return;
     }
-    vibrateTap();
-    soundFx.playClick();
     const selectedList = questions.filter(q => selectedIds.has(q.id));
     setSmartTaggingSelectedQuestions(selectedList);
     setSmartTaggingTargetQuestion(selectedList[0] || null);
-    setShowSmartTaggingModal(true);
+    openManagementSection('SMART_TAGGING');
   };
 
   const handleConfirmBulkDelete = () => {
@@ -1037,19 +1038,28 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     }
   };
 
+  const [pendingReindexGroup, setPendingReindexGroup] = useState<string | null>(null);
+
   const handleReindexRound = (groupKey: string) => {
     if (groupKey === 'ALL') return;
     vibrateTap();
     soundFx.playClick();
     const info = getRoundReindexInfo(groupKey);
     if (!info) return;
+    setPendingReindexGroup(groupKey);
+  };
 
-    const confirmed = confirm(`Bạn có chắc muốn đánh lại mã toàn bộ câu hỏi ${info.name} theo chuẩn (${info.example})?`);
-    if (!confirmed) return;
-
-    const result = questionBankManager.reindexRoundQuestions(groupKey as any);
+  const handleConfirmReindexRound = () => {
+    if (!pendingReindexGroup) return;
+    const info = getRoundReindexInfo(pendingReindexGroup);
+    if (!info) {
+      setPendingReindexGroup(null);
+      return;
+    }
+    const result = questionBankManager.reindexRoundQuestions(pendingReindexGroup as any);
     setQuestions(questionBankManager.getQuestions());
     setStats(questionBankManager.getMatrixStats());
+    setPendingReindexGroup(null);
     notifyReindex(info.name, result.reindexedCount, info.prefix);
   };
 
@@ -1068,7 +1078,23 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         break;
       case 'OPERATIONS_SUITE':
         setOperationsSuiteDefaultTab('LIFECYCLE');
-        setShowOperationsSuiteModal(true);
+        setActiveTab('OPERATIONS');
+        break;
+      case 'MANAGEMENT_SUITE':
+        openManagementSection('CATEGORIES');
+        break;
+      case 'USER_ROLES_MANAGER':
+        openManagementSection('USERS_RBAC');
+        break;
+      case 'SMART_TAGGING': {
+        const target = questions[0] || null;
+        setSmartTaggingTargetQuestion(target);
+        setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : (target ? [target] : []));
+        openManagementSection('SMART_TAGGING');
+        break;
+      }
+      case 'DIFFICULTY_ADVISOR':
+        openManagementSection('DIFFICULTY');
         break;
       case 'PRINT_A4':
         setShowPrintPreviewModal(true);
@@ -1080,16 +1106,16 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         setShowBulkImportModal(true);
         break;
       case 'EXAM_GENERATOR':
-        setShowExamModal(true);
+        openManagementSection('EXAM_GENERATOR');
         break;
       case 'DUPLICATE_CHECKER':
-        setShowDuplicateCheckerModal(true);
+        openManagementSection('DUPLICATES');
         break;
       case 'TAGS_MANAGER':
-        setShowTagsManagerModal(true);
+        openManagementSection('TAGS');
         break;
       case 'CATEGORIES_MANAGER':
-        setShowCategoriesManagerModal(true);
+        openManagementSection('CATEGORIES');
         break;
       case 'SHORTCUTS_MODAL':
         setShowShortcutsModal(true);
@@ -1109,7 +1135,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       default:
         break;
     }
-  }, [pendingAction, activeTab, setActiveTab]);
+  }, [pendingAction, activeTab, setActiveTab, openManagementSection, questions, selectedIds]);
 
   // Comprehensive Global Keyboard Shortcuts for Question Bank System
   useEffect(() => {
@@ -1154,12 +1180,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       // If any modal is open, don't intercept typing or editor shortcuts
       const isModalOpen =
         showAddQuestionModal ||
-        showExamModal ||
         showBulkImportModal ||
         showBulkCategoryModal ||
         showBulkDeleteModal ||
-        showTagsManagerModal ||
-        showCategoriesManagerModal ||
         showPrintPreviewModal ||
         showExportModal ||
         showShortcutsModal ||
@@ -1237,9 +1260,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && (e.key === 'g' || e.key === 'G')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowExamModal(true);
+        openManagementSection('EXAM_GENERATOR');
         return;
       }
 
@@ -1247,9 +1268,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && e.shiftKey && (e.key === 't' || e.key === 'T')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowTagsManagerModal(true);
+        openManagementSection('TAGS');
         return;
       }
 
@@ -1257,9 +1276,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && e.shiftKey && (e.key === 'm' || e.key === 'M')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowCategoriesManagerModal(true);
+        openManagementSection('CATEGORIES');
         return;
       }
 
@@ -1356,14 +1373,21 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         return;
       }
 
-      // 15. SHORTCUT: Alt + 1-8 -> Switch Main Tabs
+      // 15. SHORTCUT: Alt + 1-9, 0 -> Switch Main Tabs
       if (e.altKey && !isModifier && !e.shiftKey) {
-        const keyNum = parseInt(e.key, 10);
-        if (keyNum >= 1 && keyNum <= 8) {
+        if (e.key === '0') {
           e.preventDefault();
           vibrateTap();
           soundFx.playClick();
-          const mainTabs: MainTab[] = ['OVERVIEW', 'QUESTIONS', 'MODERATION', 'MATRIX', 'SCENARIOS', 'LEGAL_DOCS', 'AI_STUDIO', 'EXCEL_HUB'];
+          setActiveTab('OPERATIONS');
+          return;
+        }
+        const keyNum = parseInt(e.key, 10);
+        if (keyNum >= 1 && keyNum <= 9) {
+          e.preventDefault();
+          vibrateTap();
+          soundFx.playClick();
+          const mainTabs: MainTab[] = ['OVERVIEW', 'QUESTIONS', 'MODERATION', 'MATRIX', 'SCENARIOS', 'LEGAL_DOCS', 'AI_STUDIO', 'EXCEL_HUB', 'AUTOPILOT'];
           const targetTab = mainTabs[keyNum - 1];
           if (targetTab) {
             setActiveTab(targetTab);
@@ -1377,11 +1401,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [
-    showAddQuestionModal, showExamModal, showBulkImportModal,
-    showBulkCategoryModal, showBulkDeleteModal, showTagsManagerModal,
-    showCategoriesManagerModal, showPrintPreviewModal, showExportModal, showShortcutsModal,
+    showAddQuestionModal, showBulkImportModal,
+    showBulkCategoryModal, showBulkDeleteModal,
+    showPrintPreviewModal, showExportModal, showShortcutsModal,
     isCompareModalOpen, previewQuestion, historyQuestion, activeTab, selectedIds,
-    filteredQuestions
+    filteredQuestions, openManagementSection
   ]);
 
   const tabDescriptions: Record<MainTab, string> = {
@@ -1389,6 +1413,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     QUESTIONS: 'Tìm kiếm toàn văn, lọc ma trận năng lực số, chỉnh sửa và thẩm định kho câu hỏi.',
     MODERATION: 'Hàng đợi kiểm duyệt, đối soát nội dung và phê duyệt phát hành.',
     AI_STUDIO: 'Soạn thảo và chuẩn hóa câu hỏi tự động cùng Gemini AI Studio.',
+    AUTOPILOT: 'Soạn câu hỏi trọn gói 1-Click, phân tích phương án nhiễu, đối soát pháp lý TT 02/2025 & NĐ 13/2023 và biến thể song song.',
+    OPERATIONS: 'Trung tâm 7 nghiệp vụ khảo thí: vòng đời, khoảng trống ma trận, CTT, song sinh 1:1, niêm phong SHA-256 và Word Studio.',
+    MANAGEMENT: 'Không gian quản lý danh mục, nhãn tri thức, gắn thẻ AI, phát hiện trùng lặp, chuẩn hóa độ khó, tạo đề thử và phân quyền RBAC.',
     EXCEL_HUB: 'Tải mẫu chuẩn và nhập/xuất dữ liệu câu hỏi từ bảng tính Excel.',
     SCENARIOS: 'Biên tập kịch bản tình huống phân nhánh thực tế.',
     LEGAL_DOCS: 'Tra cứu căn cứ pháp lý TT 02/2025/TT-BGDĐT và NĐ 13/2023/NĐ-CP.',
@@ -1625,8 +1652,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             <button
               type="button"
               onClick={() => handleOpenOperationsSuite('LIFECYCLE')}
-              className="fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
-              title="Bộ 7 Nghiệp Vụ Khảo Thí & Vận Hành NHCH"
+              className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
+                activeTab === 'OPERATIONS' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/70 text-white' : ''
+              }`}
+              title="Trung Tâm 7 Nghiệp Vụ Khảo Thí & Vận Hành NHCH (Alt+0)"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
               <span>Nghiệp Vụ Khảo Thí</span>
@@ -1661,10 +1690,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               onClick={() => {
                 vibrateTap();
                 soundFx.playClick();
-                setShowAllInOneModal(true);
+                setActiveTab('AUTOPILOT');
               }}
-              className="fluent-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
-              title="AutoPilot Soạn Đề Toàn Diện 1-Click"
+              className={`fluent-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
+                activeTab === 'AUTOPILOT' ? 'ring-2 ring-white/40' : ''
+              }`}
+              title="AutoPilot Soạn Đề Toàn Diện 1-Click (Alt+9)"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#190839] shrink-0" />
               <span>AutoPilot Soạn Đề</span>
@@ -1695,10 +1726,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowExamModal(true);
+                        openManagementSection('EXAM_GENERATOR');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1712,10 +1741,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowDuplicateCheckerModal(true);
+                        openManagementSection('DUPLICATES');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1729,14 +1756,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
                         const target = filteredQuestions[0] || questions[0];
                         if (target) {
                           setSmartTaggingTargetQuestion(target);
                           setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : [target]);
-                          setShowSmartTaggingModal(true);
+                          openManagementSection('SMART_TAGGING');
                         } else {
                           addToast('Thông báo', 'Ngân hàng câu hỏi hiện đang trống.', 'info');
                         }
@@ -1776,10 +1801,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowDifficultyBatchModal(true);
+                        openManagementSection('DIFFICULTY');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1846,10 +1869,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowTagsManagerModal(true);
+                        openManagementSection('TAGS');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1860,10 +1881,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowCategoriesManagerModal(true);
+                        openManagementSection('CATEGORIES');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1994,28 +2013,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             setFilterStatus(st);
             setActiveTab('QUESTIONS');
           }}
-          onOpenAddQuestion={() => {
-            setSelectedQuestion(null);
-            setShowAddQuestionModal(true);
-          }}
-          onOpenBulkImport={() => {
-            setShowBulkImportModal(true);
-          }}
-          onOpenBulkGenerator={() => {
-            setShowBulkGeneratorModal(true);
-          }}
-          onOpenExamGenerator={() => {
-            setShowExamModal(true);
-          }}
-          onOpenDuplicateChecker={() => {
-            setShowDuplicateCheckerModal(true);
-          }}
-          onOpenSimulator={() => {
-            setShowSimulatorModal(true);
-          }}
-          onOpenCertificate={() => {
-            setShowCertificateModal(true);
-          }}
+          onOpenDifficultyAdvisor={() => openManagementSection('DIFFICULTY')}
         />
       )}
 
@@ -2033,6 +2031,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               onFilterStatus={(st) => setFilterStatus(st)}
               onFilterRoundGroup={(r) => setFilterRoundGroup(r)}
               onResetFilters={handleResetAllFilters}
+              onOpenDifficultyAdvisor={() => openManagementSection('DIFFICULTY')}
               defaultExpanded={true}
             />
           )}
@@ -2051,14 +2050,14 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             onLevelChange={setFilterLevel}
             filterTopic={filterTopic}
             onTopicChange={setFilterTopic}
-            onManageCategoriesClick={() => setShowCategoriesManagerModal(true)}
+            onManageCategoriesClick={() => openManagementSection('CATEGORIES')}
             filterTag={filterTag}
             onTagChange={setFilterTag}
             selectedTags={selectedTags}
             onTagsChange={setSelectedTags}
             tagMatchMode={tagMatchMode}
             onTagMatchModeChange={setTagMatchMode}
-            onManageTagsClick={() => setShowTagsManagerModal(true)}
+            onManageTagsClick={() => openManagementSection('TAGS')}
             filterStatus={filterStatus}
             onStatusChange={setFilterStatus}
             sortBy={sortBy}
@@ -2099,9 +2098,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               onBatchApprove={handleBatchApprove}
               onBatchRevert={handleBatchRevert}
               onBatchAutoTag={handleBatchAutoTag}
-              onBatchAutoPilot={() => setShowAllInOneModal(true)}
-              onBatchDifficultySuggest={() => setShowDifficultyBatchModal(true)}
-              onDetectDuplicates={() => setShowDuplicateCheckerModal(true)}
+              onBatchAutoPilot={() => setActiveTab('AUTOPILOT')}
+              onBatchDifficultySuggest={() => openManagementSection('DIFFICULTY')}
+              onDetectDuplicates={() => openManagementSection('DUPLICATES')}
               onChangeStatus={handleBatchStatusChange}
               onExportSelected={handleExportSelected}
               onCompareSelected={() => setIsCompareModalOpen(true)}
@@ -2556,11 +2555,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
                               setSmartTaggingTargetQuestion(q);
                               setSmartTaggingSelectedQuestions([q]);
-                              setShowSmartTaggingModal(true);
+                              openManagementSection('SMART_TAGGING');
                             }}
                             className="p-1 text-slate-400 hover:text-purple-300 hover:bg-purple-950/40 rounded transition cursor-pointer"
                             title="Smart Tagging AI (Agent Antigravity): Gợi ý thẻ tri thức & ma trận TT 02/2025"
@@ -2836,8 +2833,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                                           <span className="font-mono font-bold text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded text-[11px] shrink-0">{key})</span>
                                           <span className="text-slate-200 font-sans mt-0.5">{text}</span>
                                         </div>
-                                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 border ${
-                                          isTrue ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' : isFalse ? 'bg-rose-950/80 text-rose-300 border-rose-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
+                                        <span className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold shrink-0 border ${
+                                          isTrue ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' : isFalse ? 'bg-rose-950/80 text-rose-300 border-rose-500/40' : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12'
                                         }`}>
                                           {isTrue ? '✓ ĐÚNG' : isFalse ? '✗ SAI' : 'Đ/S'}
                                         </span>
@@ -2882,11 +2879,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                                       className={`p-2.5 rounded-[4px] border flex items-start gap-2 transition ${
                                         isCorrect
                                           ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200 font-semibold shadow-sm'
-                                          : 'bg-slate-900/50 border-slate-700/60 text-slate-300'
+                                          : 'bg-[#0D0420]/60 border-white/12 text-[#E5DDF5]'
                                       }`}
                                     >
                                       <span className={`min-w-[20px] h-5 px-1.5 rounded-[3px] flex items-center justify-center font-bold text-[10.5px] shrink-0 font-mono ${
-                                        isCorrect ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-200 border border-slate-700'
+                                        isCorrect ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-[#160A2A] text-[#E5DDF5] border border-white/15'
                                       }`}>
                                         {k}
                                       </span>
@@ -2901,7 +2898,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                           })()}
 
                           {/* Footer with full explanation & legal citation (No truncation) */}
-                          <div className="pt-2.5 border-t border-slate-800/80 space-y-2 text-xs">
+                          <div className="pt-2.5 border-t border-white/10 space-y-2 text-xs">
                             <div className="text-slate-200 leading-relaxed break-words">
                               <span className="text-emerald-400 font-mono font-bold mr-1.5">
                                 Đáp án: {q.correct_key || '—'}
@@ -2956,12 +2953,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                       isDragDropEnabled ? 'cursor-grab active:cursor-grabbing hover:border-amber-400/50' : ''
                     } ${
                       isSelected 
-                        ? 'border-theme-accent bg-[#3E1D74]/50 shadow-xl ring-2 ring-theme-accent/60' 
+                        ? 'border-theme-accent bg-[#3E1D74]/45 shadow-lg' 
                         : isSelectionMode
                           ? 'hover:border-theme-accent/50 hover:bg-[#2e155b]/40 cursor-pointer'
                           : ''
                     } ${
-                      dragOverId === q.id ? 'border-dashed border-2 border-fuchsia-400 opacity-70 transform scale-[1.02] bg-fuchsia-950/30' : ''
+                      dragOverId === q.id ? 'border-dashed border-2 border-fuchsia-400 opacity-70 bg-fuchsia-950/30' : ''
                     } ${
                       draggedId === q.id ? 'opacity-30' : ''
                     }`}
@@ -3031,13 +3028,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
                             setSmartTaggingTargetQuestion(q);
                             setSmartTaggingSelectedQuestions([q]);
-                            setShowSmartTaggingModal(true);
+                            openManagementSection('SMART_TAGGING');
                           }}
-                          className="px-2.5 py-1 rounded-[4px] bg-purple-900/40 hover:bg-purple-800/60 text-purple-200 border border-purple-500/40 text-[11px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                          className="px-2.5 py-1 rounded-[4px] bg-purple-900/40 hover:bg-purple-800/60 text-purple-200 border border-purple-500/40 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
                           title="Smart Tagging (Agent Antigravity): Gắn thẻ tri thức & phân tầng năng lực số"
                         >
                           <Tag className="w-3.5 h-3.5 text-purple-300" />
@@ -3053,7 +3048,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             setSelectedQualityReviewQuestion(q);
                             setShowQualityReviewModal(true);
                           }}
-                          className="px-2.5 py-1 rounded-[4px] bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-200 border border-amber-500/40 text-[11px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
                           title="Thẩm định Deep Research Pro: Đối soát pháp quy & Phát hiện mâu thuẫn/lỗi thời"
                         >
                           <Scale className="w-3.5 h-3.5 text-amber-300" />
@@ -3068,7 +3063,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             soundFx.playClick();
                             setQuickReviewQuestion(q);
                           }}
-                          className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-[4px] border cursor-pointer hover:brightness-125 transition ${getStatusInfo(q.approval_status).badgeClass}`}
+                          className={`text-[10px] font-sans font-semibold px-2 py-0.5 rounded-[4px] border cursor-pointer hover:brightness-125 transition ${getStatusInfo(q.approval_status).badgeClass}`}
                           title="Bấm để Review nhanh trạng thái & ghi chú (Lưu Firestore)"
                         >
                           {getStatusInfo(q.approval_status).label}
@@ -3082,7 +3077,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             soundFx.playClick();
                             setQuickReviewQuestion(q);
                           }}
-                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
                           title="Review nhanh: Thay đổi trạng thái & Ghi chú nhanh vào Firestore"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
@@ -3097,7 +3092,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             soundFx.playClick();
                             setPreviewQuestion(q);
                           }}
-                          className="p-1.5 text-slate-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded-[4px] transition cursor-pointer"
+                          className="p-1.5 text-[#B6A6D8] hover:text-emerald-300 hover:bg-emerald-950/40 rounded-[4px] transition cursor-pointer"
                           title="Xem trước câu hỏi & Thử nghiệm (Quick Preview)"
                         >
                           <PlayCircle className="w-3.5 h-3.5 text-emerald-400" />
@@ -3112,7 +3107,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             setSelectedQuestion(q);
                             setShowAddQuestionModal(true);
                           }}
-                          className="p-1.5 text-slate-400 hover:text-theme-accent hover:bg-[#241148] rounded-[4px] transition cursor-pointer"
+                          className="p-1.5 text-[#B6A6D8] hover:text-theme-accent hover:bg-[#241148] rounded-[4px] transition cursor-pointer"
                           title="Chỉnh sửa câu hỏi"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -3124,7 +3119,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                             e.stopPropagation();
                             setHistoryQuestion(q);
                           }}
-                          className="p-1.5 text-slate-400 hover:text-sky-300 hover:bg-slate-800/60 rounded-[4px] transition cursor-pointer"
+                          className="p-1.5 text-[#B6A6D8] hover:text-sky-300 hover:bg-white/10 rounded-[4px] transition cursor-pointer"
                           title="Xem lịch sử thay đổi"
                         >
                           <History className="w-3.5 h-3.5" />
@@ -3276,7 +3271,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                                       className={`p-2.5 rounded-[4px] border transition ${
                                         hasData
                                           ? 'bg-[#190839]/90 border-theme-accent/25 text-slate-200'
-                                          : 'bg-slate-900/40 border-slate-800/80 text-slate-500'
+                                          : 'bg-[#0D0420]/60 border-white/10 text-[#B6A6D8]/70'
                                       }`}
                                     >
                                       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -3385,12 +3380,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                                         <HighlightedText text={text} searchQuery={searchQuery} />
                                       </span>
                                     </div>
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold shrink-0 border ${
+                                    <span className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold shrink-0 border ${
                                       isTrue
                                         ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
                                         : isFalse
                                           ? 'bg-rose-950/80 text-rose-300 border-rose-500/40'
-                                          : 'bg-slate-800 text-slate-400 border-slate-700'
+                                          : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12'
                                     }`}>
                                       {isTrue ? '✓ ĐÚNG' : isFalse ? '✗ SAI' : 'Đ/S'}
                                     </span>
@@ -3418,11 +3413,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                       if (validOptions.length === 0) {
                         return (
                           <div className="p-3 rounded-[4px] bg-[#190839]/90 border border-theme-accent/30 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-                            <span className="text-[11px] font-mono text-[#B6A6D8]">
+                            <span className="text-[11px] font-sans text-[#B6A6D8]">
                               Hình thức: <strong>Tự luận / Trả lời ngắn</strong>
                             </span>
                             <div className="flex items-center gap-1.5 bg-emerald-950/70 px-3 py-1 rounded-[4px] border border-emerald-500/40">
-                              <span className="text-[11px] text-emerald-400 font-mono font-bold">🔑 ĐÁP ÁN:</span>
+                              <span className="text-[11px] text-emerald-400 font-sans font-bold">Đáp án:</span>
                               <span className="font-mono font-bold text-xs text-emerald-300 tracking-wide">
                                 {q.correct_key || 'Chưa thiết lập'}
                               </span>
@@ -3441,11 +3436,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                                 className={`p-2.5 rounded-[4px] border flex items-start gap-2.5 transition ${
                                   isCorrect
                                     ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200 font-semibold shadow-sm'
-                                    : 'bg-slate-900/50 border-slate-700/60 text-slate-300'
+                                    : 'bg-[#0D0420]/60 border-white/12 text-[#E5DDF5]'
                                 }`}
                               >
                                 <span className={`min-w-[22px] h-5 px-1.5 rounded-[4px] flex items-center justify-center font-bold text-[11px] shrink-0 font-mono ${
-                                  isCorrect ? 'bg-emerald-500 text-slate-950 shadow-sm font-bold' : 'bg-slate-800 text-slate-200 border border-slate-700'
+                                  isCorrect ? 'bg-emerald-500 text-slate-950 shadow-sm font-bold' : 'bg-[#160A2A] text-[#E5DDF5] border border-white/15'
                                 }`}>
                                   {k}
                                 </span>
@@ -3458,7 +3453,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     })()}
 
                     {/* Explanation & Legal footer (Full Content - No Truncation) */}
-                    <div className="pt-2.5 border-t border-slate-800/80 space-y-2 text-xs">
+                    <div className="pt-2.5 border-t border-white/10 space-y-2 text-xs">
                       <div className="text-slate-200 leading-relaxed break-words">
                         {(getQuestionRoundGroup(q) === 'VCNV' || q.round_type === 'VCNV' || q.round_format?.includes('VCNV')) ? (
                           <span className="text-amber-300 font-mono font-bold bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-[4px] mr-2 inline-block">
@@ -3520,8 +3515,12 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
       {/* TAB 2: AI STUDIO */}
       {activeTab === 'AI_STUDIO' && (
-        <AIQuestionStudio 
+        <AIQuestionStudio
           onOpenGeminiStudio={onOpenGeminiStudio}
+          onOpenAuthoringSuite={() => {
+            if (onOpenAuthoringSuite) onOpenAuthoringSuite();
+            else setActiveTab('AUTOPILOT');
+          }}
           onQuestionCreated={() => {
             setQuestions(questionBankManager.getQuestions());
             setStats(questionBankManager.getMatrixStats());
@@ -3531,6 +3530,66 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             setSelectedQuestion(q);
             setShowAddQuestionModal(true);
           }}
+        />
+      )}
+
+      {/* TAB: AUTOPILOT SOẠN ĐỀ */}
+      {activeTab === 'AUTOPILOT' && (
+        <AutopilotAuthoringPage
+          initialPrompt={autopilotPrefillPrompt}
+          onConsumeInitialPrompt={() => setAutopilotPrefillPrompt(null)}
+          onSuccessAdded={(count) => {
+            setQuestions(questionBankManager.getQuestions());
+            setStats(questionBankManager.getMatrixStats());
+            addToast('Hoàn tất thêm đề thi', `Đã thêm thành công ${count} câu hỏi vào ngân hàng đề BTI 2026.`, 'success');
+          }}
+          onShowToast={(title, msg, type) => addToast(title, msg, type)}
+          onNavigateToQuestions={() => setActiveTab('QUESTIONS')}
+        />
+      )}
+
+      {/* TAB: NGHIỆP VỤ KHẢO THÍ */}
+      {activeTab === 'OPERATIONS' && (
+        <BankOperationsPage
+          defaultTab={operationsSuiteDefaultTab}
+          onQuestionsUpdated={() => {
+            setQuestions(questionBankManager.getQuestions());
+            setStats(questionBankManager.getMatrixStats());
+            addToast('Đồng bộ ngân hàng đề', 'Dữ liệu ngân hàng câu hỏi đã được cập nhật thành công.', 'success');
+          }}
+          onNavigateToAutopilot={(prefillPrompt) => {
+            if (prefillPrompt) setAutopilotPrefillPrompt(prefillPrompt);
+            setActiveTab('AUTOPILOT');
+          }}
+        />
+      )}
+
+      {/* TAB: QUẢN LÝ NGHIỆP VỤ */}
+      {activeTab === 'MANAGEMENT' && (
+        <BankManagementPage
+          defaultSection={managementSection}
+          sectionTriggerNonce={managementTriggerNonce}
+          questions={questions}
+          smartTagTargetQuestion={smartTaggingTargetQuestion}
+          smartTagSelectedQuestions={smartTaggingSelectedQuestions}
+          onQuestionsUpdated={() => {
+            setQuestions(questionBankManager.getQuestions());
+            setStats(questionBankManager.getMatrixStats());
+          }}
+          onEditQuestion={(q) => {
+            setSelectedQuestion(q);
+            setShowAddQuestionModal(true);
+          }}
+          onShowToast={(title, msg, type) => addToast(title, msg, type)}
+          onExamCreated={(exam) => {
+            addToast(
+              'Đã tạo đề thi thử AI thành công',
+              `Bộ đề "${exam.title}" (${exam.totalQuestions} câu) đã được tạo với tỷ lệ phân hóa cân bằng.`,
+              'success'
+            );
+          }}
+          onUserChanged={onUserChanged}
+          onLogout={onAdminLogout}
         />
       )}
 
@@ -3592,21 +3651,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       {/* TAB: PRACTICE - Thi Thử BTI 2026 */}
       {activeTab === 'PRACTICE' && (
         <PracticeExamView onClose={() => setActiveTab('OVERVIEW')} />
-      )}
-
-      {/* AI Mock Quiz & Balanced Exam Generator Modal */}
-      {showExamModal && (
-        <AiMockQuizGeneratorModal 
-          isOpen={showExamModal}
-          onClose={() => setShowExamModal(false)}
-          onExamCreated={(exam) => {
-            addToast(
-              'Đã tạo đề thi thử AI thành công',
-              `Bộ đề "${exam.title}" (${exam.totalQuestions} câu) đã được tạo với tỷ lệ phân hóa cân bằng.`,
-              'success'
-            );
-          }}
-        />
       )}
 
       {/* Print Preview Modal */}
@@ -3812,45 +3856,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         }}
       />
 
-      {/* Custom Tags Manager Modal */}
-      {showTagsManagerModal && (
-        <CustomTagsManagerModal
-          isOpen={showTagsManagerModal}
-          onClose={() => setShowTagsManagerModal(false)}
-          tags={questionBankManager.getCustomTags()}
-        />
-      )}
-
-      {/* Custom Categories Manager Modal */}
-      {showCategoriesManagerModal && (
-        <CustomCategoriesManagerModal
-          isOpen={showCategoriesManagerModal}
-          onClose={() => {
-            setShowCategoriesManagerModal(false);
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-        />
-      )}
-
-      {/* Duplicate & Similarity Checker Modal */}
-      {showDuplicateCheckerModal && (
-        <DuplicateCheckerModal
-          isOpen={showDuplicateCheckerModal}
-          onClose={() => {
-            setShowDuplicateCheckerModal(false);
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-          questions={questions}
-          onEditQuestion={(q) => {
-            setSelectedQuestion(q);
-            setShowAddQuestionModal(true);
-            setShowDuplicateCheckerModal(false);
-          }}
-        />
-      )}
-
       {/* Bulk Delete Confirm Modal */}
       {showBulkDeleteModal && (
         <BulkDeleteConfirmModal
@@ -3943,24 +3948,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Difficulty Batch Suggestion Advisor Modal */}
-      {showDifficultyBatchModal && (
-        <DifficultyBatchSuggestionModal
-          isOpen={showDifficultyBatchModal}
-          questions={questions}
-          onClose={() => setShowDifficultyBatchModal(false)}
-          onApplyComplete={(updatedCount) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast(
-              'Chuẩn hóa độ khó thành công',
-              `Đã cập nhật mức độ nhận thức cho ${updatedCount} câu hỏi theo đề xuất của AI Difficulty Advisor.`,
-              'success'
-            );
-          }}
-        />
-      )}
-
       {/* Feature 2: Question Variants & Distractor Generator Modal */}
       {showVariantModal && (
         <QuestionVariantsModal
@@ -4035,54 +4022,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Smart Tagging System (Agent Antigravity) Modal */}
-      {showSmartTaggingModal && (
-        <SmartTaggingModal
-          isOpen={showSmartTaggingModal}
-          onClose={() => {
-            setShowSmartTaggingModal(false);
-            setSmartTaggingTargetQuestion(null);
-            setSmartTaggingSelectedQuestions([]);
-          }}
-          targetQuestion={smartTaggingTargetQuestion}
-          selectedQuestions={smartTaggingSelectedQuestions}
-          allQuestions={questions}
-          onShowToast={(title, msg, type) => addToast(title, msg, type)}
-          onQuestionUpdated={(updatedQ) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-        />
-      )}
-
-      {/* All-in-One 1-Click Master Authoring Suite Modal */}
-      {showAllInOneModal && (
-        <AllInOneAuthoringSuiteModal
-          isOpen={showAllInOneModal}
-          onClose={() => setShowAllInOneModal(false)}
-          onSuccessAdded={(count) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Hoàn tất thêm đề thi', `Đã thêm thành công ${count} câu hỏi vào ngân hàng đề BTI 2026.`, 'success');
-          }}
-          onShowToast={(title, msg, type) => addToast(title, msg, type)}
-        />
-      )}
-
-      {/* 7 Core NHCH Operations Suite Modal */}
-      {showOperationsSuiteModal && (
-        <BankOperationsSuiteModal
-          isOpen={showOperationsSuiteModal}
-          defaultTab={operationsSuiteDefaultTab}
-          onClose={() => setShowOperationsSuiteModal(false)}
-          onQuestionsUpdated={() => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Đồng bộ ngân hàng đề', 'Dữ liệu ngân hàng câu hỏi đã được cập nhật thành công.', 'success');
-          }}
-        />
-      )}
-
       {/* Mobile Compact Bottom Navigation Bar (4 concise views, <= 15% mobile height budget) */}
       <nav
         aria-label="Thanh điều hướng di động"
@@ -4153,6 +4092,23 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           <span className="text-[10px] leading-tight">AI Studio</span>
         </button>
       </nav>
+
+      {/* Reindex Round Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(pendingReindexGroup)}
+        onClose={() => setPendingReindexGroup(null)}
+        onConfirm={handleConfirmReindexRound}
+        tone="warning"
+        title="Đánh lại mã câu hỏi theo chuẩn"
+        description={(() => {
+          const info = pendingReindexGroup ? getRoundReindexInfo(pendingReindexGroup) : null;
+          return info
+            ? `Bạn có chắc muốn đánh lại mã toàn bộ câu hỏi ${info.name} theo chuẩn (${info.example})?`
+            : 'Bạn có chắc muốn đánh lại mã câu hỏi theo chuẩn?';
+        })()}
+        confirmLabel="Đánh lại mã"
+        cancelLabel="Hủy"
+      />
 
       {/* Question Bank Toast Notifications Container */}
       <QuestionBankToastContainer toasts={toasts} onDismiss={removeToast} />

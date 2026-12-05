@@ -140,8 +140,9 @@ function handlePointerDown(e: PointerEvent) {
   const dialog = header.closest<HTMLElement>('.fluent-dialog');
   if (!dialog) return;
 
-  // Don't drag if fullscreen or maximized
+  // Don't drag on mobile bottom-sheet viewports or if fullscreen/maximized
   if (
+    window.innerWidth < 640 ||
     dialog.classList.contains('is-fullscreen') ||
     dialog.getAttribute('data-fullscreen') === 'true'
   ) {

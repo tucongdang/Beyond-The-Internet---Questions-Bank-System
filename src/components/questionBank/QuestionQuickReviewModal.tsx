@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   ShieldCheck, 
   CheckCircle2, 
@@ -9,17 +8,14 @@ import {
   Save, 
   History, 
   Clock, 
-  User, 
   FileEdit, 
   Sparkles, 
   Check, 
   Tag, 
-  Layers,
   ChevronDown,
-  ChevronUp,
-  Pin
+  ChevronUp
 } from 'lucide-react';
-import { QuestionItem, ApprovalStatus, QuestionReviewRecord, CognitiveLevel } from '../../types';
+import { QuestionItem, ApprovalStatus } from '../../types';
 import { 
   questionReviewService, 
   REVIEW_STATUS_OPTIONS, 
@@ -30,8 +26,7 @@ import { difficultySuggestionService, DifficultySuggestionResult } from '../../s
 import { COGNITIVE_LEVELS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
-import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface QuestionQuickReviewModalProps {
   isOpen: boolean;
@@ -46,29 +41,14 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
   onClose,
   onReviewSaved
 }) => {
-  useLockBodyScroll(isOpen);
-  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
-  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
-    enabled: isOpen && !!question
-  });
+  const existingReview = question ? questionReviewService.getReview(question.id) : null;
 
-  useEffect(() => {
-    if (isOpen && question) {
-      resetPosition();
-    }
-  }, [isOpen, question, resetPosition]);
-
-  if (!isOpen || !question) return null;
-  if (typeof document === 'undefined') return null;
-
-  const existingReview = questionReviewService.getReview(question.id);
-  
   const [selectedStatus, setSelectedStatus] = useState<ApprovalStatus>(() => {
-    return (existingReview?.approval_status || question.approval_status || 'PENDING_REVIEW') as ApprovalStatus;
+    return (existingReview?.approval_status || question?.approval_status || 'PENDING_REVIEW') as ApprovalStatus;
   });
 
   const [notes, setNotes] = useState<string>(() => {
-    return existingReview?.review_notes || question.review_notes || '';
+    return existingReview?.review_notes || question?.review_notes || '';
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -76,7 +56,6 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
 
-  // Background Difficulty Suggestion comparing content complexity against verified questions
   const diffSuggestion: DifficultySuggestionResult | null = React.useMemo(() => {
     if (!question || !question.question_text) return null;
     return difficultySuggestionService.suggestDifficulty(question);
@@ -143,7 +122,7 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
         vibrateWarning();
         setErrorMessage(result.error || 'Có lỗi khi lưu vào Firestore');
       }
-    } catch (e) {
+    } catch {
       vibrateWarning();
       setErrorMessage('Không thể kết nối hoặc lưu dữ liệu vào Firestore');
     } finally {
@@ -151,94 +130,65 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
     }
   };
 
-  const currentStatusConfig = getStatusInfo(selectedStatus);
+  if (!question) return null;
+
   const historyList = existingReview?.history || [];
 
-  return createPortal(
-    <div 
-      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md overflow-hidden modal-backdrop-isolated select-none font-sans ${
-        isAlwaysOnTop ? 'is-pinned' : ''
-      }`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Review Nhanh Câu Hỏi"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSaving) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        if (isSaving) return;
+        vibrateTap();
+        soundFx.playClick();
+        onClose();
       }}
-    >
-      <div 
-        ref={dialogRef}
-        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
-        className={`fluent-dialog w-full max-w-2xl bg-[#190839] text-[#F5EFF9] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] select-text ${
-          isAlwaysOnTop ? 'is-pinned' : ''
-        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
-          snappedTo ? 'fluent-dialog-snapped' : ''
-        }`}
-        onClick={e => e.stopPropagation()}
-      >
-        {/* MODAL HEADER */}
-        <div
-          ref={headerRef}
-          className="fluent-dialog-header p-4 sm:p-5 flex items-center justify-between gap-3 shrink-0"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] flex items-center justify-center text-[#190839] font-bold shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#190839]" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-base text-white font-sans">
-                  Review Nhanh Câu Hỏi
-                </h3>
-                <span className="text-xs font-mono tabular-nums text-[#F7CAC9]">
-                  · {question.id}
-                </span>
-                <span className="text-xs text-[#B6A6D8]">
-                  · {question.round_name || 'BTI 2026'}
-                </span>
-              </div>
-              <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
-                Cập nhật trạng thái phê duyệt &amp; ghi chú thẩm định đồng bộ tức thì vào Firestore
-              </p>
-            </div>
+      closeOnBackdrop={!isSaving}
+      maxWidth="2xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Review Nhanh Câu Hỏi</span>
+          <span className="text-xs font-mono tabular-nums text-[#F7CAC9]">· {question.id}</span>
+          <span className="text-xs font-normal text-[#B6A6D8]">· {question.round_name || 'BTI 2026'}</span>
+        </span>
+      }
+      subtitle="Cập nhật trạng thái phê duyệt & ghi chú thẩm định đồng bộ tức thì vào Firestore"
+      icon={<ShieldCheck className="w-4 h-4 text-[#0D0420]" />}
+      bodyClassName="space-y-4 font-sans"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8]">
+            <Cloud className="w-4 h-4 text-sky-400" />
+            <span>
+              Bộ sưu tập: <strong className="text-white">/question_reviews/{question.id}</strong>
+            </span>
           </div>
 
-          <div className="fluent-dialog-header-actions shrink-0">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
-              data-role="always-on-top"
-              aria-label="Always on Top"
-              aria-pressed={isAlwaysOnTop}
-              onClick={() => {
-                vibrateTap();
-                setIsAlwaysOnTop(prev => !prev);
-              }}
-              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
-              title="Ghim trên cùng (Always on Top)"
-            >
-              <Pin className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              data-role="close"
-              aria-label="Đóng"
               onClick={onClose}
-              className="fluent-dialog-close-btn"
-              title="Đóng cửa sổ"
+              disabled={isSaving}
+              className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-sans font-semibold cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              Hủy
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="fluent-btn-primary px-4 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? 'Đang lưu Firestore...' : 'Lưu & Đồng Bộ Firestore'}</span>
             </button>
           </div>
         </div>
-
-        {/* MODAL BODY */}
-        <div className="fluent-dialog-body p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar">
-          {/* Question Summary Banner */}
-          <div className="fluent-box-nested p-3.5 space-y-2">
+      }
+    >
+      {/* Question Summary Banner */}
+      <div className="fluent-box-nested p-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-theme-accent font-semibold flex items-center gap-1.5 font-mono">
                 <FileEdit className="w-3.5 h-3.5 text-theme-accent" />
@@ -482,38 +432,6 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
               <span>Đã lưu thành công và đồng bộ Firestore tức thì!</span>
             </div>
           )}
-        </div>
-
-        {/* MODAL FOOTER */}
-        <div className="fluent-dialog-footer p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8]">
-            <Cloud className="w-4 h-4 text-sky-400" />
-            <span>Bộ sưu tập: <strong className="text-white">/question_reviews/{question.id}</strong></span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSaving}
-              className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-semibold"
-            >
-              Hủy
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="fluent-btn-primary px-4 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>{isSaving ? 'Đang lưu Firestore...' : 'Lưu & Đồng Bộ Firestore'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

@@ -1,25 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { 
-  BarChart3, 
   Activity, 
-  Gauge, 
-  Target, 
-  CheckCircle2, 
-  AlertTriangle, 
-  X, 
-  RotateCw, 
-  Sparkles, 
-  Layers, 
-  TrendingUp,
-  Scale,
   Brain,
-  Award
+  AlertTriangle,
+  Layers
 } from 'lucide-react';
 import { QuestionItem } from '../../types';
 import { soundFx } from '../../services/audioEffects';
-import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface PsychometricItemAnalysisModalProps {
   isOpen: boolean;
@@ -32,7 +20,6 @@ export const PsychometricItemAnalysisModal: React.FC<PsychometricItemAnalysisMod
   question,
   onClose
 }) => {
-  useLockBodyScroll(isOpen);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [analysis, setAnalysis] = useState<any>(null);
@@ -72,52 +59,25 @@ export const PsychometricItemAnalysisModal: React.FC<PsychometricItemAnalysisMod
     return () => { isMounted = false; };
   }, [isOpen, question]);
 
-  if (!isOpen || !question || typeof document === 'undefined') return null;
+  if (!question) return null;
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="4xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Phân Tích Chỉ Số Khảo Thí (Psychometrics &amp; IRT)</span>
+          <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-[4px] bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            Item Analysis
+          </span>
+        </span>
+      }
+      subtitle="Độ khó P-value, độ phân biệt D-index, tương quan Point-Biserial & đánh giá phương án nhiễu"
+      icon={<Activity className="w-4 h-4 text-[#0D0420]" />}
+      bodyClassName="space-y-4 font-sans"
     >
-      <div 
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl bg-[#120625]/95 border border-amber-500/40 rounded-[6px] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-white font-sans"
-      >
-        {/* Header */}
-        <div className="h-14 px-4 bg-[#0e041f] border-b border-amber-500/20 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-              <Activity className="w-4 h-4 text-amber-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-white tracking-wide">
-                  Phân Tích Chỉ Số Khảo Thí (Psychometrics &amp; IRT)
-                </h2>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                  Item Analysis
-                </span>
-              </div>
-              <p className="text-[11px] text-white/60 truncate hidden sm:block">
-                Độ khó P-value, Độ phân biệt D-index, Tương quan Point-Biserial &amp; Đánh giá chất lượng phương án nhiễu
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
           {/* Question Preview Box */}
           <div className="p-3.5 rounded bg-black/60 border border-white/10 space-y-2 text-xs">
             <div className="flex items-center justify-between text-[11px] font-mono text-amber-300">
@@ -245,9 +205,6 @@ export const PsychometricItemAnalysisModal: React.FC<PsychometricItemAnalysisMod
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

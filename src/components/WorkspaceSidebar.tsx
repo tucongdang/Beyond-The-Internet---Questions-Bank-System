@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Keyboard,
+  SlidersHorizontal,
   X
 } from 'lucide-react';
 import { DashboardActionType, MainTab } from '../types';
@@ -31,8 +32,6 @@ interface WorkspaceSidebarProps {
   onToggleCollapse: () => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
-  onOpenGeminiStudio: () => void;
-  onOpenAuthoringSuite: () => void;
   onDispatchDashboardAction: (action: DashboardActionType) => void;
 }
 
@@ -43,7 +42,10 @@ export const MAIN_TAB_LABELS: Record<MainTab, string> = {
   MATRIX: 'Ma Trận & Độ Phủ',
   STATS: 'Thống Kê',
   AI_STUDIO: 'AI Studio',
-  SCENARIOS: 'Kịch Tương Tác',
+  AUTOPILOT: 'AutoPilot Soạn Đề',
+  OPERATIONS: 'Nghiệp Vụ Khảo Thí',
+  MANAGEMENT: 'Quản Lý Nghiệp Vụ',
+  SCENARIOS: 'Kịch Bản Tương Tác',
   LEGAL_DOCS: 'Thư Viện Pháp Lý',
   EXCEL_HUB: 'Mẫu Excel Thi',
   PRACTICE: 'Thi Thử BTI 2026'
@@ -56,8 +58,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   onToggleCollapse,
   isMobileOpen,
   onCloseMobile,
-  onOpenGeminiStudio,
-  onOpenAuthoringSuite,
   onDispatchDashboardAction
 }) => {
   const [counts, setCounts] = useState(() => {
@@ -114,7 +114,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         {/* Group 1: Ngân Hàng & Điều Hành */}
         <div>
           {!collapsed && (
-            <div className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
+            <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
               Ngân Hàng &amp; Điều Hành
             </div>
           )}
@@ -188,9 +188,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         </div>
 
         {/* Group 2: Soạn Thảo & AI */}
-        <div className="pt-2 border-t border-white/8">
+        <div className="pt-2.5 border-t border-white/10">
           {!collapsed && (
-            <div className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
+            <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
               Soạn Thảo &amp; AI
             </div>
           )}
@@ -207,9 +207,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
 
             <button
               type="button"
-              onClick={() => handleActionClick(onOpenAuthoringSuite)}
-              className={`fluent-rail-item ${collapsed ? 'justify-center px-2' : ''}`}
-              title="AutoPilot 1-Click Soạn Đề Toàn Diện (Ctrl+K)"
+              onClick={() => handleNavClick('AUTOPILOT')}
+              className={`fluent-rail-item ${activeTab === 'AUTOPILOT' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
+              title="AutoPilot 1-Click Soạn Đề Toàn Diện (Alt+9)"
             >
               <Zap className="w-4 h-4 shrink-0 text-amber-300/90" />
               {!collapsed && <span className="truncate flex-1 text-left">AutoPilot Soạn Đề</span>}
@@ -217,9 +217,9 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
 
             <button
               type="button"
-              onClick={() => handleActionClick(() => onDispatchDashboardAction('OPERATIONS_SUITE'))}
-              className={`fluent-rail-item ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Bộ 7 Nghiệp Vụ Khảo Thí NHCH"
+              onClick={() => handleNavClick('OPERATIONS')}
+              className={`fluent-rail-item ${activeTab === 'OPERATIONS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
+              title="Trung Tâm 7 Nghiệp Vụ Khảo Thí NHCH (Alt+0)"
             >
               <ClipboardCheck className="w-4 h-4 shrink-0 text-cyan-300/90" />
               {!collapsed && (
@@ -229,13 +229,28 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 </>
               )}
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleNavClick('MANAGEMENT')}
+              className={`fluent-rail-item ${activeTab === 'MANAGEMENT' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
+              title="Trung Tâm Quản Lý Nghiệp Vụ NHCH (Danh mục, Thẻ, Trùng lặp, Độ khó, Tạo đề, Phân quyền)"
+            >
+              <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#F7CAC9]" />
+              {!collapsed && (
+                <>
+                  <span className="truncate flex-1 text-left">Quản Lý Nghiệp Vụ</span>
+                  <span className="font-mono tabular-nums text-[11px] text-[#F7CAC9]/80">7</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 
         {/* Group 3: Học Liệu & Công Cụ */}
-        <div className="pt-2 border-t border-white/8">
+        <div className="pt-2.5 border-t border-white/10">
           {!collapsed && (
-            <div className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
+            <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
               Học Liệu &amp; Công Cụ
             </div>
           )}
@@ -244,10 +259,10 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               type="button"
               onClick={() => handleNavClick('SCENARIOS')}
               className={`fluent-rail-item ${activeTab === 'SCENARIOS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Kịch Tương Tác (Alt+5)"
+              title="Kịch Bản Tương Tác (Alt+5)"
             >
               <Theater className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Kịch Tương Tác</span>}
+              {!collapsed && <span className="truncate flex-1 text-left">Kịch Bản Tương Tác</span>}
             </button>
 
             <button
@@ -284,7 +299,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       </div>
 
       {/* Sidebar Bottom Utilities */}
-      <div className="pt-2.5 mt-2 border-t border-white/8 space-y-1">
+      <div className="pt-2.5 mt-2 border-t border-white/10 space-y-1">
         <button
           type="button"
           onClick={() => handleActionClick(() => onDispatchDashboardAction('SHORTCUTS_MODAL'))}

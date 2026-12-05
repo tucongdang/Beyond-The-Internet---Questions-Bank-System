@@ -38,6 +38,7 @@ import { syncService } from '../services/syncService';
 import { QrScanEvent, HourlyScanDataPoint, QrScanTrendMetrics, GameState } from '../types';
 import { vibrateTap, vibrateSelection } from '../utils/hapticUtils';
 import { soundFx } from '../services/audioEffects';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface QrScanTrendsChartProps {
   gameState: GameState;
@@ -139,6 +140,7 @@ export const QrScanTrendsChart: React.FC<QrScanTrendsChartProps> = ({
   const [chartType, setChartType] = useState<ChartType>('area');
   const [showDetailedLog, setShowDetailedLog] = useState<boolean>(false);
   const [isSeeding, setIsSeeding] = useState<boolean>(false);
+  const [showResetConfirm, setShowResetConfirm] = useState<boolean>(false);
 
   // Subscribe to real-time sync
   useEffect(() => {
@@ -179,12 +181,15 @@ export const QrScanTrendsChart: React.FC<QrScanTrendsChartProps> = ({
     setIsSeeding(false);
   };
 
-  const handleReset = async () => {
-    if (window.confirm('Bạn có chắc chắn muốn xóa toàn bộ lịch sử lượt quét và đặt lại bộ đếm về 0?')) {
-      vibrateTap();
-      soundFx.playClick();
-      await syncService.resetQrScanCount();
-    }
+  const handleReset = () => {
+    setShowResetConfirm(true);
+  };
+
+  const handleConfirmReset = async () => {
+    vibrateTap();
+    soundFx.playClick();
+    setShowResetConfirm(false);
+    await syncService.resetQrScanCount();
   };
 
   return (
@@ -634,6 +639,17 @@ export const QrScanTrendsChart: React.FC<QrScanTrendsChartProps> = ({
           </button>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={showResetConfirm}
+        onClose={() => setShowResetConfirm(false)}
+        onConfirm={handleConfirmReset}
+        title="Đặt lại dữ liệu lượt quét QR"
+        description="Bạn có chắc chắn muốn xóa toàn bộ lịch sử lượt quét và đặt lại bộ đếm về 0?"
+        tone="danger"
+        confirmLabel="Xóa & Đặt lại"
+        zIndexClass="z-[100001]"
+      />
     </div>
   );
 };

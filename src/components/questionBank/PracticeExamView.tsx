@@ -23,7 +23,8 @@ import { QuestionItem, DigitalCompetencyDomainKey, CognitiveLevel } from '../../
 import { questionBankManager } from '../../services/questionBankManager';
 import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
-import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
+import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -190,13 +191,13 @@ const SetupScreen: React.FC<{
                   soundFx.playClick();
                   setConfig(prev => ({ ...prev, questionCount: n })); 
                 }}
-                className={`py-2 rounded-[4px] border text-xs font-bold font-mono transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-2 rounded-[4px] border text-xs font-semibold font-sans transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
                   config.questionCount === n
                     ? 'fluent-btn-primary shadow-md'
                     : 'fluent-btn-secondary'
                 }`}
               >
-                <span>{n} câu hỏi</span>
+                <span><strong className="font-mono tabular-nums">{n}</strong> câu hỏi</span>
               </button>
             ))}
           </div>
@@ -204,7 +205,7 @@ const SetupScreen: React.FC<{
 
         {/* Time limit */}
         <div className="space-y-1.5">
-          <label className="text-[11px] font-mono text-white/70 uppercase tracking-wider block">
+          <label className="text-xs font-semibold text-white/75 block font-sans">
             Thời lượng làm bài
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -217,14 +218,14 @@ const SetupScreen: React.FC<{
                   soundFx.playClick();
                   setConfig(prev => ({ ...prev, timeLimitMinutes: t })); 
                 }}
-                className={`py-2 rounded-[4px] border text-xs font-bold font-mono transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-2 rounded-[4px] border text-xs font-semibold font-sans transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
                   config.timeLimitMinutes === t
                     ? 'fluent-btn-primary shadow-md'
                     : 'fluent-btn-secondary'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5 opacity-80" />
-                <span>{t} phút</span>
+                <span><strong className="font-mono tabular-nums">{t}</strong> phút</span>
               </button>
             ))}
           </div>
@@ -259,20 +260,20 @@ const SetupScreen: React.FC<{
 
       {/* Available count info + Action */}
       <div className="space-y-3">
-        <div className={`p-3 rounded-[6px] border text-center text-xs font-mono transition-colors ${
+        <div className={`p-3 rounded-[6px] border text-center text-xs font-sans transition-colors ${
           canStart 
             ? 'border-emerald-500/30 bg-emerald-950/25 text-emerald-300' 
             : 'border-amber-500/30 bg-amber-950/25 text-amber-300'
         }`}>
           {canStart ? (
             <span className="flex items-center justify-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Ngân hàng có <strong>{availableCount}</strong> câu thỏa mãn bộ lọc. Đủ điều kiện khởi tạo bộ đề!</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>Ngân hàng có <strong className="font-mono tabular-nums">{availableCount}</strong> câu thỏa mãn bộ lọc. Đủ điều kiện khởi tạo bộ đề!</span>
             </span>
           ) : (
             <span className="flex items-center justify-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <span>Chỉ có <strong>{availableCount}</strong> câu phù hợp (cần tối thiểu {config.questionCount} câu). Vui lòng chọn thêm Miền hoặc tắt bộ lọc duyệt.</span>
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Chỉ có <strong className="font-mono tabular-nums">{availableCount}</strong> câu phù hợp (cần tối thiểu <span className="font-mono tabular-nums">{config.questionCount}</span> câu). Vui lòng chọn thêm Miền hoặc tắt bộ lọc duyệt.</span>
             </span>
           )}
         </div>
@@ -307,7 +308,7 @@ const ExamScreen: React.FC<{
 }> = ({ questions, timeLimitSeconds, answers, onAnswer, onSubmit, onAbandon }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(timeLimitSeconds);
-  const [showConfirm, setShowConfirm] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'SUBMIT' | 'ABANDON' | null>(null);
   const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -356,8 +357,8 @@ const ExamScreen: React.FC<{
 
         <button
           type="button"
-          onClick={() => { vibrateTap(); setShowConfirm(true); }}
-          className="fluent-btn-secondary px-3 py-1.5 text-xs text-rose-300 hover:text-white border-rose-500/30 hover:bg-rose-600/30 cursor-pointer flex items-center gap-1.5"
+          onClick={() => { vibrateTap(); setConfirmAction('ABANDON'); }}
+          className="fluent-btn-secondary px-3 py-1.5 text-xs font-sans text-rose-300 hover:text-white border-rose-500/30 hover:bg-rose-600/30 cursor-pointer flex items-center gap-1.5"
         >
           <X className="w-3.5 h-3.5" />
           <span>Hủy Bài</span>
@@ -451,7 +452,7 @@ const ExamScreen: React.FC<{
               placeholder="Nhập câu trả lời của bạn..."
               value={answers[q.id] || ''}
               onChange={e => onAnswer(q.id, e.target.value)}
-              className="fluent-input w-full bg-black/60 border border-white/20 rounded-[4px] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-theme-accent focus:outline-none font-mono"
+              className="fluent-input w-full bg-[#0D0420] border border-white/15 rounded-[4px] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-theme-accent focus:outline-none font-sans"
             />
           )}
         </div>
@@ -467,13 +468,13 @@ const ExamScreen: React.FC<{
             soundFx.playClick();
             setCurrentIndex(i => i - 1); 
           }}
-          className="fluent-btn-secondary px-4 py-2 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+          className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Câu Trước</span>
         </button>
 
-        {/* Question Selector Dots (Max 15 visible at a time) */}
+        {/* Question Selector Dots */}
         <div className="flex flex-wrap justify-center gap-1 max-w-sm">
           {questions.slice(0, 20).map((item, idx) => {
             const answered = answers[item.id] !== null && answers[item.id] !== undefined;
@@ -487,12 +488,12 @@ const ExamScreen: React.FC<{
                   soundFx.playClick();
                   setCurrentIndex(idx); 
                 }}
-                className={`w-6 h-6 rounded-[3px] text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                className={`w-6 h-6 rounded-[3px] text-[10px] font-mono tabular-nums font-bold transition-all cursor-pointer ${
                   isCurrent
-                    ? 'fluent-btn-primary ring-2 ring-white/50'
+                    ? 'fluent-btn-primary border border-white/60'
                     : answered
                       ? 'bg-emerald-600/70 text-white hover:bg-emerald-600'
-                      : 'bg-white/10 text-white/50 hover:bg-white/20'
+                      : 'bg-white/10 text-white/55 hover:bg-white/20'
                 }`}
               >
                 {idx + 1}
@@ -500,7 +501,7 @@ const ExamScreen: React.FC<{
             );
           })}
           {questions.length > 20 && (
-            <span className="text-[10px] text-white/40 font-mono self-center px-1">+{questions.length - 20}</span>
+            <span className="text-[10px] text-white/40 font-mono tabular-nums self-center px-1">+{questions.length - 20}</span>
           )}
         </div>
 
@@ -512,7 +513,7 @@ const ExamScreen: React.FC<{
               soundFx.playClick();
               setCurrentIndex(i => i + 1); 
             }}
-            className="fluent-btn-secondary px-4 py-2 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+            className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <span>Câu Sau</span>
             <ChevronRight className="w-4 h-4" />
@@ -522,9 +523,9 @@ const ExamScreen: React.FC<{
             type="button"
             onClick={() => { 
               vibrateTap(); 
-              setShowConfirm(true); 
+              setConfirmAction('SUBMIT'); 
             }}
-            className="fluent-btn-primary px-4 py-2 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
+            className="fluent-btn-primary px-4 py-2 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
           >
             <ListChecks className="w-4 h-4 text-[#190839]" />
             <span>Nộp Bài</span>
@@ -532,52 +533,48 @@ const ExamScreen: React.FC<{
         )}
       </div>
 
-      {/* Submit Confirmation Dialog */}
-      {showConfirm && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="fluent-dialog max-w-sm w-full p-5 space-y-4">
-            <div className="text-center space-y-2">
-              <div className="w-10 h-10 rounded-[6px] bg-amber-500/20 border border-amber-400/30 flex items-center justify-center mx-auto text-amber-300">
-                <AlertTriangle className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="text-base font-bold text-white">Xác nhận nộp bài?</h3>
-              {unanswered > 0 ? (
-                <p className="text-xs text-amber-300">
-                  Bạn còn <strong className="font-mono tabular-nums">{unanswered}</strong> câu chưa điền đáp án.
-                </p>
-              ) : (
-                <p className="text-xs text-emerald-300">
-                  Bạn đã hoàn thành toàn bộ <strong className="font-mono tabular-nums">{questions.length}</strong> câu hỏi!
-                </p>
-              )}
-              <div className="text-xs text-white/60">
-                Thời gian còn lại: <strong className="text-white font-mono tabular-nums">{formatTime(timeLeft)}</strong>
-              </div>
-            </div>
-
-            <div className="flex gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => { vibrateTap(); setShowConfirm(false); }}
-                className="fluent-btn-secondary flex-1 py-2 text-xs cursor-pointer"
-              >
-                Tiếp tục làm
-              </button>
-              <button
-                type="button"
-                onClick={() => { 
-                  vibrateSuccess(); 
-                  setShowConfirm(false); 
-                  onSubmit(timeLeft); 
-                }}
-                className="fluent-btn-primary flex-1 py-2 text-xs font-semibold cursor-pointer"
-              >
-                Nộp bài ngay
-              </button>
+      {/* Submit / Abandon Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={confirmAction !== null}
+        onClose={() => { vibrateTap(); setConfirmAction(null); }}
+        onConfirm={() => {
+          if (confirmAction === 'ABANDON') {
+            vibrateTap();
+            setConfirmAction(null);
+            onAbandon();
+          } else {
+            vibrateSuccess();
+            setConfirmAction(null);
+            onSubmit(timeLeft);
+          }
+        }}
+        tone={confirmAction === 'ABANDON' ? 'danger' : 'warning'}
+        title={confirmAction === 'ABANDON' ? 'Hủy bài thi thử?' : 'Xác nhận nộp bài?'}
+        confirmLabel={confirmAction === 'ABANDON' ? 'Hủy bài thi' : 'Nộp bài ngay'}
+        cancelLabel="Tiếp tục làm"
+        maxWidth="sm"
+      >
+        {confirmAction === 'ABANDON' ? (
+          <p className="text-xs text-white/80 font-sans">
+            Tiến trình bài thi thử hiện tại sẽ không được lưu lại. Bạn có chắc muốn thoát về màn hình thiết lập?
+          </p>
+        ) : (
+          <div className="space-y-2 text-xs font-sans">
+            {unanswered > 0 ? (
+              <p className="text-amber-300">
+                Bạn còn <strong className="font-mono tabular-nums">{unanswered}</strong> câu chưa điền đáp án.
+              </p>
+            ) : (
+              <p className="text-emerald-300">
+                Bạn đã hoàn thành toàn bộ <strong className="font-mono tabular-nums">{questions.length}</strong> câu hỏi!
+              </p>
+            )}
+            <div className="text-white/65">
+              Thời gian còn lại: <strong className="text-white font-mono tabular-nums">{formatTime(timeLeft)}</strong>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ConfirmDialog>
     </div>
   );
 };
@@ -788,37 +785,37 @@ const ResultsScreen: React.FC<{
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs font-mono pl-8">
+              <div className="flex flex-wrap gap-2 text-xs font-sans pl-8">
                 {selected && (
                   <span className={`px-2 py-0.5 rounded-[4px] border ${
                     isCorrect 
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
                       : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                   }`}>
-                    Bạn chọn: <strong>{selected}</strong>
+                    Bạn chọn: <strong className="font-mono">{selected}</strong>
                   </span>
                 )}
                 {!isCorrect && (
                   <span className="px-2 py-0.5 rounded-[4px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    Đáp án đúng: <strong>{q.correct_key}</strong>
+                    Đáp án đúng: <strong className="font-mono">{q.correct_key}</strong>
                   </span>
                 )}
                 {!selected && (
-                  <span className="px-2 py-0.5 rounded-[4px] bg-white/10 text-white/50 border border-white/15">
+                  <span className="px-2 py-0.5 rounded-[4px] bg-white/10 text-white/55 border border-white/15">
                     Chưa trả lời
                   </span>
                 )}
               </div>
 
               {q.explanation && (
-                <div className="pl-8 text-xs text-white/70 font-sans leading-relaxed border-t border-white/5 pt-2">
-                  <strong className="text-white/90">Giải thích sư phạm:</strong> {q.explanation}
+                <div className="pl-8 text-xs text-white/75 font-sans leading-relaxed border-t border-white/5 pt-2">
+                  <strong className="text-white/95">Giải thích sư phạm:</strong> {q.explanation}
                 </div>
               )}
 
               {q.legal_reference && (
-                <div className="pl-8 text-[11px] text-amber-300/80 font-mono flex items-center gap-1.5">
-                  <span>📖 Căn cứ pháp lý:</span>
+                <div className="pl-8 text-[11px] text-amber-300/85 font-sans flex items-center gap-1.5">
+                  <span>Căn cứ pháp lý:</span>
                   <strong className="text-amber-200">{q.legal_reference}</strong>
                 </div>
               )}

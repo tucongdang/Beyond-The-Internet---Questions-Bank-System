@@ -1,6 +1,7 @@
 import { LegalDocument, LegalValidityCheckResult } from '../types';
 import { geminiKeyService } from './geminiKeyService';
 import { notebookLMService } from './notebooklmService';
+import { offlineModeService } from './offlineModeService';
 
 const DB_NAME = 'bti_legal_docs_db';
 const DB_VERSION = 1;
@@ -117,6 +118,9 @@ class LegalDatabaseService {
    * Fetch documents from Server Vault and merge with local IndexedDB cache
    */
   async syncFromServer(): Promise<LegalDocument[] | null> {
+    if (offlineModeService.isEffectiveOffline()) {
+      return null;
+    }
     try {
       const resp = await fetch('/api/legal-docs');
       if (!resp.ok) return null;
@@ -134,7 +138,7 @@ class LegalDatabaseService {
   }
 
   /**
-   * Upsert a document to Server Vault + IndexedDB
+   * Upsert a document to Server Vault + IndexedDB (or Offline Outbox when offline)
    */
   async upsertDocument(
     doc: LegalDocument,
@@ -148,6 +152,16 @@ class LegalDatabaseService {
     };
     let isUpdate = false;
 
+    if (offlineModeService.isEffectiveOffline()) {
+      await this.putToIndexedDB(savedDoc);
+      await offlineModeService.enqueueOfflineMutation(
+        'LEGAL_DOC_UPSERT',
+        { document: savedDoc, fileBase64, changeNote },
+        savedDoc.title
+      );
+      return { document: savedDoc, isUpdate };
+    }
+
     try {
       const resp = await fetch('/api/legal-docs/upsert', {
         method: 'POST',
@@ -160,9 +174,20 @@ class LegalDatabaseService {
           savedDoc = data.document;
           isUpdate = Boolean(data.isUpdate);
         }
+      } else {
+        await offlineModeService.enqueueOfflineMutation(
+          'LEGAL_DOC_UPSERT',
+          { document: savedDoc, fileBase64, changeNote },
+          savedDoc.title
+        );
       }
     } catch (err) {
-      console.warn('[LegalDatabaseService] Server upsert fallback to IndexedDB:', err);
+      console.warn('[LegalDatabaseService] Server upsert fallback to Offline Outbox:', err);
+      await offlineModeService.enqueueOfflineMutation(
+        'LEGAL_DOC_UPSERT',
+        { document: savedDoc, fileBase64, changeNote },
+        savedDoc.title
+      );
     }
 
     await this.putToIndexedDB(savedDoc);
@@ -171,9 +196,18 @@ class LegalDatabaseService {
 
   async deleteDocument(id: string): Promise<void> {
     await this.deleteFromIndexedDB(id);
+    if (offlineModeService.isEffectiveOffline()) {
+      await offlineModeService.enqueueOfflineMutation('LEGAL_DOC_DELETE', { id }, `Xóa văn bản ${id}`);
+      return;
+    }
     try {
-      await fetch(`/api/legal-docs/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    } catch {}
+      const resp = await fetch(`/api/legal-docs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!resp.ok && resp.status !== 404) {
+        await offlineModeService.enqueueOfflineMutation('LEGAL_DOC_DELETE', { id }, `Xóa văn bản ${id}`);
+      }
+    } catch {
+      await offlineModeService.enqueueOfflineMutation('LEGAL_DOC_DELETE', { id }, `Xóa văn bản ${id}`);
+    }
   }
 
   /**

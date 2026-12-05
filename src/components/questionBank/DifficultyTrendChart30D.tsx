@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { QuestionItem, CognitiveLevel } from '../../types';
 import { DIFFICULTY_CONFIGS } from './DifficultyBadgeAndMeter';
-import { DifficultyBatchSuggestionModal } from './DifficultyBatchSuggestionModal';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap } from '../../utils/hapticUtils';
 
@@ -41,6 +40,7 @@ interface DifficultyTrendChart30DProps {
   daysRange?: number;
   className?: string;
   onFilterLevel?: (level: string) => void;
+  onOpenDifficultyAdvisor?: () => void;
 }
 
 type TimeRangeOption = 7 | 14 | 30 | 60 | 90;
@@ -65,12 +65,12 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
   questions,
   daysRange = 30,
   className = '',
-  onFilterLevel
+  onFilterLevel,
+  onOpenDifficultyAdvisor
 }) => {
   const [selectedRange, setSelectedRange] = useState<TimeRangeOption>(daysRange as TimeRangeOption);
   const [showVolumeBars, setShowVolumeBars] = useState<boolean>(true);
   const [showMovingAverage, setShowMovingAverage] = useState<boolean>(true);
-  const [showBatchModal, setShowBatchModal] = useState<boolean>(false);
 
   // 1. Process 30-Day Timeline & Difficulty Metrics
   const { timelineData, kpiStats } = useMemo(() => {
@@ -380,19 +380,21 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
           </div>
 
           {/* AI Difficulty Auto-Suggestion Batch Button */}
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setShowBatchModal(true);
-            }}
-            className="px-3 py-1 rounded-[3px] bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-md active:scale-95"
-            title="Mở công cụ đối chiếu độ phức tạp và đề xuất mức độ nhận thức tự động cho ngân hàng câu hỏi"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-slate-950" />
-            <span>Gợi ý mức độ AI</span>
-          </button>
+          {onOpenDifficultyAdvisor && (
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                onOpenDifficultyAdvisor();
+              }}
+              className="px-3 py-1 rounded-[3px] bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-md active:scale-95 whitespace-nowrap shrink-0"
+              title="Mở công cụ đối chiếu độ phức tạp và đề xuất mức độ nhận thức tự động cho ngân hàng câu hỏi"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-slate-950" />
+              <span>Gợi ý mức độ AI</span>
+            </button>
+          )}
         </div>
       </div>
 

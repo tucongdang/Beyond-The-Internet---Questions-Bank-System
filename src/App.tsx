@@ -13,11 +13,9 @@ import { FluentTooltip } from './components/FluentTooltip';
 import { getWorkspaceHighContrast } from './utils/themeManager';
 import { applyBatterySaverClasses, getBatterySaverMode, useBatterySaver } from './utils/batterySaverUtils';
 import { QuestionBankDashboard } from './components/questionBank/QuestionBankDashboard';
-import { UserRoleManagerModal } from './components/questionBank/UserRoleManagerModal';
 import { WorkspaceSettingsModal } from './components/WorkspaceSettingsModal';
 import { FontSettingsModal } from './components/FontSettingsModal';
 import { GeminiAiStudioModal, GeminiStudioTabKey } from './components/gemini/GeminiAiStudioModal';
-import { AllInOneAuthoringSuiteModal } from './components/questionBank/AllInOneAuthoringSuiteModal';
 import { AppFooter } from './components/AppFooter';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalTrustModal } from './components/LegalTrustModal';
@@ -110,14 +108,12 @@ export default function App() {
   );
 
   // Global Modals & System Settings
-  const [isUserRolesOpen, setIsUserRolesOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isFontModalOpen, setIsFontModalOpen] = useState(false);
   const [isFirebaseConfigOpen, setIsFirebaseConfigOpen] = useState<boolean>(false);
   const [isApiKeyConfigOpen, setIsApiKeyConfigOpen] = useState<boolean>(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isGeminiStudioOpen, setIsGeminiStudioOpen] = useState<boolean>(false);
-  const [isAuthoringSuiteOpen, setIsAuthoringSuiteOpen] = useState<boolean>(false);
   const [legalTrustModal, setLegalTrustModal] = useState<{ isOpen: boolean; tab: PolicyTab }>({
     isOpen: false,
     tab: 'TERMS'
@@ -223,16 +219,8 @@ export default function App() {
           setIsGeminiStudioOpen(false);
           closed = true;
         }
-        if (isAuthoringSuiteOpen) {
-          setIsAuthoringSuiteOpen(false);
-          closed = true;
-        }
         if (isApiKeyConfigOpen) {
           setIsApiKeyConfigOpen(false);
-          closed = true;
-        }
-        if (isUserRolesOpen) {
-          setIsUserRolesOpen(false);
           closed = true;
         }
         if (isFirebaseConfigOpen) {
@@ -265,9 +253,7 @@ export default function App() {
     isCommandPaletteOpen,
     isMobileSidebarOpen,
     isGeminiStudioOpen,
-    isAuthoringSuiteOpen,
     isApiKeyConfigOpen,
-    isUserRolesOpen,
     isFirebaseConfigOpen,
     isInstallModalOpen,
     isSettingsOpen,
@@ -328,7 +314,7 @@ export default function App() {
           onToggleSound={handleToggleSound}
           onAdminLogout={handleAdminLogout}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
-          onOpenUserRoles={() => setIsUserRolesOpen(true)}
+          onOpenUserRoles={() => handleDispatchDashboardAction('USER_ROLES_MANAGER')}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenFontModal={() => setIsFontModalOpen(true)}
           onOpenPolicy={handleOpenPolicy}
@@ -345,8 +331,6 @@ export default function App() {
             onToggleCollapse={handleToggleSidebar}
             isMobileOpen={isMobileSidebarOpen}
             onCloseMobile={() => setIsMobileSidebarOpen(false)}
-            onOpenGeminiStudio={() => handleOpenGeminiStudio('CHAT')}
-            onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
             onDispatchDashboardAction={handleDispatchDashboardAction}
           />
         )}
@@ -362,9 +346,11 @@ export default function App() {
               onTabChange={setActiveTab}
               pendingAction={pendingDashboardAction}
               onOpenGeminiStudio={handleOpenGeminiStudio}
-              onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
+              onOpenAuthoringSuite={() => setActiveTab('AUTOPILOT')}
               isFocusMode={isFocusMode}
               onToggleFocusMode={handleToggleFocusMode}
+              onAdminLogout={handleAdminLogout}
+              onUserChanged={() => setIsFirebaseConnected(syncService.getIsFirebaseConnected())}
             />
           </div>
 
@@ -386,7 +372,6 @@ export default function App() {
         onSelectTab={setActiveTab}
         onDispatchDashboardAction={handleDispatchDashboardAction}
         onOpenGeminiStudio={() => handleOpenGeminiStudio('CHAT')}
-        onOpenAuthoringSuite={() => setIsAuthoringSuiteOpen(true)}
         onToggleFocusMode={handleToggleFocusMode}
         onToggleSidebar={handleToggleSidebar}
         onOpenSettings={() => setIsSettingsOpen(true)}
@@ -398,15 +383,6 @@ export default function App() {
         isOpen={isGeminiStudioOpen}
         onClose={() => setIsGeminiStudioOpen(false)}
         defaultTab={geminiStudioTab}
-      />
-
-      {/* AutoPilot 1-Click Master Authoring Suite Modal */}
-      <AllInOneAuthoringSuiteModal
-        isOpen={isAuthoringSuiteOpen}
-        onClose={() => setIsAuthoringSuiteOpen(false)}
-        onSuccessAdded={() => {
-          setIsFirebaseConnected(syncService.getIsFirebaseConnected());
-        }}
       />
 
       {/* API Key Config Modal */}
@@ -444,19 +420,6 @@ export default function App() {
         isOpen={isFontModalOpen}
         onClose={() => setIsFontModalOpen(false)}
       />
-
-      {isUserRolesOpen && (
-        <UserRoleManagerModal
-          onClose={() => setIsUserRolesOpen(false)}
-          onLogout={() => {
-            setIsUserRolesOpen(false);
-            handleAdminLogout();
-          }}
-          onUserChanged={() => {
-            setIsFirebaseConnected(syncService.getIsFirebaseConnected());
-          }}
-        />
-      )}
 
       <OfflineBanner
         isFirebaseConnected={isFirebaseConnected}

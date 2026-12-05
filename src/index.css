@@ -1238,15 +1238,17 @@ body.battery-saver-active,
 }
 
 .fluent-dialog::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--bti-accent, #F7CAC9), #E39A96, #B6A6D8);
-  pointer-events: none;
-  z-index: 20;
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .fluent-dialog {
+    min-width: 0;
+    max-width: 100%;
+    resize: none;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 }
 
 /* Draggable Header Area (Exclusive Grab & Drag Zone) */

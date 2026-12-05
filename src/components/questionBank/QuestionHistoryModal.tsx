@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   History, 
   X, 
@@ -28,14 +27,15 @@ import {
   RefreshCw,
   ListChecks,
   Columns3,
-  HelpCircle
+  HelpCircle,
+  Printer
 } from 'lucide-react';
 import { QuestionItem, QuestionVersion, QuestionActivityLog } from '../../types';
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateSuccess, vibrateWarning, vibrateTap } from '../../utils/hapticUtils';
 import { QuestionHistoryPdfReportModal } from './QuestionHistoryPdfReportModal';
-import { Printer } from 'lucide-react';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface QuestionHistoryModalProps {
   isOpen: boolean;
@@ -301,53 +301,46 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
     return new Date(ts).toLocaleDateString('vi-VN');
   }
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999999] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 overflow-hidden font-sans modal-backdrop-isolated select-none">
-      <div className="fluent-card w-full max-w-6xl bg-[#190839] border border-theme-accent/30 rounded-[8px] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Header */}
-        <div className="bg-[#241148] px-5 py-3.5 border-b border-theme-accent/20 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-[4px] bg-sky-500/20 text-sky-300 border border-sky-500/30">
-              <History className="w-5 h-5 text-sky-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-white font-mono uppercase tracking-wide">
-                  Lịch Sử Phiên Bản & Khôi Phục Hàng Loạt
-                </h3>
-                <span className="px-2 py-0.5 rounded bg-theme-accent/20 border border-theme-accent/40 text-theme-accent text-xs font-mono font-bold">
-                  {question.id}
-                </span>
-                <span className="text-xs text-slate-400 font-mono">
-                  ({versions.length} mốc phiên bản)
-                </span>
-              </div>
-              <p className="text-[11.5px] text-[#B6A6D8] truncate max-w-lg mt-0.5">
-                {question.question_text}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* View tabs */}
-            <div className="inline-flex rounded-[4px] bg-[#190839] p-0.5 border border-theme-accent/30 font-mono text-xs">
+  return (
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onClose={onClose}
+        maxWidth="6xl"
+        title={
+          <span className="flex items-center gap-2 flex-wrap">
+            <span>Lịch Sử Phiên Bản &amp; Khôi Phục Hàng Loạt</span>
+            <span className="px-2 py-0.5 rounded-[4px] bg-theme-accent/15 border border-theme-accent/35 text-theme-accent text-xs font-mono font-bold">
+              {question.id}
+            </span>
+            <span className="text-xs text-[#B6A6D8] font-mono tabular-nums font-normal">
+              ({versions.length} mốc)
+            </span>
+          </span>
+        }
+        subtitle={question.question_text}
+        icon={<History className="w-4 h-4 text-sky-300" />}
+        panelClassName="lg:h-[92vh]"
+        bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+        headerRight={
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex rounded-[4px] bg-[#0D0420] p-0.5 border border-white/12 font-sans text-xs">
               <button
                 type="button"
                 onClick={() => {
                   vibrateTap();
                   setActiveTab('versions');
                 }}
-                className={`px-3 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'versions'
-                    ? 'bg-theme-accent text-[#190839] shadow-sm font-bold'
+                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
                     : 'text-[#B6A6D8] hover:text-white'
                 }`}
               >
                 <GitBranch className="w-3.5 h-3.5" />
-                <span>Mốc Lịch Sử ({versions.length})</span>
+                <span>
+                  Lịch sử (<span className="font-mono tabular-nums">{versions.length}</span>)
+                </span>
               </button>
               <button
                 type="button"
@@ -358,14 +351,16 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
                   }
                   setActiveTab('compare');
                 }}
-                className={`px-3 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'compare'
-                    ? 'bg-theme-accent text-[#190839] shadow-sm font-bold'
+                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
                     : 'text-[#B6A6D8] hover:text-white'
                 }`}
               >
                 <Columns3 className="w-3.5 h-3.5" />
-                <span>So Sánh ({selectedVersionIds.length || (versions.length > 1 ? 2 : 1)})</span>
+                <span>
+                  So sánh (<span className="font-mono tabular-nums">{selectedVersionIds.length || (versions.length > 1 ? 2 : 1)}</span>)
+                </span>
               </button>
               <button
                 type="button"
@@ -373,18 +368,19 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
                   vibrateTap();
                   setActiveTab('audit');
                 }}
-                className={`px-3 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'audit'
-                    ? 'bg-theme-accent text-[#190839] shadow-sm font-bold'
+                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
                     : 'text-[#B6A6D8] hover:text-white'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>Nhật Ký ({logs.length})</span>
+                <span>
+                  Nhật ký (<span className="font-mono tabular-nums">{logs.length}</span>)
+                </span>
               </button>
             </div>
 
-            {/* Export PDF Button */}
             <button
               type="button"
               id="btn-history-modal-export-pdf"
@@ -393,23 +389,31 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
                 soundFx.playClick();
                 setShowPdfReportModal(true);
               }}
-              className="px-3 py-1.5 rounded-[4px] bg-red-500/20 hover:bg-red-500/30 text-red-300 hover:text-red-200 border border-red-500/40 font-mono text-xs font-bold flex items-center gap-1.5 transition cursor-pointer active:scale-95 ml-1"
+              className="px-3 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 font-sans text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
               title="Xuất phiếu thẩm định và lịch sử phiên bản dạng báo cáo PDF"
             >
-              <Printer className="w-3.5 h-3.5 text-red-400" />
+              <Printer className="w-3.5 h-3.5 text-rose-300" />
               <span className="hidden sm:inline">Xuất PDF</span>
             </button>
+          </div>
+        }
+        footer={
+          <div className="flex items-center justify-between gap-3 w-full">
+            <div className="flex items-center gap-2 text-[#B6A6D8] text-xs font-sans">
+              <Sparkles className="w-3.5 h-3.5 text-theme-accent shrink-0" />
+              <span>Khôi phục có chọn lọc sẽ tự động tạo một phiên bản lưu vết mới.</span>
+            </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-1.5 rounded hover:bg-white/10 transition cursor-pointer ml-1"
-              title="Đóng cửa sổ"
+              className="fluent-btn-secondary px-4 py-1.5 rounded-[4px] text-xs font-sans font-bold transition cursor-pointer shrink-0"
             >
-              <X className="w-5 h-5" />
+              Đóng
             </button>
           </div>
-        </div>
+        }
+      >
 
         {/* BULK SELECTION ACTION BAR (Appears when 1 or more historical versions are selected) */}
         {selectedVersionIds.length > 0 && activeTab === 'versions' && (
@@ -1014,87 +1018,76 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="bg-[#241148] px-5 py-3 border-t border-theme-accent/20 flex items-center justify-between font-mono text-xs">
-          <div className="flex items-center gap-2 text-slate-400 text-[11.5px]">
-            <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
-            <span>Khôi phục hàng loạt hoặc có chọn lọc theo trường dữ liệu sẽ tự động tạo một phiên bản lưu vết mới.</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/20 text-white font-bold transition cursor-pointer"
-          >
-            Đóng
-          </button>
-        </div>
-
-      </div>
+      </ResponsiveModal>
 
       {/* REVERT CONFIRMATION MODAL */}
-      {showRevertConfirm && versionToRevert && (
-        <div className="fixed inset-0 z-[10000000] flex items-center justify-center bg-black/90 p-4">
-          <div className="fluent-card w-full max-w-md bg-[#190839] border border-amber-500/50 rounded-[8px] p-5 shadow-2xl animate-in zoom-in-95">
-            <div className="flex items-start gap-3 mb-4">
-              <div className="p-2.5 rounded-[6px] bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="text-base font-bold text-white">
-                  Xác nhận khôi phục {isBulkRevertMode ? 'hàng loạt mốc' : 'phiên bản'}?
-                </h4>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  Bạn đang chuẩn bị áp dụng trạng thái từ <strong className="text-amber-300">Phiên bản v{versionToRevert.versionNumber}</strong> (tạo bởi <strong>{versionToRevert.modifiedBy}</strong> vào ngày {formatTimestamp(versionToRevert.timestamp).date}) vào câu hỏi <strong className="text-theme-accent">{question.id}</strong> trong một lần thao tác.
-                </p>
-              </div>
-            </div>
+      <ResponsiveModal
+        isOpen={Boolean(showRevertConfirm && versionToRevert)}
+        onClose={() => {
+          setShowRevertConfirm(false);
+          setVersionToRevert(null);
+          setIsBulkRevertMode(false);
+        }}
+        maxWidth="md"
+        zIndexClass="z-[10000010]"
+        title={`Xác nhận khôi phục ${isBulkRevertMode ? 'hàng loạt mốc' : 'phiên bản'}`}
+        icon={<AlertTriangle className="w-4 h-4 text-amber-300" />}
+        bodyClassName="space-y-4 font-sans text-xs"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => {
+                setShowRevertConfirm(false);
+                setVersionToRevert(null);
+                setIsBulkRevertMode(false);
+              }}
+              className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs font-sans font-bold transition cursor-pointer"
+            >
+              Hủy bỏ
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmRevert}
+              className="px-4 py-1.5 rounded-[4px] bg-amber-500 hover:bg-amber-400 text-[#0D0420] text-xs font-sans font-bold transition cursor-pointer shadow-md"
+            >
+              Đồng ý khôi phục ngay
+            </button>
+          </div>
+        }
+      >
+        {versionToRevert && (
+          <>
+            <p className="text-[#E2D9F3] leading-relaxed">
+              Bạn đang chuẩn bị áp dụng trạng thái từ{' '}
+              <strong className="text-amber-300 font-mono">Phiên bản v{versionToRevert.versionNumber}</strong>{' '}
+              (tạo bởi <strong>{versionToRevert.modifiedBy}</strong> vào ngày {formatTimestamp(versionToRevert.timestamp).date}) vào câu hỏi{' '}
+              <strong className="text-theme-accent font-mono">{question.id}</strong>.
+            </p>
 
-            {/* Selected fields scope */}
-            <div className="bg-black/40 p-3 rounded border border-white/10 mb-4 text-xs font-mono text-slate-300 space-y-1.5">
+            <div className="bg-[#0D0420]/70 p-3 rounded-[4px] border border-white/12 text-xs text-slate-300 space-y-1.5">
               <p className="font-bold text-white flex items-center justify-between">
                 <span>Phạm vi khôi phục:</span>
-                <span className="text-theme-accent font-bold">
-                  {isAllFieldsSelected || selectedFields.length === FIELD_CONFIGS.length 
-                    ? 'Toàn bộ dữ liệu snapshot' 
+                <span className="text-theme-accent font-mono tabular-nums font-bold">
+                  {isAllFieldsSelected || selectedFields.length === FIELD_CONFIGS.length
+                    ? 'Toàn bộ dữ liệu snapshot'
                     : `${selectedFields.length} trường dữ liệu đã chọn`}
                 </span>
               </p>
-              
+
               <div className="pt-1.5 border-t border-white/10">
                 <p className="font-bold text-slate-200 mb-0.5">Nội dung đề bài:</p>
                 <p className="line-clamp-2 italic text-slate-300 font-sans">"{versionToRevert.snapshot.question_text}"</p>
-                <p className="mt-1 text-emerald-400 font-bold">Đáp án: {versionToRevert.snapshot.correct_key}</p>
+                <p className="mt-1 text-emerald-400 font-mono font-bold">Đáp án: {versionToRevert.snapshot.correct_key}</p>
               </div>
             </div>
 
-            <p className="text-[11px] text-amber-300/90 mb-4 italic">
-              💡 Lưu ý: Hệ thống sẽ tự động tạo một phiên bản mới (v{(versions[0]?.versionNumber || versions.length) + 1}) ghi nhận hành động khôi phục này để không làm mất lịch sử hiện tại.
+            <p className="text-[11px] text-amber-300/90 leading-relaxed">
+              Hệ thống sẽ tự động tạo một phiên bản mới (<span className="font-mono">v{(versions[0]?.versionNumber || versions.length) + 1}</span>) ghi nhận hành động khôi phục này để bảo toàn lịch sử.
             </p>
-
-            <div className="flex items-center justify-end gap-2 font-mono text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowRevertConfirm(false);
-                  setVersionToRevert(null);
-                  setIsBulkRevertMode(false);
-                }}
-                className="px-3.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white font-bold transition cursor-pointer"
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmRevert}
-                className="px-4 py-1.5 rounded bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold transition cursor-pointer shadow-md"
-              >
-                Đồng ý khôi phục ngay
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ResponsiveModal>
 
       {/* PDF Report Modal */}
       <QuestionHistoryPdfReportModal
@@ -1102,8 +1095,6 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
         onClose={() => setShowPdfReportModal(false)}
         question={question}
       />
-
-    </div>,
-    document.body
+    </>
   );
 };

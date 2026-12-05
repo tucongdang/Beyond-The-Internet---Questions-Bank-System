@@ -17,7 +17,10 @@ import {
   Search,
   Plus,
   PanelLeft,
-  Cookie
+  Cookie,
+  Wifi,
+  WifiOff,
+  CloudUpload
 } from 'lucide-react';
 import { MainTab, PingInfo } from '../types';
 import { PolicyTab } from './PolicyPage';
@@ -28,6 +31,7 @@ import { questionBankManager } from '../services/questionBankManager';
 import { BatteryIndicator } from './BatteryIndicator';
 import { geminiKeyService } from '../services/geminiKeyService';
 import { MAIN_TAB_LABELS } from './WorkspaceSidebar';
+import { useOfflineWorkMode } from '../services/offlineModeService';
 
 interface NavbarProps {
   activeTab?: MainTab;
@@ -74,6 +78,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const settingsRef = useRef<HTMLDivElement>(null);
   const [qbUser, setQbUser] = useState(() => questionBankManager.getCurrentUser());
   const [geminiKeyStatus, setGeminiKeyStatus] = useState(() => geminiKeyService.getStatus());
+  const {
+    isOfflineWorkMode,
+    isNavigatorOnline,
+    isEffectiveOffline,
+    pendingCount,
+    isSyncing,
+    toggleOfflineWorkMode,
+    syncNow
+  } = useOfflineWorkMode();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -276,6 +289,41 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {/* Online / Offline-First Work Mode Toggle */}
+          <button
+            type="button"
+            id="btn-navbar-offline-toggle"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              toggleOfflineWorkMode();
+            }}
+            className={`h-8.5 px-2.5 rounded-[4px] border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isEffectiveOffline
+                ? 'bg-amber-400/15 border-amber-400/40 text-amber-200 hover:bg-amber-400/25'
+                : 'bg-white/[0.04] border-white/12 text-[#E2DBEC] hover:bg-white/[0.09] hover:text-white'
+            }`}
+            title={
+              isEffectiveOffline
+                ? `Đang làm việc Ngoại tuyến (Offline-First)${pendingCount > 0 ? ` · ${pendingCount} thay đổi chờ đồng bộ` : ''} — Nhấp để bật lại chế độ Online`
+                : `Chế độ Online${pendingCount > 0 ? ` · ${pendingCount} mục chờ đồng bộ` : ''} — Nhấp để chuyển sang chế độ làm việc Ngoại tuyến`
+            }
+          >
+            {isEffectiveOffline ? (
+              <WifiOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            ) : (
+              <Wifi className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            )}
+            <span className="hidden sm:inline">
+              {isEffectiveOffline ? 'Ngoại tuyến' : 'Online'}
+            </span>
+            {pendingCount > 0 && (
+              <span className="font-mono tabular-nums text-[11px] font-bold text-amber-300">
+                ({pendingCount})
+              </span>
+            )}
+          </button>
+
           {/* Primary Action: + Thêm Câu Hỏi */}
           {onOpenNewQuestion && (
             <button
@@ -285,7 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 soundFx.playClick();
                 onOpenNewQuestion();
               }}
-              className="fluent-nav-btn-accent h-8.5 px-3 rounded-[4px] text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="fluent-nav-btn-accent h-8.5 px-3 rounded-[4px] text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
               title="Thêm Câu Hỏi Mới (Ctrl + N)"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -328,12 +376,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Hệ thống, Đồng bộ, API & Cài đặt"
               aria-label="Hệ thống và Cài đặt"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  isFirebaseConnected ? 'bg-emerald-400' : 'bg-amber-400'
-                }`}
-              />
-              <Settings className="w-3.5 h-3.5" />
+              <Settings className={`w-3.5 h-3.5 ${isFirebaseConnected ? 'text-theme-accent' : 'text-amber-300'}`} />
               <span className="hidden md:inline font-mono tabular-nums text-[11px] text-[#B6A6D8]">
                 {pingLabel}
               </span>
@@ -353,13 +396,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className="flex items-center gap-2 text-left hover:text-white transition cursor-pointer"
                     >
-                      <Database className={`w-3.5 h-3.5 ${isFirebaseConnected ? 'text-emerald-400' : 'text-amber-400'}`} />
+                      <Database className={`w-3.5 h-3.5 ${isFirebaseConnected && !isEffectiveOffline ? 'text-emerald-400' : 'text-amber-400'}`} />
                       <div>
                         <div className="font-semibold text-white">
-                          {isFirebaseConnected ? 'Firebase Cloud Online' : 'Chế độ Offline Local'}
+                          {isOfflineWorkMode
+                            ? 'Chế độ Offline-First'
+                            : isFirebaseConnected
+                              ? 'Firebase Cloud Online'
+                              : 'Chế độ Offline Local'}
                         </div>
                         <div className="text-[10px] text-[#B6A6D8]/75 font-mono tabular-nums">
-                          Độ trễ: {pingLabel}
+                          Độ trễ: {pingLabel}{pendingCount > 0 ? ` · ${pendingCount} chờ đồng bộ` : ''}
                         </div>
                       </div>
                     </button>
@@ -373,6 +420,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <RefreshCw className={`w-3.5 h-3.5 ${isMeasuringPing ? 'animate-spin' : ''}`} />
                     </button>
                   </div>
+
+                  {pendingCount > 0 && isNavigatorOnline && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        syncNow({ disableOfflineMode: false });
+                      }}
+                      disabled={isSyncing}
+                      className="w-full py-1.5 px-2 rounded-[4px] bg-amber-400/12 hover:bg-amber-400/20 border border-amber-400/30 flex items-center justify-between text-amber-200 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <span className="flex items-center gap-2 font-semibold">
+                        <CloudUpload className={`w-3.5 h-3.5 text-amber-300 ${isSyncing ? 'animate-spin' : ''}`} />
+                        <span>{isSyncing ? 'Đang đồng bộ Outbox...' : 'Đồng bộ thay đổi cục bộ'}</span>
+                      </span>
+                      <span className="font-mono tabular-nums text-[11px] font-bold text-amber-300">
+                        {pendingCount}
+                      </span>
+                    </button>
+                  )}
 
                   {onOpenApiKeyConfig && (
                     <button

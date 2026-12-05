@@ -1,7 +1,5 @@
 import React, { useMemo } from 'react';
-import { 
-  BarChart3, 
-  Sparkles,
+import {
   Layers,
   Compass,
   Rocket,
@@ -11,8 +9,7 @@ import {
   Zap,
   Award
 } from 'lucide-react';
-import { QuestionItem, BtiRoundGroupKey, DigitalCompetencyDomainKey } from '../../types';
-import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
+import { QuestionItem, BtiRoundGroupKey } from '../../types';
 import { DashboardOverviewHeader } from './DashboardOverviewHeader';
 import { KnowledgeAreaDifficultyWidget } from './KnowledgeAreaDifficultyWidget';
 import { soundFx } from '../../services/audioEffects';
@@ -26,13 +23,7 @@ interface QuestionBankOverviewTabProps {
   onFilterLevel: (level: string) => void;
   onFilterDomain?: (domain: string) => void;
   onFilterStatus: (status: string) => void;
-  onOpenAddQuestion: () => void;
-  onOpenBulkImport: () => void;
-  onOpenExamGenerator: () => void;
-  onOpenDuplicateChecker?: () => void;
-  onOpenBulkGenerator?: () => void;
-  onOpenSimulator?: () => void;
-  onOpenCertificate?: () => void;
+  onOpenDifficultyAdvisor?: () => void;
 }
 
 export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = ({
@@ -43,15 +34,8 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
   onFilterLevel,
   onFilterDomain,
   onFilterStatus,
-  onOpenAddQuestion,
-  onOpenBulkImport,
-  onOpenExamGenerator,
-  onOpenDuplicateChecker,
-  onOpenBulkGenerator,
-  onOpenSimulator,
-  onOpenCertificate
+  onOpenDifficultyAdvisor
 }) => {
-  const totalQuestions = questions.length;
 
   // 4 Gameshow Rounds Breakdown
   const roundCounts = useMemo(() => {
@@ -296,6 +280,7 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
         onFilterRoundGroup={(r) => {
           if (r !== 'ALL') onFilterRound(r);
         }}
+        onOpenDifficultyAdvisor={onOpenDifficultyAdvisor}
         defaultExpanded={true}
       />
 

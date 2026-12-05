@@ -3846,12 +3846,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     Tùy Chỉnh Đội
                   </button>
                   <button
-                    onClick={async () => {
-                      if (!confirm('Hành động này sẽ xáo trộn ngẫu nhiên tất cả KHÁN GIẢ ĐANG ONLINE và chia lại đội cho họ. Bạn có chắc chắn?')) return;
-                      const count = await syncService.reShuffleTeamsRandomly();
-                      triggerHudToast(
-                        'TEAM_MODE',
-                        `Đã xáo trộn và chia lại đội cho ${count} khán giả online!`
+                    onClick={() => {
+                      openConfirm(
+                        'Xáo Trộn Đội Ngẫu Nhiên',
+                        'Hành động này sẽ xáo trộn ngẫu nhiên tất cả KHÁN GIẢ ĐANG ONLINE và chia lại đội cho họ. Bạn có chắc chắn?',
+                        async () => {
+                          const count = await syncService.reShuffleTeamsRandomly();
+                          triggerHudToast(
+                            'TEAM_MODE',
+                            `Đã xáo trộn và chia lại đội cho ${count} khán giả online!`
+                          );
+                        },
+                        'Xáo trộn ngay'
                       );
                     }}
                     className="px-3 py-1.5 rounded-[4px] text-xs font-bold font-mono transition flex items-center gap-2 border bg-violet-500/20 text-violet-300 border-violet-500/50 hover:bg-violet-500/30"
@@ -3859,12 +3865,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     Xáo Trộn Đội (Re-shuffle)
                   </button>
                   <button
-                    onClick={async () => {
-                      if (!confirm('Hành động này sẽ chia lại đội cho TẤT CẢ khán giả hiện tại theo thứ tự tham gia. Bạn có chắc chắn?')) return;
-                      const count = await syncService.autoAssignTeamsRoundRobin();
-                      triggerHudToast(
-                        'TEAM_MODE',
-                        `Đã tự động chia đội cho ${count} khán giả thành công!`
+                    onClick={() => {
+                      openConfirm(
+                        'Tự Động Chia Đội (Round-Robin)',
+                        'Hành động này sẽ chia lại đội cho TẤT CẢ khán giả hiện tại theo thứ tự tham gia. Bạn có chắc chắn?',
+                        async () => {
+                          const count = await syncService.autoAssignTeamsRoundRobin();
+                          triggerHudToast(
+                            'TEAM_MODE',
+                            `Đã tự động chia đội cho ${count} khán giả thành công!`
+                          );
+                        },
+                        'Chia đội ngay'
                       );
                     }}
                     className="px-3 py-1.5 rounded-[4px] text-xs font-bold font-mono transition flex items-center gap-2 border bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30"

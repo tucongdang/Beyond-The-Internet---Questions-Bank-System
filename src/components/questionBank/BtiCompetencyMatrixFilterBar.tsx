@@ -461,13 +461,13 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                 <span className="font-sans font-medium text-[11.5px] truncate max-w-[150px] sm:max-w-none">
                   {dom.name}
                 </span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
+                <span className={`px-1.5 py-0.5 rounded-[3px] text-[10px] font-mono tabular-nums font-bold ${
                   isSelected ? 'bg-black/30 text-slate-950' : 'bg-black/40 text-amber-300'
                 }`}>
                   {count}
                 </span>
                 {hasEmptyCell && !isSelected && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping shrink-0" title="Miền này có ô trống cần bổ sung!" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" title="Miền này có ô trống cần bổ sung!" />
                 )}
               </button>
             );
@@ -507,7 +507,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                 className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
                   filterSubCompetency === 'ALL'
                     ? 'bg-purple-600 text-white border-purple-400'
-                    : 'bg-slate-900/60 text-slate-300 border-white/10 hover:bg-white/5'
+                    : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12 hover:bg-white/5 hover:text-white'
                 }`}
               >
                 Tất cả tiêu chí
@@ -532,7 +532,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                         ? 'bg-amber-500 text-slate-950 font-bold border-amber-300 shadow-sm'
                         : isDeficit
                         ? 'bg-amber-950/30 text-amber-300 border-amber-500/30 hover:bg-amber-900/50'
-                        : 'bg-slate-900/60 text-slate-200 border-white/10 hover:bg-white/5'
+                        : 'bg-[#0D0420]/70 text-[#E5DDF5] border-white/12 hover:bg-white/5'
                     }`}
                     title={sub.description}
                   >
@@ -649,7 +649,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                                 isThisCellActive
                                   ? 'ring-2 ring-amber-300 bg-amber-500 text-slate-950 shadow-md'
                                   : isZero
-                                  ? 'bg-rose-950/60 border border-rose-500/50 text-rose-300 hover:bg-rose-800/80 animate-pulse'
+                                  ? 'bg-rose-950/60 border border-rose-500/50 text-rose-300 hover:bg-rose-800/80'
                                   : isMet
                                   ? 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-800/70'
                                   : 'bg-amber-950/60 border border-amber-500/40 text-amber-300 hover:bg-amber-800/70'
@@ -714,8 +714,8 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
         <div className="p-3 bg-rose-950/40 border border-rose-500/50 rounded-[4px] space-y-2 text-xs font-mono animate-fadeIn">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
-              <strong className="text-rose-200">
+              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+              <strong className="text-rose-200 font-sans">
                 Danh sách {matrixStats.emptySlotsList.length} ô ma trận còn trống hoàn toàn (0 câu hỏi):
               </strong>
             </div>

@@ -1,36 +1,27 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import * as XLSX from 'xlsx';
 import { 
-  FileText, 
   Upload, 
   CheckCircle2, 
   AlertTriangle, 
   X, 
-  Plus, 
-  Trash2, 
   Download, 
   Clipboard, 
   Sparkles, 
-  Settings2, 
-  Check, 
   Layers, 
   HelpCircle, 
   FileSpreadsheet, 
-  Zap, 
-  Info, 
-  Search, 
-  SlidersHorizontal, 
-  ChevronDown, 
-  ChevronUp, 
-  FileUp, 
-  Edit3, 
-  AlertCircle, 
-  Eye, 
-  RefreshCw,
-  HardDrive,
   FileCode,
-  Code2
+  FileText,
+  Trash2,
+  FileUp,
+  HardDrive,
+  SlidersHorizontal,
+  ChevronUp,
+  ChevronDown,
+  Settings2,
+  Search,
+  Edit3
 } from 'lucide-react';
 import { 
   QuestionItem, 
@@ -49,7 +40,8 @@ import { googlePickerService } from '../../services/googlePickerService';
 import { difficultySuggestionService } from '../../services/difficultySuggestionService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyApp } from './QuestionBankToast';
 
 interface BulkQuestionImportModalProps {
@@ -101,7 +93,6 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
   onImportSuccess,
   initialDriveFile
 }) => {
-  useLockBodyScroll(isOpen);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
@@ -137,9 +128,10 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
   const [isAnalyzingDifficulty, setIsAnalyzingDifficulty] = useState<boolean>(false);
   const [difficultyAnalysisResultText, setDifficultyAnalysisResultText] = useState<string>('');
 
-  // Success Modal
+  // Success & Duplicate Confirmation Dialogs
   const [isSuccessModal, setIsSuccessModal] = useState<boolean>(false);
   const [successCount, setSuccessCount] = useState<number>(0);
+  const [showDuplicateConfirm, setShowDuplicateConfirm] = useState<boolean>(false);
 
   // Sample Text Data for demoing
   const sampleSimpleText = `Câu 1: Theo Thông tư 02/2025/TT-BGDĐT, Miền I trong Khung năng lực số người học có tên gọi là gì?
@@ -1134,19 +1126,7 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
     });
   }, [parsedList, filterQuery, validationFilter]);
 
-  // Commit & Save
-  const handleCommitImport = () => {
-    if (parsedList.length === 0) return;
-
-    if (validationSummary.duplicates > 0) {
-      soundFx.playWarning();
-      vibrateTap();
-      const msg = `CẢNH BÁO TRÙNG LẶP\n\nPhát hiện ${validationSummary.duplicates}/${parsedList.length} câu hỏi chuẩn bị import có nội dung rất giống với các câu hỏi đã có sẵn trong ngân hàng.\n\nBạn có muốn tiếp tục lưu toàn bộ vào ngân hàng đề thi không?`;
-      if (!window.confirm(msg)) {
-        return;
-      }
-    }
-
+  const executeCommitImport = () => {
     vibrateSuccess();
     soundFx.playCorrect();
 
@@ -1159,114 +1139,142 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
     }
   };
 
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
+  // Commit & Save
+  const handleCommitImport = () => {
+    if (parsedList.length === 0) return;
 
-  return createPortal(
-    <div 
-      id="bulk-import-modal-overlay"
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-    >
-      <div 
-        id="bulk-import-modal-dialog"
-        className="max-w-6xl w-full h-[94vh] max-h-[94vh] rounded-[8px] border border-theme-accent/30 text-[#F5EFF9] shadow-2xl flex flex-col bg-[#190839] overflow-hidden overscroll-contain select-text"
-      >
-        
-        {/* ================= MODAL HEADER ================= */}
-        <div className="px-5 sm:px-6 py-3.5 bg-[#241148] border-b border-theme-accent/20 shrink-0 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[4px] bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-inner">
-              <FileSpreadsheet className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <span>Nhập Hàng Loạt Câu Hỏi</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  Excel / CSV / TSV / Văn bản
-                </span>
-              </h2>
-              <p className="text-xs text-[#B6A6D8]">
-                Bóc tách tức thì từ tệp bảng tính (.xlsx, .csv), bảng copy từ Google Sheets hoặc tệp văn bản .txt.
-              </p>
-            </div>
-          </div>
+    if (validationSummary.duplicates > 0) {
+      soundFx.playWarning();
+      vibrateTap();
+      setShowDuplicateConfirm(true);
+      return;
+    }
 
-          {/* Header Action Buttons */}
-          <div className="flex items-center gap-2">
-            {/* Template Hub Dropdown / Buttons */}
-            <div className="hidden md:flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  csvJsonImportService.downloadSampleCsv();
-                }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-mono border border-emerald-400/30 transition cursor-pointer shadow-sm"
-                title="Tải tệp mẫu CSV (.csv chuẩn UTF-8 BOM mở bằng Excel)"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Mẫu CSV (.csv)</span>
-              </button>
+    executeCommitImport();
+  };
 
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  csvJsonImportService.downloadSampleJson();
-                }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-mono border border-amber-400/30 transition cursor-pointer shadow-sm"
-                title="Tải tệp mẫu JSON Schema (.json)"
-              >
-                <Download className="w-3.5 h-3.5 text-amber-400" />
-                <span>Mẫu JSON (.json)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  excelService.downloadStandardExcelTemplate();
-                }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-mono border border-sky-400/30 transition cursor-pointer shadow-sm"
-                title="Tải tệp mẫu Excel bảng chuẩn (.xlsx)"
-              >
-                <Download className="w-3.5 h-3.5 text-sky-400" />
-                <span>Mẫu Excel (.xlsx)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  excelService.downloadOfficialTemplate(true);
-                }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 text-white/80 text-xs font-mono border border-white/10 transition cursor-pointer"
-                title="Tải bộ đề thi BTI 2026 chính thức 6 sheets"
-              >
-                <Download className="w-3.5 h-3.5 text-amber-400" />
-                <span>Mẫu BTI 2026 (6 Sheets)</span>
-              </button>
-            </div>
+  return (
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onClose={() => {
+          vibrateTap();
+          soundFx.playClick();
+          onClose();
+        }}
+        maxWidth="6xl"
+        title={
+          <span className="flex items-center gap-2 flex-wrap">
+            <span>Nhập Hàng Loạt Câu Hỏi</span>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+              Excel / CSV / TSV / Văn bản
+            </span>
+          </span>
+        }
+        subtitle="Bóc tách tức thì từ tệp bảng tính (.xlsx, .csv), bảng copy từ Google Sheets hoặc tệp văn bản .txt"
+        icon={<FileSpreadsheet className="w-4 h-4 text-emerald-300" />}
+        panelClassName="lg:h-[94vh] max-h-[94vh]"
+        bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+        headerRight={
+          <div className="hidden md:flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                csvJsonImportService.downloadSampleCsv();
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-sans font-semibold border border-emerald-400/30 transition cursor-pointer"
+              title="Tải tệp mẫu CSV (.csv chuẩn UTF-8 BOM mở bằng Excel)"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Mẫu CSV</span>
+            </button>
 
             <button
               type="button"
               onClick={() => {
                 vibrateTap();
                 soundFx.playClick();
-                onClose();
+                csvJsonImportService.downloadSampleJson();
               }}
-              className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-[4px] transition cursor-pointer ml-1"
-              title="Đóng cửa sổ"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-sans font-semibold border border-amber-400/30 transition cursor-pointer"
+              title="Tải tệp mẫu JSON Schema (.json)"
             >
-              <X className="w-5 h-5" />
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+              <span>Mẫu JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                excelService.downloadStandardExcelTemplate();
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-sans font-semibold border border-sky-400/30 transition cursor-pointer"
+              title="Tải tệp mẫu Excel bảng chuẩn (.xlsx)"
+            >
+              <Download className="w-3.5 h-3.5 text-sky-400" />
+              <span>Mẫu Excel</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                excelService.downloadOfficialTemplate(true);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 text-white/85 text-xs font-sans font-semibold border border-white/12 transition cursor-pointer"
+              title="Tải bộ đề thi BTI 2026 chính thức 6 sheets"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+              <span>BTI 2026 (6 Sheets)</span>
             </button>
           </div>
-        </div>
+        }
+        footer={
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
+            <div className="text-xs text-[#B6A6D8] font-sans flex items-center gap-1.5">
+              <span>Sẵn sàng lưu:</span>
+              <strong className="text-emerald-400 font-mono tabular-nums font-bold text-sm">{parsedList.length}</strong>
+              <span>câu hỏi</span>
+              {validationSummary.warnings > 0 && (
+                <span className="text-amber-300 text-[11px] font-mono tabular-nums">
+                  ({validationSummary.warnings} cần lưu ý)
+                </span>
+              )}
+            </div>
 
+            <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  vibrateTap();
+                  soundFx.playClick();
+                  onClose();
+                }}
+                className="fluent-btn-secondary px-4 py-2 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCommitImport}
+                disabled={parsedList.length === 0}
+                className="px-5 py-2 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-sans text-xs shadow-lg flex items-center gap-2 transition disabled:opacity-40 cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-100" />
+                <span>
+                  Lưu <span className="font-mono tabular-nums">{parsedList.length}</span> Câu Hỏi Vào Ngân Hàng
+                </span>
+              </button>
+            </div>
+          </div>
+        }
+      >
         {/* ================= MODAL BODY ================= */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain modal-scroll-isolated custom-scrollbar">
           
@@ -1794,8 +1802,8 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                     className="px-2.5 py-1 rounded bg-gradient-to-r from-amber-600/40 to-orange-600/40 hover:from-amber-600/60 hover:to-orange-600/60 text-amber-200 hover:text-white border border-amber-400/40 text-[10px] font-bold flex items-center gap-1 shrink-0 transition cursor-pointer active:scale-95 shadow-sm"
                     title="Phân tích độ phức tạp ngữ nghĩa đối chiếu ngân hàng câu hỏi đã thẩm định để tự động gợi ý mức độ nhận thức tối ưu"
                   >
-                    <Sparkles className="w-3 h-3 text-amber-300 animate-pulse" />
-                    <span>{isAnalyzingDifficulty ? 'Đang phân tích...' : '🎯 AI Gợi ý độ khó'}</span>
+                    <Sparkles className="w-3 h-3 text-amber-300" />
+                    <span>{isAnalyzingDifficulty ? 'Đang phân tích...' : 'AI Gợi ý độ khó'}</span>
                   </button>
                 </div>
               )}
@@ -2013,83 +2021,57 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
 
           </div>
         </div>
+      </ResponsiveModal>
 
-        {/* ================= MODAL FOOTER ================= */}
-        <div className="px-5 sm:px-6 py-3.5 bg-[#241148] border-t border-theme-accent/20 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-[#B6A6D8] font-mono flex items-center gap-2">
-            <span>Sẵn sàng lưu:</span>
-            <strong className="text-emerald-400 font-bold text-sm">{parsedList.length}</strong>
-            <span>câu hỏi</span>
-            {validationSummary.warnings > 0 && (
-              <span className="text-amber-400 text-[11px]">
-                ({validationSummary.warnings} cần lưu ý)
-              </span>
-            )}
-          </div>
+      <ConfirmDialog
+        isOpen={showDuplicateConfirm}
+        onClose={() => setShowDuplicateConfirm(false)}
+        onConfirm={() => {
+          setShowDuplicateConfirm(false);
+          executeCommitImport();
+        }}
+        tone="warning"
+        zIndexClass="z-[10000010]"
+        title="Cảnh báo trùng lặp câu hỏi"
+        description={`Phát hiện ${validationSummary.duplicates}/${parsedList.length} câu hỏi chuẩn bị import có nội dung rất giống với các câu hỏi đã có sẵn trong ngân hàng.\n\nBạn có muốn tiếp tục lưu toàn bộ vào ngân hàng đề thi không?`}
+        confirmLabel="Tiếp tục lưu toàn bộ"
+        cancelLabel="Quay lại kiểm tra"
+      />
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                onClose();
-              }}
-              className="px-4 py-2 rounded-[4px] bg-white/10 hover:bg-white/15 text-white/80 text-xs font-mono transition cursor-pointer"
-            >
-              Hủy Bỏ
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCommitImport}
-              disabled={parsedList.length === 0}
-              className="px-5 py-2 rounded-[4px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold font-mono text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/50 flex items-center gap-2 transition disabled:opacity-40 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-200" />
-              <span>Lưu {parsedList.length} Câu Hỏi Vào Ngân Hàng</span>
-            </button>
-          </div>
+      <ResponsiveModal
+        isOpen={isSuccessModal}
+        onClose={() => {
+          setIsSuccessModal(false);
+          onClose();
+        }}
+        maxWidth="md"
+        zIndexClass="z-[10000010]"
+        title="Nhập dữ liệu thành công"
+        icon={<CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+        bodyClassName="text-center space-y-4 font-sans"
+      >
+        <div className="w-12 h-12 rounded-[6px] bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center mx-auto text-emerald-400">
+          <CheckCircle2 className="w-7 h-7" />
         </div>
-
-      </div>
-
-      {/* ================= SUCCESS CONFIRMATION MODAL ================= */}
-      {isSuccessModal && (
-        <div className="fixed inset-0 z-[10000000] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn select-none">
-          <div className="bg-[#190839] border border-emerald-500/50 rounded-[8px] max-w-md w-full p-6 text-center space-y-4 shadow-2xl shadow-emerald-950/80">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto text-emerald-400">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-white font-mono">
-                Nhập Dữ Liệu Thành Công!
-              </h3>
-              <p className="text-xs text-[#B6A6D8]">
-                Đã thêm <strong className="text-emerald-300">{successCount}</strong> câu hỏi chuẩn BTI 2026 vào kho dữ liệu khảo thí với đầy đủ lịch sử phiên bản v1.0.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setIsSuccessModal(false);
-                  onClose();
-                }}
-                className="w-full py-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-mono text-xs uppercase tracking-wider transition cursor-pointer shadow-md"
-              >
-                Hoàn Tất &amp; Xem Ngân Hàng Câu Hỏi
-              </button>
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <p className="text-sm font-bold text-white">Đã nhập hoàn tất vào Ngân hàng BTI 2026</p>
+          <p className="text-xs text-[#B6A6D8] leading-relaxed">
+            Đã thêm <strong className="text-emerald-300 font-mono tabular-nums">{successCount}</strong> câu hỏi chuẩn BTI 2026 vào kho dữ liệu khảo thí với đầy đủ lịch sử phiên bản v1.0.
+          </p>
         </div>
-      )}
-
-    </div>,
-    document.body
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            setIsSuccessModal(false);
+            onClose();
+          }}
+          className="w-full py-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-sans text-xs transition cursor-pointer shadow-md"
+        >
+          Hoàn tất &amp; Xem Ngân hàng câu hỏi
+        </button>
+      </ResponsiveModal>
+    </>
   );
 };

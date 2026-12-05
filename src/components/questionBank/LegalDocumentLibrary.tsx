@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   FileText, 
   Upload, 
@@ -41,7 +40,6 @@ import { googlePickerService } from '../../services/googlePickerService';
 import { GooglePickerTriggerButton } from '../common/GooglePickerTriggerButton';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { 
   notebookLMService, 
   NotebookLMCitation, 
@@ -52,6 +50,8 @@ import {
 import { notifyApp } from './QuestionBankToast';
 import { legalDatabaseService } from '../../services/legalDatabaseService';
 import { LegalContinuousIngestModal } from './LegalContinuousIngestModal';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface LegalDocumentLibraryProps {
   onSelectForAI?: (doc: LegalDocument) => void;
@@ -67,6 +67,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [showContinuousIngestModal, setShowContinuousIngestModal] = useState<boolean>(false);
   const [checkingValidityId, setCheckingValidityId] = useState<string | null>(null);
+  const [pendingDeleteDocId, setPendingDeleteDocId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsub = questionBankManager.subscribe(() => {
@@ -111,8 +112,6 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
   // Citation Preview Modal / Tooltip
   const [activeCitation, setActiveCitation] = useState<NotebookLMCitation | null>(null);
-
-  useLockBodyScroll(showAddModal);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentDoc = documents.find(d => d.id === selectedDocId) || documents[0];
@@ -498,9 +497,14 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
   };
 
   const handleDeleteDoc = (id: string) => {
-    const docToDelete = documents.find(d => d.id === id);
-    const docName = docToDelete ? `"${docToDelete.title}" (${docToDelete.documentNumber})` : 'văn bản này';
-    if (!confirm(`Bạn có chắc chắn muốn xóa ${docName} khỏi thư viện pháp lý?`)) return;
+    vibrateTap();
+    soundFx.playClick();
+    setPendingDeleteDocId(id);
+  };
+
+  const handleConfirmDeleteDoc = () => {
+    if (!pendingDeleteDocId) return;
+    const id = pendingDeleteDocId;
     vibrateTap();
     soundFx.playClick();
 
@@ -515,8 +519,10 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
     if (selectedDocId === id && updated[0]) {
       setSelectedDocId(updated[0].id);
     }
+    setPendingDeleteDocId(null);
     soundFx.playCorrect();
     vibrateSuccess();
+    notifyApp('Đã xóa văn bản', 'Văn bản pháp lý đã được gỡ khỏi thư viện.', 'success');
   };
 
 
@@ -1722,148 +1728,117 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
       </div>
 
       {/* Citation Preview Modal */}
-      {activeCitation && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-[99999999] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
-          onClick={() => setActiveCitation(null)}
-        >
-          <div 
-            className="bg-[#190839] border border-amber-500/40 rounded-[8px] max-w-lg w-full p-5 space-y-3 shadow-2xl text-white font-sans"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <span className="font-mono font-bold text-amber-400 text-xs flex items-center gap-1.5">
-                <Scale className="w-4 h-4 text-amber-400" />
-                Trích dẫn căn cứ pháp lý kiểm chứng
+      <ResponsiveModal
+        isOpen={Boolean(activeCitation)}
+        onClose={() => setActiveCitation(null)}
+        maxWidth="lg"
+        zIndexClass="z-[99999999]"
+        title="Trích dẫn căn cứ pháp lý kiểm chứng"
+        icon={<Scale className="w-4 h-4 text-amber-300" />}
+        bodyClassName="space-y-3 text-xs font-sans"
+        footer={
+          <div className="flex justify-end w-full">
+            <button
+              type="button"
+              onClick={() => setActiveCitation(null)}
+              className="fluent-btn-secondary px-4 py-1.5 rounded-[4px] text-xs font-sans font-bold cursor-pointer"
+            >
+              Đóng
+            </button>
+          </div>
+        }
+      >
+        {activeCitation && (
+          <div className="space-y-2.5">
+            <div>
+              <span className="text-white/50 block text-[11px] font-sans">Văn bản:</span>
+              <span className="font-bold text-white text-xs">
+                {activeCitation.sourceTitle} (<span className="font-mono">{activeCitation.documentNumber}</span>)
               </span>
-              <button
-                type="button"
-                onClick={() => setActiveCitation(null)}
-                className="text-white/60 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
-
-            <div className="space-y-2 text-xs">
-              <div>
-                <span className="text-white/50 block text-[10px] font-mono">Văn bản:</span>
-                <span className="font-bold text-white text-xs">{activeCitation.sourceTitle} ({activeCitation.documentNumber})</span>
-              </div>
-              <div>
-                <span className="text-white/50 block text-[10px] font-mono">Điều khoản:</span>
-                <span className="font-bold text-amber-300 font-mono text-xs">{activeCitation.article}</span>
-              </div>
-              <div className="p-3 bg-black/40 rounded border border-white/10 text-white/85 leading-relaxed italic">
-                "{activeCitation.snippet}"
-              </div>
+            <div>
+              <span className="text-white/50 block text-[11px] font-sans">Điều khoản:</span>
+              <span className="font-bold text-amber-300 font-mono text-xs">{activeCitation.article}</span>
             </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => setActiveCitation(null)}
-                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-mono font-bold"
-              >
-                Đóng
-              </button>
+            <div className="p-3 bg-[#0D0420]/70 rounded-[4px] border border-white/12 text-white/85 leading-relaxed italic">
+              "{activeCitation.snippet}"
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+        )}
+      </ResponsiveModal>
 
       {/* Manual Add Document Modal */}
-      {showAddModal && typeof document !== 'undefined' && createPortal(
-        <div 
-          id="legal-doc-modal-overlay"
-          className="fixed inset-0 z-[9999999] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-hidden animate-fadeIn modal-backdrop-isolated select-none"
-        >
-          <div 
-            id="legal-doc-modal-dialog"
-            className="bg-[#190839] border border-theme-accent/30 rounded-[8px] max-w-xl w-full p-6 space-y-4 shadow-2xl text-[#F5EFF9] overscroll-contain select-text"
-          >
-            <div className="flex items-center justify-between border-b border-theme-accent/20 pb-3">
-              <h3 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                <Scale className="w-5 h-5 text-amber-400" />
-                Thêm Văn Bản Pháp Lý Mới
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="w-7 h-7 rounded-[4px] text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-xs">
-              <div>
-                <label className="block text-[#B6A6D8] mb-1 font-mono font-semibold">Tiêu đề văn bản:</label>
-                <input
-                  type="text"
-                  placeholder="Vd: Nghị định quy định về..."
-                  value={newDocForm.title}
-                  onChange={e => setNewDocForm(p => ({ ...p, title: e.target.value }))}
-                  className="w-full bg-black/60 border border-white/15 rounded-[4px] px-3 py-2 text-white focus:border-amber-400 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[#B6A6D8] mb-1 font-mono font-semibold">Số hiệu văn bản:</label>
-                  <input
-                    type="text"
-                    placeholder="Vd: 02/2025/TT-BGDĐT"
-                    value={newDocForm.documentNumber}
-                    onChange={e => setNewDocForm(p => ({ ...p, documentNumber: e.target.value }))}
-                    className="w-full bg-black/60 border border-white/15 rounded-[4px] px-3 py-2 text-white focus:border-amber-400 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[#B6A6D8] mb-1 font-mono font-semibold">Cơ quan ban hành:</label>
-                  <input
-                    type="text"
-                    placeholder="Vd: Bộ Giáo dục và Đào tạo"
-                    value={newDocForm.issuingAuthority}
-                    onChange={e => setNewDocForm(p => ({ ...p, issuingAuthority: e.target.value }))}
-                    className="w-full bg-black/60 border border-white/15 rounded-[4px] px-3 py-2 text-white focus:border-amber-400 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[#B6A6D8] mb-1 font-mono font-semibold">Tóm tắt nội dung chính:</label>
-                <textarea
-                  rows={3}
-                  placeholder="Quy định về khung năng lực số hoặc bảo vệ dữ liệu..."
-                  value={newDocForm.summary}
-                  onChange={e => setNewDocForm(p => ({ ...p, summary: e.target.value }))}
-                  className="w-full bg-black/60 border border-white/15 rounded-[4px] p-2.5 text-white focus:border-amber-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-theme-accent/20">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-mono transition cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={handleAddManualDoc}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-bold font-mono"
-              >
-                Lưu Văn Bản
-              </button>
-            </div>
+      <ResponsiveModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        maxWidth="xl"
+        title="Thêm Văn Bản Pháp Lý Mới"
+        icon={<Scale className="w-4 h-4 text-amber-300" />}
+        bodyClassName="space-y-3.5 text-xs font-sans"
+        footer={
+          <div className="flex justify-end gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setShowAddModal(false)}
+              className="fluent-btn-secondary px-4 py-2 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              onClick={handleAddManualDoc}
+              className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold font-sans cursor-pointer"
+            >
+              Lưu Văn Bản
+            </button>
           </div>
-        </div>,
-        document.body
-      )}
+        }
+      >
+        <div>
+          <label className="block text-[#B6A6D8] mb-1 font-sans font-semibold">Tiêu đề văn bản:</label>
+          <input
+            type="text"
+            placeholder="Vd: Nghị định quy định về..."
+            value={newDocForm.title}
+            onChange={e => setNewDocForm(p => ({ ...p, title: e.target.value }))}
+            className="w-full fluent-input px-3 py-2 text-xs text-white"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[#B6A6D8] mb-1 font-sans font-semibold">Số hiệu văn bản:</label>
+            <input
+              type="text"
+              placeholder="Vd: 02/2025/TT-BGDĐT"
+              value={newDocForm.documentNumber}
+              onChange={e => setNewDocForm(p => ({ ...p, documentNumber: e.target.value }))}
+              className="w-full fluent-input px-3 py-2 text-xs font-mono text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[#B6A6D8] mb-1 font-sans font-semibold">Cơ quan ban hành:</label>
+            <input
+              type="text"
+              placeholder="Vd: Bộ Giáo dục và Đào tạo"
+              value={newDocForm.issuingAuthority}
+              onChange={e => setNewDocForm(p => ({ ...p, issuingAuthority: e.target.value }))}
+              className="w-full fluent-input px-3 py-2 text-xs text-white"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[#B6A6D8] mb-1 font-sans font-semibold">Tóm tắt nội dung chính:</label>
+          <textarea
+            rows={3}
+            placeholder="Quy định về khung năng lực số hoặc bảo vệ dữ liệu..."
+            value={newDocForm.summary}
+            onChange={e => setNewDocForm(p => ({ ...p, summary: e.target.value }))}
+            className="w-full fluent-textarea p-2.5 text-xs text-white"
+          />
+        </div>
+      </ResponsiveModal>
 
       <LegalContinuousIngestModal
         isOpen={showContinuousIngestModal}
@@ -1874,6 +1849,21 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
             setSelectedDocId(docs[0].id);
           }
         }}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteDocId)}
+        onClose={() => setPendingDeleteDocId(null)}
+        onConfirm={handleConfirmDeleteDoc}
+        tone="danger"
+        title="Xác nhận xóa văn bản pháp lý"
+        description={(() => {
+          const target = documents.find(d => d.id === pendingDeleteDocId);
+          const label = target ? `"${target.title}" (${target.documentNumber})` : 'văn bản này';
+          return `Bạn có chắc chắn muốn xóa ${label} khỏi thư viện pháp lý?`;
+        })()}
+        confirmLabel="Xóa văn bản"
+        cancelLabel="Hủy"
       />
     </div>
   );

@@ -39,6 +39,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { notifyApp } from './QuestionBankToast';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 const DEFAULT_BRANCH_KEYS = ['A', 'B', 'C', 'D'] as const;
 
@@ -51,6 +52,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
   // Active branch in Viewer & Editor ('A' | 'B' | 'C' | 'D')
   const [activeBranchKey, setActiveBranchKey] = useState<'A' | 'B' | 'C' | 'D'>('A');
   const [viewModeLayout, setViewModeLayout] = useState<'SIMULATOR' | 'GRID'>('SIMULATOR');
+  const [scenarioToDeleteId, setScenarioToDeleteId] = useState<string | null>(null);
 
   // Edit form state
   const currentScenario = scenarios.find(s => s.id === selectedScenarioId) || scenarios[0];
@@ -213,16 +215,24 @@ export const InteractiveScenarioEditor: React.FC = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa kịch bản tương tác này?')) return;
     vibrateTap();
     soundFx.playClick();
-    questionBankManager.deleteScenario(id);
+    setScenarioToDeleteId(id);
+  };
+
+  const handleConfirmDeleteScenario = () => {
+    if (!scenarioToDeleteId) return;
+    vibrateTap();
+    soundFx.playClick();
+    questionBankManager.deleteScenario(scenarioToDeleteId);
     const updated = questionBankManager.getScenarios();
     setScenarios(updated);
-    if (selectedScenarioId === id && updated[0]) {
+    if (selectedScenarioId === scenarioToDeleteId && updated[0]) {
       setSelectedScenarioId(updated[0].id);
       setFormState(updated[0]);
     }
+    setScenarioToDeleteId(null);
+    notifyApp('Đã xóa kịch bản', 'Kịch bản tương tác đã được gỡ khỏi ngân hàng.', 'success');
   };
 
   // Update specific branch in form
@@ -349,18 +359,18 @@ export const InteractiveScenarioEditor: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="fluent-box p-4 sm:p-5 relative overflow-hidden bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-black/60 border border-purple-500/20 rounded-[4px]">
+      <div className="fluent-box p-4 sm:p-5 relative overflow-hidden bg-[#160A2A] border border-white/12 rounded-[6px]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono font-bold mb-2 border border-purple-400/30">
-              <Theater className="w-3.5 h-3.5 text-purple-400" />
-              <span>Interactive Scenarios & Branching Drama • Vòng Về Đích 4.2 & Chung Kết</span>
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-purple-500/15 text-purple-200 text-xs font-sans font-semibold mb-2 border border-purple-400/30">
+              <Theater className="w-3.5 h-3.5 text-purple-300" />
+              <span>Kịch bản tương tác &amp; Rẽ nhánh · Vòng Về Đích 4.2 &amp; Chung Kết</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-wide">
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight font-sans">
               Trình Soạn Thảo Kịch Bản Kịch Tương Tác
             </h2>
-            <p className="text-xs sm:text-sm text-white/60 mt-1 max-w-2xl">
-              Xây dựng tình huống mô phỏng thực tế trên sân khấu: Bối cảnh số, thử thách nút thắt, <strong className="text-purple-300 font-semibold">4 phương án kèm kịch bản diễn biến phía sau</strong> (hệ quả số & phản hồi chuyên môn), cùng <strong className="text-amber-300 font-semibold">ô kịch bản ứng biến cho các phương án sai / chưa tối ưu</strong>.
+            <p className="text-xs sm:text-sm text-[#B6A6D8] mt-1 max-w-2xl font-sans">
+              Xây dựng tình huống mô phỏng thực tế trên sân khấu: Bối cảnh số, thử thách nút thắt, <strong className="text-white font-semibold">4 phương án kèm kịch bản diễn biến phía sau</strong> (hệ quả số &amp; phản hồi chuyên môn), cùng <strong className="text-amber-300 font-semibold">ô kịch bản ứng biến cho các phương án sai / chưa tối ưu</strong>.
             </p>
           </div>
 
@@ -368,7 +378,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
             <button
               type="button"
               onClick={handleStartNew}
-              className="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-purple-950/50 transition cursor-pointer shrink-0"
+              className="fluent-btn-primary px-4 py-2.5 rounded-[4px] text-xs font-bold font-sans flex items-center gap-2 transition cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Tạo Kịch Bản Mới</span>
@@ -382,9 +392,10 @@ export const InteractiveScenarioEditor: React.FC = () => {
         {/* Left Column: List of Scenarios */}
         <div className="lg:col-span-4 space-y-3">
           <div className="flex items-center justify-between pb-1">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-              <Theater className="w-4 h-4 text-purple-400" />
-              Danh Sách Kịch Bản ({scenarios.length})
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-2">
+              <Theater className="w-4 h-4 text-theme-accent" />
+              <span>Danh Sách Kịch Bản</span>
+              <span className="font-mono tabular-nums text-[#B6A6D8]">({scenarios.length})</span>
             </h3>
           </div>
 
@@ -396,33 +407,35 @@ export const InteractiveScenarioEditor: React.FC = () => {
                 <div
                   key={s.id}
                   onClick={() => handleSelectScenario(s)}
-                  className={`p-3.5 rounded-[4px] border transition-all cursor-pointer space-y-2 ${
+                  className={`p-3.5 rounded-[6px] border transition-all cursor-pointer space-y-2 ${
                     isSelected
-                      ? 'border-purple-500/60 bg-purple-950/20 shadow-md shadow-purple-950/40'
-                      : 'border-white/10 bg-white/5 hover:border-white/20'
+                      ? 'border-theme-accent/55 bg-[#241148]'
+                      : 'border-white/10 bg-[#160A2A]/80 hover:border-white/25'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono text-purple-300 bg-purple-950/50 px-2 py-0.5 rounded border border-purple-500/30">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-sans">
+                    <span className="font-mono font-semibold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-[4px] border border-purple-500/30">
                       {s.stage}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/50 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                    <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 font-medium">
                       <Layers className="w-3 h-3" />
                       {hasBranches ? '4 Nhánh Kịch' : '4 Phương án'}
                     </span>
                   </div>
 
-                  <h4 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2">
+                  <h4 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 font-sans">
                     {s.title}
                   </h4>
 
-                  <p className="text-[11px] text-white/50 line-clamp-2">
+                  <p className="text-[11px] text-[#B6A6D8]/85 line-clamp-2 font-sans">
                     {s.dilemmaQuestion}
                   </p>
 
-                  <div className="flex items-center justify-between text-[10px] font-mono text-white/40 pt-1 border-t border-white/5">
-                    <span>{DIGITAL_COMPETENCY_DOMAINS[s.domain]?.code || s.domain}</span>
-                    <span className="text-amber-400 font-bold">Đáp án tối ưu: {s.correctOption || 'B'}</span>
+                  <div className="flex items-center justify-between text-[11px] text-[#B6A6D8]/70 pt-1.5 border-t border-white/10 font-sans">
+                    <span className="font-mono">{DIGITAL_COMPETENCY_DOMAINS[s.domain]?.code || s.domain}</span>
+                    <span className="text-amber-300 font-semibold">
+                      Đáp án tối ưu: <span className="font-mono">{s.correctOption || 'B'}</span>
+                    </span>
                   </div>
                 </div>
               );
@@ -432,34 +445,34 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
         {/* Right Column: Editor & Interactive Simulator */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="fluent-box p-5 rounded-[6px] border border-white/12 bg-[#160A2A] space-y-4">
             {/* Header with actions */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-purple-400 bg-purple-950/50 px-2.5 py-1 rounded border border-purple-500/30">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-mono font-bold text-theme-accent bg-[#0D0420] px-2.5 py-1 rounded-[4px] border border-white/12">
                   {formState.id}
                 </span>
-                <span className="text-xs font-mono text-emerald-400">
-                  Trạng thái: {formState.status || 'APPROVED'}
+                <span className="text-xs font-sans font-medium text-emerald-300">
+                  Trạng thái: <span className="font-mono">{formState.status || 'APPROVED'}</span>
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={handleAiGenerate}
                   disabled={isGeneratingAi}
-                  className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  {isGeneratingAi ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-amber-300" />}
-                  <span>AI Soạn 4 Nhánh & Kịch Bản Sai</span>
+                  {isGeneratingAi ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  <span>AI Soạn 4 Nhánh &amp; Kịch Bản Sai</span>
                 </button>
 
                 {isEditing ? (
                   <button
                     type="button"
                     onClick={handleSaveForm}
-                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Lưu Kịch Bản</span>
@@ -468,7 +481,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-mono font-bold transition cursor-pointer"
+                    className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer"
                   >
                     Chỉnh sửa
                   </button>
@@ -478,7 +491,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDelete(formState.id!)}
-                    className="p-1.5 text-rose-400 hover:bg-rose-950/30 rounded-[4px] transition"
+                    className="p-1.5 text-rose-400 hover:bg-rose-950/40 border border-transparent hover:border-rose-500/30 rounded-[4px] transition cursor-pointer"
                     title="Xóa kịch bản"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -594,20 +607,20 @@ export const InteractiveScenarioEditor: React.FC = () => {
                 </div>
 
                 {/* ================= EDIT 4 BRANCHES SECTION ================= */}
-                <div className="p-4 bg-gradient-to-b from-purple-950/20 to-black/40 border border-purple-500/30 rounded-[4px] space-y-4">
+                <div className="p-4 bg-[#0D0420] border border-white/12 rounded-[6px] space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/10">
                     <div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-purple-400" />
-                        Soạn Thảo 4 Phương Án & Kịch Bản Diễn Biến Phía Sau
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-theme-accent" />
+                        <span>Soạn Thảo 4 Phương Án &amp; Kịch Bản Diễn Biến Phía Sau</span>
                       </h4>
-                      <p className="text-[11px] text-white/50 mt-0.5">
+                      <p className="text-[11px] text-[#B6A6D8]/80 mt-0.5 font-sans">
                         Xây dựng kịch bản lời thoại phía sau cho cả phương án tối ưu và các phương án sai/chưa tối ưu.
                       </p>
                     </div>
 
                     {/* 4 Tabs Selector */}
-                    <div className="flex items-center gap-1 bg-black/40 p-1 rounded border border-white/10">
+                    <div className="flex items-center gap-1 bg-[#160A2A] p-1 rounded-[4px] border border-white/10 font-sans">
                       {DEFAULT_BRANCH_KEYS.map(k => {
                         const br = formBranches[k];
                         const isOpt = br?.isOptimal;
@@ -616,15 +629,15 @@ export const InteractiveScenarioEditor: React.FC = () => {
                             key={k}
                             type="button"
                             onClick={() => setActiveBranchKey(k)}
-                            className={`px-3 py-1 text-xs font-mono font-bold rounded flex items-center gap-1.5 transition cursor-pointer ${
-                              activeBranchKey === k 
-                                ? (isOpt ? 'bg-emerald-600 text-white shadow-md' : 'bg-purple-600 text-white shadow-md')
-                                : 'text-white/70 hover:text-white hover:bg-white/5'
+                            className={`px-3 py-1 text-xs font-semibold rounded-[4px] flex items-center gap-1.5 transition cursor-pointer ${
+                              activeBranchKey === k
+                                ? (isOpt ? 'bg-emerald-600 text-white' : 'bg-[#241148] text-white border border-theme-accent/40')
+                                : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
                             }`}
                           >
-                            <span>Nhánh {k}</span>
+                            <span>Nhánh <span className="font-mono">{k}</span></span>
                             {isOpt ? (
-                              <span className="text-[10px] px-1 rounded bg-amber-400 text-black font-extrabold">ĐÚNG</span>
+                              <span className="text-[10px] px-1 rounded-[2px] bg-amber-400 text-slate-950 font-bold">ĐÚNG</span>
                             ) : (
                               <span className="text-[10px] text-rose-300">Sai/Lệch</span>
                             )}
@@ -784,17 +797,17 @@ export const InteractiveScenarioEditor: React.FC = () => {
                 </div>
 
                 {/* ================= DEDICATED COUNTER-SCRIPT BOX FOR WRONG/SUB-OPTIMAL CHOICES ================= */}
-                <div className="p-4 bg-gradient-to-r from-amber-950/30 via-rose-950/20 to-black/50 border border-amber-500/40 rounded-[4px] space-y-2.5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-amber-500/20">
-                    <label className="text-xs font-mono font-bold text-amber-300 flex items-center gap-2">
+                <div className="p-4 bg-[#190839] border border-amber-500/35 rounded-[6px] space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1.5 border-b border-amber-500/20">
+                    <label className="text-xs font-sans font-bold text-amber-300 flex items-center gap-2">
                       <Megaphone className="w-4 h-4 text-amber-400" />
-                      Ô Kịch Bản Ứng Biến Chung Khi Thí Sinh Chọn Phương Án Sai / Chưa Tối Ưu (MC & Cố Vấn):
+                      <span>Ô Kịch Bản Ứng Biến Chung Khi Thí Sinh Chọn Phương Án Sai / Chưa Tối Ưu (MC &amp; Cố Vấn):</span>
                     </label>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30 font-bold shrink-0">
-                      Can Thiệp Sân Khấu & Hội Trường
+                    <span className="text-[10px] font-sans px-2 py-0.5 rounded-[4px] bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold shrink-0">
+                      Can Thiệp Sân Khấu &amp; Hội Trường
                     </span>
                   </div>
-                  <p className="text-[11px] text-white/60 leading-relaxed">
+                  <p className="text-[11px] text-[#B6A6D8]/85 leading-relaxed font-sans">
                     Kịch bản ứng biến dành cho MC và Ban Cố Vấn / Ban Giám Khảo bước ra phân tích, răn đe bài học thực tiễn và định hướng giải pháp an toàn số cho toàn thể hội trường khi thí sinh chọn sai.
                   </p>
                   <textarea
@@ -802,7 +815,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
                     onChange={e => setFormState(prev => ({ ...prev, subOptimalScript: e.target.value }))}
                     rows={4}
                     placeholder="[KỊCH BẢN ỨNG BIẾN KHI CHỌN PHƯƠNG ÁN SAI / CHƯA TỐI ƯU]:&#10;MC bước nhanh ra sân khấu: 'Rất tiếc! Thí sinh đã đưa ra quyết định chưa chính xác...'&#10;MC: 'Xin trân trọng kính mời Cố vấn An ninh mạng đưa ra nhận định chuyên môn!'&#10;Cố vấn học thuật: 'Trong tình huống này, đối tượng sử dụng chiêu thức... Quy tắc an toàn số là...'&#10;MC: 'Cảm ơn bài học an toàn số từ Thầy Cố vấn!'"
-                    className="w-full bg-black/60 border border-amber-500/30 rounded-[4px] p-3 text-xs text-amber-100 font-mono placeholder-white/20 focus:border-amber-400 focus:outline-none leading-relaxed"
+                    className="w-full bg-[#0D0420] border border-amber-500/30 rounded-[4px] p-3 text-xs text-amber-100 font-mono placeholder-white/25 focus:border-amber-400 focus:outline-none leading-relaxed"
                   />
                 </div>
 
@@ -848,74 +861,74 @@ export const InteractiveScenarioEditor: React.FC = () => {
               /* ================= VIEW / LIVE SIMULATION MODE ================= */
               <div className="space-y-5">
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-white">
+                  <h3 className="text-lg sm:text-xl font-bold text-white font-sans">
                     {formState.title}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-white/60 mt-1">
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs font-sans text-[#B6A6D8] mt-1.5">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-amber-400" />
-                      {formState.timeLimitThought}s suy nghế / {formState.timeLimitAction}s thực hành
+                      <span className="font-mono tabular-nums">{formState.timeLimitThought}s</span> suy nghĩ / <span className="font-mono tabular-nums">{formState.timeLimitAction}s</span> thực hành
                     </span>
-                    <span>•</span>
+                    <span>·</span>
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-sky-400" />
-                      {formState.characters?.join(', ')}
+                      <span>{formState.characters?.join(', ')}</span>
                     </span>
-                    <span>•</span>
-                    <span className="text-purple-300 font-bold">
+                    <span>·</span>
+                    <span className="text-theme-accent font-semibold">
                       {DIGITAL_COMPETENCY_DOMAINS[formState.domain || 'MIEN_4']?.name}
                     </span>
                   </div>
                 </div>
 
                 {/* Setting */}
-                <div className="p-3 bg-white/5 rounded-[4px] border border-white/10 text-xs">
-                  <span className="font-mono text-purple-300 font-bold">Bối cảnh sân khấu số: </span>
-                  <span className="text-white/80">{formState.setting}</span>
+                <div className="p-3 bg-[#0D0420] rounded-[4px] border border-white/10 text-xs font-sans">
+                  <span className="text-theme-accent font-semibold">Bối cảnh sân khấu số: </span>
+                  <span className="text-white/85">{formState.setting}</span>
                 </div>
 
                 {/* Script dialog */}
-                <div className="p-4 bg-black/50 rounded-[4px] border border-white/15 space-y-2">
-                  <span className="font-mono text-[11px] text-white/50 uppercase tracking-wider font-bold block flex items-center gap-1.5">
-                    <Theater className="w-3.5 h-3.5 text-purple-400" />
-                    Lời Thoại Mở Đầu & Cao Trào Dẫn Đến Biến Cố:
+                <div className="p-4 bg-[#0D0420] rounded-[4px] border border-white/12 space-y-2">
+                  <span className="font-sans text-[11px] text-[#B6A6D8] uppercase tracking-wider font-semibold flex items-center gap-1.5">
+                    <Theater className="w-3.5 h-3.5 text-theme-accent" />
+                    Lời Thoại Mở Đầu &amp; Cao Trào Dẫn Đến Biến Cố:
                   </span>
-                  <div className="font-mono text-xs text-white/90 whitespace-pre-line leading-relaxed pl-3 border-l-2 border-purple-500/40">
+                  <div className="font-mono text-xs text-white/90 whitespace-pre-line leading-relaxed p-3 rounded-[4px] bg-white/[0.03] border border-white/10">
                     {formState.scriptText}
                   </div>
                 </div>
 
                 {/* Dilemma question */}
-                <div className="p-4 bg-gradient-to-r from-amber-950/30 to-purple-950/20 rounded-[4px] border border-amber-500/30 space-y-1.5">
-                  <span className="text-xs font-mono font-bold text-amber-400 flex items-center gap-1.5">
+                <div className="p-4 bg-[#190839] rounded-[4px] border border-amber-500/30 space-y-1.5">
+                  <span className="text-xs font-sans font-bold text-amber-300 flex items-center gap-1.5">
                     <ShieldAlert className="w-4 h-4 text-amber-400" />
                     Thử Thách Nút Thắt Dành Cho Thí Sinh:
                   </span>
-                  <p className="text-sm font-bold text-white">
+                  <p className="text-sm font-bold text-white font-sans">
                     {formState.dilemmaQuestion}
                   </p>
                 </div>
 
                 {/* ================= 4 BRANCHES SIMULATOR / VIEWER ================= */}
-                <div className="p-4 bg-gradient-to-b from-purple-950/30 via-black/40 to-black/60 border border-purple-500/30 rounded-[4px] space-y-4">
+                <div className="p-4 bg-[#0D0420] border border-white/12 rounded-[6px] space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/10">
                     <div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-purple-400" />
-                        4 Phương Án Xử Lý & Kịch Bản Diễn Biến Phía Sau
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-theme-accent" />
+                        4 Phương Án Xử Lý &amp; Kịch Bản Diễn Biến Phía Sau
                       </h4>
-                      <p className="text-[11px] text-white/50 mt-0.5">
+                      <p className="text-[11px] text-[#B6A6D8]/80 mt-0.5 font-sans">
                         Chọn một phương án để kích hoạt lời thoại diễn biến tiếp theo và đối chiếu hệ quả thực tế trên sân khấu.
                       </p>
                     </div>
 
                     {/* Layout switcher */}
-                    <div className="flex items-center gap-1 bg-black/40 p-1 rounded border border-white/10 text-[11px] font-mono">
+                    <div className="flex items-center gap-1 bg-[#160A2A] p-1 rounded-[4px] border border-white/10 text-[11px] font-sans">
                       <button
                         type="button"
                         onClick={() => setViewModeLayout('SIMULATOR')}
-                        className={`px-2.5 py-1 rounded transition cursor-pointer flex items-center gap-1 ${
-                          viewModeLayout === 'SIMULATOR' ? 'bg-purple-600 text-white font-bold' : 'text-white/60 hover:text-white'
+                        className={`px-2.5 py-1 rounded-[4px] transition cursor-pointer flex items-center gap-1 ${
+                          viewModeLayout === 'SIMULATOR' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-[#B6A6D8] hover:text-white'
                         }`}
                       >
                         <Play className="w-3 h-3" />
@@ -924,8 +937,8 @@ export const InteractiveScenarioEditor: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setViewModeLayout('GRID')}
-                        className={`px-2.5 py-1 rounded transition cursor-pointer flex items-center gap-1 ${
-                          viewModeLayout === 'GRID' ? 'bg-purple-600 text-white font-bold' : 'text-white/60 hover:text-white'
+                        className={`px-2.5 py-1 rounded-[4px] transition cursor-pointer flex items-center gap-1 ${
+                          viewModeLayout === 'GRID' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-[#B6A6D8] hover:text-white'
                         }`}
                       >
                         <Layers className="w-3 h-3" />
@@ -943,19 +956,19 @@ export const InteractiveScenarioEditor: React.FC = () => {
                       const statusType = branch?.statusType || (isOptimal ? 'SUCCESS' : 'WARNING');
 
                       let statusBadge = (
-                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30">
-                          ⚠️ Rủi ro
+                        <span className="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-[4px] bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Rủi ro
                         </span>
                       );
                       if (isOptimal || statusType === 'SUCCESS') {
                         statusBadge = (
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                          <span className="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-[4px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" /> Tối ưu
                           </span>
                         );
                       } else if (statusType === 'DANGER') {
                         statusBadge = (
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                          <span className="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-[4px] bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center gap-1">
                             <XCircle className="w-3 h-3" /> Nguy hiểm
                           </span>
                         );
@@ -965,33 +978,29 @@ export const InteractiveScenarioEditor: React.FC = () => {
                         <div
                           key={k}
                           onClick={() => handleSimulateBranch(k)}
-                          className={`p-3 rounded-[4px] border transition-all cursor-pointer text-left relative ${
+                          className={`p-3 rounded-[4px] border transition-all cursor-pointer text-left ${
                             isSelected
-                              ? 'border-purple-400 bg-purple-950/40 shadow-lg shadow-purple-950/60 ring-1 ring-purple-400'
-                              : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
+                              ? 'border-theme-accent/65 bg-[#241148]'
+                              : 'border-white/10 bg-[#160A2A]/75 hover:border-white/25'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2 mb-1.5">
                             <div className="flex items-center gap-2">
-                              <span className={`w-6 h-6 rounded flex items-center justify-center font-mono font-black text-xs ${
-                                isSelected ? (isOptimal ? 'bg-emerald-600 text-white' : 'bg-purple-600 text-white') : 'bg-white/10 text-white/80'
+                              <span className={`w-6 h-6 rounded-[4px] flex items-center justify-center font-mono font-bold text-xs ${
+                                isSelected ? (isOptimal ? 'bg-emerald-500 text-slate-950' : 'bg-theme-accent text-[#190839]') : 'bg-white/10 text-white/80'
                               }`}>
                                 {k}
                               </span>
-                              <span className="text-xs font-bold text-white">
+                              <span className="text-xs font-bold text-white font-sans">
                                 Phương án {k}
                               </span>
                             </div>
                             {statusBadge}
                           </div>
 
-                          <p className="text-xs text-white/80 font-sans line-clamp-2 pl-8">
+                          <p className="text-xs text-[#E5DBF7] font-sans line-clamp-2 pl-8">
                             {branch?.text || formState.options?.[k] || `Phương án ${k}`}
                           </p>
-
-                          {isSelected && (
-                            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-purple-500 rotate-45" />
-                          )}
                         </div>
                       );
                     })}
@@ -999,16 +1008,16 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
                   {/* Mode 1: Simulator Active Scene Box */}
                   {viewModeLayout === 'SIMULATOR' && (
-                    <div className="bg-black/60 border border-purple-500/40 rounded-[4px] p-4.5 space-y-3.5 mt-2 animate-fadeIn">
+                    <div className="bg-[#160A2A] border border-white/12 rounded-[6px] p-4 space-y-3.5 mt-2 animate-fadeIn">
                       {/* Active Branch Header */}
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded text-white text-xs font-mono font-bold ${
-                            currentBranchData.isOptimal ? 'bg-emerald-600' : 'bg-purple-600'
+                          <span className={`px-2 py-0.5 rounded-[4px] text-xs font-mono font-bold ${
+                            currentBranchData.isOptimal ? 'bg-emerald-500 text-slate-950' : 'bg-theme-accent text-[#190839]'
                           }`}>
                             PHƯƠNG ÁN {activeBranchKey}
                           </span>
-                          <h5 className="text-xs sm:text-sm font-bold text-white">
+                          <h5 className="text-xs sm:text-sm font-bold text-white font-sans">
                             {currentBranchData.text}
                           </h5>
                         </div>
@@ -1035,11 +1044,11 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
                       {/* 1. Theatrical Follow-up Scene */}
                       <div className="space-y-1.5">
-                        <span className="text-[11px] font-mono uppercase tracking-wider font-bold flex items-center gap-1.5">
-                          <Theater className="w-3.5 h-3.5 text-purple-400" />
+                        <span className="text-[11px] font-sans uppercase tracking-wider font-bold flex items-center gap-1.5">
+                          <Theater className="w-3.5 h-3.5 text-theme-accent" />
                           {!currentBranchData.isOptimal ? (
                             <span className="text-rose-300">
-                              Kịch Bản Lời Thoại Diễn Biến Khi Thí Sinh Chọn Phương Án Sai / Chưa Tối Ưu Này ({activeBranchKey}):
+                              Kịch Bản Lời Thoại Diễn Biến Khi Thí Sinh Chọn Phương Án Sai / Chưa Tối Ưu ({activeBranchKey}):
                             </span>
                           ) : (
                             <span className="text-emerald-300">
@@ -1047,10 +1056,10 @@ export const InteractiveScenarioEditor: React.FC = () => {
                             </span>
                           )}
                         </span>
-                        <div className={`p-3.5 rounded-[4px] border font-mono text-xs whitespace-pre-line leading-relaxed pl-3 border-l-4 ${
-                          !currentBranchData.isOptimal 
-                            ? 'bg-rose-950/20 border-rose-500/30 border-l-rose-500 text-rose-100'
-                            : 'bg-emerald-950/20 border-emerald-500/30 border-l-emerald-500 text-emerald-100'
+                        <div className={`p-3.5 rounded-[4px] border font-mono text-xs whitespace-pre-line leading-relaxed ${
+                          !currentBranchData.isOptimal
+                            ? 'bg-rose-950/20 border-rose-500/35 text-rose-100'
+                            : 'bg-emerald-950/20 border-emerald-500/35 text-emerald-100'
                         }`}>
                           {currentBranchData.reactionScript}
                         </div>
@@ -1059,14 +1068,14 @@ export const InteractiveScenarioEditor: React.FC = () => {
                       {/* 2. Consequence & Feedback Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         {/* Digital Consequence */}
-                        <div className={`p-3 rounded-[4px] border text-xs space-y-1 ${
-                          currentBranchData.isOptimal 
-                            ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200' 
+                        <div className={`p-3 rounded-[4px] border text-xs font-sans space-y-1 ${
+                          currentBranchData.isOptimal
+                            ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
                             : currentBranchData.statusType === 'DANGER'
                               ? 'bg-rose-950/20 border-rose-500/30 text-rose-200'
                               : 'bg-amber-950/20 border-amber-500/30 text-amber-200'
                         }`}>
-                          <span className="font-mono font-bold block flex items-center gap-1 text-[11px]">
+                          <span className="font-bold flex items-center gap-1 text-[11px]">
                             <AlertTriangle className="w-3 h-3" />
                             Hệ Quả Thực Tế Trong Không Gian Số:
                           </span>
@@ -1076,12 +1085,12 @@ export const InteractiveScenarioEditor: React.FC = () => {
                         </div>
 
                         {/* Pedagogical Feedback */}
-                        <div className="p-3 bg-white/5 border border-white/10 rounded-[4px] text-xs space-y-1 text-white/90">
-                          <span className="font-mono font-bold text-sky-300 block flex items-center gap-1 text-[11px]">
+                        <div className="p-3 bg-[#0D0420] border border-white/10 rounded-[4px] text-xs font-sans space-y-1 text-white/90">
+                          <span className="font-bold text-sky-300 flex items-center gap-1 text-[11px]">
                             <Scale className="w-3 h-3 text-sky-400" />
-                            Nhận Xét Sư Phạm & Căn Cứ Chuyên Môn:
+                            Nhận Xét Sư Phạm &amp; Căn Cứ Chuyên Môn:
                           </span>
-                          <p className="leading-relaxed text-white/75">
+                          <p className="leading-relaxed text-[#E5DBF7]">
                             {currentBranchData.feedback}
                           </p>
                         </div>
@@ -1089,17 +1098,17 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
                       {/* 3. Stage Counter-Script for Wrong/Sub-optimal Choice */}
                       {formState.subOptimalScript && !currentBranchData.isOptimal && (
-                        <div className="p-3.5 bg-gradient-to-r from-amber-950/30 via-rose-950/20 to-purple-950/20 border border-amber-500/40 rounded-[4px] space-y-2 mt-2 animate-fadeIn">
-                          <div className="flex items-center justify-between pb-1 border-b border-amber-500/20">
-                            <span className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
+                        <div className="p-3.5 bg-[#190839] border border-amber-500/35 rounded-[4px] space-y-2 mt-2 animate-fadeIn">
+                          <div className="flex items-center justify-between pb-1 border-b border-amber-500/20 gap-2 flex-wrap">
+                            <span className="text-xs font-sans font-bold text-amber-300 flex items-center gap-1.5">
                               <Megaphone className="w-3.5 h-3.5 text-amber-400" />
-                              Kịch Bản Ứng Biến Sân Khấu Khi Thí Sinh Chọn Sai / Chưa Tối Ưu (MC & Cố Vấn):
+                              Kịch Bản Ứng Biến Sân Khấu Khi Thí Sinh Chọn Sai / Chưa Tối Ưu (MC &amp; Cố Vấn):
                             </span>
-                            <span className="text-[10px] font-mono text-amber-200/90 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/30 font-bold">
+                            <span className="text-[10px] font-sans text-amber-200 bg-amber-500/15 px-2 py-0.5 rounded-[4px] border border-amber-500/30 font-semibold">
                               Can thiệp sư phạm
                             </span>
                           </div>
-                          <div className="font-mono text-xs text-amber-100 whitespace-pre-line leading-relaxed bg-black/40 p-2.5 rounded border border-amber-500/20 pl-3 border-l-2 border-amber-400">
+                          <div className="font-mono text-xs text-amber-100 whitespace-pre-line leading-relaxed bg-[#0D0420] p-2.5 rounded-[4px] border border-amber-500/25">
                             {formState.subOptimalScript}
                           </div>
                         </div>
@@ -1123,44 +1132,44 @@ export const InteractiveScenarioEditor: React.FC = () => {
                           const isWrong = !br.isOptimal;
 
                           return (
-                            <div 
-                              key={k} 
-                              className={`p-3.5 rounded-[4px] border bg-black/50 space-y-2.5 ${
-                                br.isOptimal 
-                                  ? 'border-emerald-500/50 bg-emerald-950/15' 
+                            <div
+                              key={k}
+                              className={`p-3.5 rounded-[6px] border space-y-2.5 ${
+                                br.isOptimal
+                                  ? 'border-emerald-500/45 bg-emerald-950/15'
                                   : br.statusType === 'DANGER'
                                     ? 'border-rose-500/40 bg-rose-950/15'
-                                    : 'border-white/15'
+                                    : 'border-white/12 bg-[#160A2A]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/10">
-                                <span className="text-xs font-mono font-bold text-white flex items-center gap-1.5">
-                                  <span className={`w-5 h-5 rounded text-white flex items-center justify-center text-[11px] font-bold ${
-                                    br.isOptimal ? 'bg-emerald-600' : 'bg-purple-600'
+                                <span className="text-xs font-sans font-bold text-white flex items-center gap-1.5">
+                                  <span className={`w-5 h-5 rounded-[4px] flex items-center justify-center font-mono text-[11px] font-bold ${
+                                    br.isOptimal ? 'bg-emerald-500 text-slate-950' : 'bg-theme-accent text-[#190839]'
                                   }`}>
                                     {k}
                                   </span>
-                                  {br.isOptimal ? '🌟 Tối Ưu (Đúng)' : br.statusType === 'DANGER' ? '⛔ Nguy Hiểm (Sai)' : '⚠️ Rủi Ro (Chưa tối ưu)'}
+                                  {br.isOptimal ? 'Tối Ưu (Đúng)' : br.statusType === 'DANGER' ? 'Nguy Hiểm (Sai)' : 'Rủi Ro (Chưa tối ưu)'}
                                 </span>
-                                <span className="text-[10px] font-mono text-white/40">Nhánh {k}</span>
+                                <span className="text-[11px] font-mono text-[#B6A6D8]">Nhánh {k}</span>
                               </div>
 
-                              <p className="text-xs font-bold text-white leading-snug">
+                              <p className="text-xs font-bold text-white leading-snug font-sans">
                                 {br.text}
                               </p>
 
-                              <div className={`p-2.5 rounded border font-mono text-[11px] whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto custom-scrollbar ${
-                                isWrong 
-                                  ? 'bg-rose-950/20 border-rose-500/20 text-rose-100'
-                                  : 'bg-emerald-950/20 border-emerald-500/20 text-emerald-100'
+                              <div className={`p-2.5 rounded-[4px] border font-mono text-[11px] whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto custom-scrollbar ${
+                                isWrong
+                                  ? 'bg-rose-950/20 border-rose-500/25 text-rose-100'
+                                  : 'bg-emerald-950/20 border-emerald-500/25 text-emerald-100'
                               }`}>
-                                <div className="text-[10px] font-bold uppercase mb-1 opacity-70">
-                                  {isWrong ? '🎭 Kịch bản diễn biến sai:' : '🌟 Kịch bản diễn biến đúng:'}
+                                <div className="text-[10px] font-sans font-bold uppercase mb-1 opacity-75">
+                                  {isWrong ? 'Kịch bản diễn biến sai:' : 'Kịch bản diễn biến đúng:'}
                                 </div>
                                 {br.reactionScript}
                               </div>
 
-                              <div className="text-[11px] text-white/70 space-y-1">
+                              <div className="text-[11px] text-[#E5DBF7] font-sans space-y-1">
                                 <div><strong className="text-amber-300">Hệ quả:</strong> {br.consequence}</div>
                                 <div><strong className="text-sky-300">Nhận xét:</strong> {br.feedback}</div>
                               </div>
@@ -1171,17 +1180,17 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
                       {/* Stage Counter-Script in Grid View */}
                       {formState.subOptimalScript && (
-                        <div className="p-3.5 bg-gradient-to-r from-amber-950/25 via-rose-950/20 to-purple-950/20 border border-amber-500/35 rounded-[4px] space-y-2">
-                          <div className="flex items-center justify-between pb-1 border-b border-amber-500/20">
-                            <span className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
+                        <div className="p-3.5 bg-[#190839] border border-amber-500/35 rounded-[4px] space-y-2">
+                          <div className="flex items-center justify-between pb-1 border-b border-amber-500/20 gap-2 flex-wrap">
+                            <span className="text-xs font-sans font-bold text-amber-300 flex items-center gap-1.5">
                               <Megaphone className="w-3.5 h-3.5 text-amber-400" />
-                              Kịch Bản Ứng Biến Chung Khi Chọn Phương Án Sai / Chưa Tối Ưu (MC & Ban Cố Vấn):
+                              Kịch Bản Ứng Biến Chung Khi Chọn Phương Án Sai / Chưa Tối Ưu (MC &amp; Ban Cố Vấn):
                             </span>
-                            <span className="text-[10px] font-mono text-amber-200/90 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/30">
+                            <span className="text-[10px] font-sans text-amber-200 bg-amber-500/15 px-2 py-0.5 rounded-[4px] border border-amber-500/30">
                               Định hướng toàn trường
                             </span>
                           </div>
-                          <div className="font-mono text-xs text-amber-100 whitespace-pre-line leading-relaxed bg-black/50 p-2.5 rounded border border-amber-500/20 pl-3 border-l-2 border-amber-400">
+                          <div className="font-mono text-xs text-amber-100 whitespace-pre-line leading-relaxed bg-[#0D0420] p-2.5 rounded-[4px] border border-amber-500/25">
                             {formState.subOptimalScript}
                           </div>
                         </div>
@@ -1210,7 +1219,7 @@ export const InteractiveScenarioEditor: React.FC = () => {
 
                 {/* Legal basis footer */}
                 {formState.legalBasis && (
-                  <div className="p-2.5 bg-emerald-950/20 border border-emerald-500/30 rounded-[4px] text-xs text-emerald-300 flex items-center gap-2">
+                  <div className="p-2.5 bg-emerald-950/20 border border-emerald-500/30 rounded-[4px] text-xs font-sans text-emerald-300 flex items-center gap-2">
                     <Scale className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>Căn cứ pháp lý: <strong>{formState.legalBasis}</strong></span>
                   </div>
@@ -1220,6 +1229,17 @@ export const InteractiveScenarioEditor: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(scenarioToDeleteId)}
+        onClose={() => setScenarioToDeleteId(null)}
+        onConfirm={handleConfirmDeleteScenario}
+        tone="danger"
+        title="Xác nhận xóa kịch bản tương tác"
+        description={`Bạn có chắc chắn muốn xóa kịch bản "${scenarios.find(s => s.id === scenarioToDeleteId)?.title || scenarioToDeleteId || ''}" khỏi ngân hàng kịch bản?`}
+        confirmLabel="Xóa kịch bản"
+        cancelLabel="Hủy"
+      />
     </div>
   );
 };

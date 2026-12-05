@@ -59,6 +59,7 @@ interface AIQuestionStudioProps {
   onQuestionCreated?: () => void;
   onEditQuestion?: (q: QuestionItem) => void;
   onOpenGeminiStudio?: (tab?: 'CHAT' | 'ANTIGRAVITY' | 'DEEP_RESEARCH' | 'IMAGE' | 'VIDEO') => void;
+  onOpenAuthoringSuite?: () => void;
 }
 
 const AI_KEYWORD_SUGGESTIONS: Record<string, string[]> = {
@@ -107,7 +108,7 @@ const COGNITIVE_PILLS: { level: CognitiveLevel; short: string; label: string; ac
   { level: 'VAN_DUNG_CAO', short: 'VDC', label: 'VD Cao', activeClass: 'bg-rose-500 text-white font-bold border-rose-400 shadow-sm', badgeClass: 'text-rose-300' },
 ];
 
-export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCreated, onEditQuestion, onOpenGeminiStudio }) => {
+export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCreated, onEditQuestion, onOpenGeminiStudio, onOpenAuthoringSuite }) => {
   const documents = questionBankManager.getDocuments();
 
   const [stage, setStage] = useState<CompetitionStage>('BAN_KET_1');
@@ -358,7 +359,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 TT 02/2025/TT-BGDĐT
               </span>
             </div>
-            <p className="text-[11px] text-[#B6A6D8] font-mono">
+            <p className="text-[11px] text-[#B6A6D8] font-sans">
               Biên soạn câu hỏi phân hóa cao & Trò chuyện cố vấn chuyên sâu cùng Trợ lý AI BTI
             </p>
           </div>
@@ -366,7 +367,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
         {/* Tab Mode Switcher: Studio Generator vs Chat NotebookLM Grounded */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center p-0.5 rounded-[6px] bg-black/40 border border-white/12">
+          <div className="flex items-center p-0.5 rounded-[6px] bg-[#0D0420] border border-white/12">
             <button
               type="button"
               onClick={() => {
@@ -374,7 +375,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 soundFx.playClick();
                 setStudioMode('GENERATOR');
               }}
-              className={`fluent-subtab-btn text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`fluent-subtab-btn text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                 studioMode === 'GENERATOR'
                   ? 'fluent-btn-primary shadow-md'
                   : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -391,7 +392,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 soundFx.playClick();
                 setStudioMode('CHAT');
               }}
-              className={`fluent-subtab-btn text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`fluent-subtab-btn text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                 studioMode === 'CHAT'
                   ? 'fluent-btn-primary shadow-md'
                   : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -411,12 +412,28 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 soundFx.playClick();
                 setShowBulkGeneratorModal(true);
               }}
-              className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm hover:border-sky-400/50"
+              className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer hover:border-sky-400/50"
               title="Mở hộp thoại Sinh câu hỏi hàng loạt tự động bằng Agent Antigravity"
             >
               <Zap className="w-3.5 h-3.5 text-sky-300 fill-current" />
               <span>Sinh Hàng Loạt (Antigravity)</span>
             </button>
+
+            {onOpenAuthoringSuite && (
+              <button
+                type="button"
+                onClick={() => {
+                  vibrateTap();
+                  soundFx.playClick();
+                  onOpenAuthoringSuite();
+                }}
+                className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-amber-200 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer hover:border-amber-400/50"
+                title="Mở AutoPilot Soạn Đề Toàn Diện 1-Click"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>AutoPilot Soạn Đề</span>
+              </button>
+            )}
 
             {onOpenGeminiStudio && (
               <>
@@ -427,7 +444,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                     soundFx.playClick();
                     setStudioMode('CHAT');
                   }}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-purple-200 text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-purple-400/50"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-purple-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-purple-400/50"
                   title="Mở Chat NotebookLM tra cứu căn cứ pháp lý & trích dẫn điều khoản"
                 >
                   <BookOpen className="w-3 h-3 text-amber-300" />
@@ -437,7 +454,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 <button
                   type="button"
                   onClick={() => onOpenGeminiStudio('ANTIGRAVITY')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-sky-400/50"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-sky-400/50"
                   title="Thẩm định mã nguồn & thuật toán trong Remote Sandbox với Agent Antigravity"
                 >
                   <Terminal className="w-3 h-3 text-sky-400" />
@@ -447,7 +464,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 <button
                   type="button"
                   onClick={() => onOpenGeminiStudio('DEEP_RESEARCH')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-emerald-200 text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-emerald-400/50"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-emerald-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-emerald-400/50"
                   title="Khảo cứu học thuật & đối sánh pháp quy Thông tư 02 với Agent Deep Research Pro"
                 >
                   <Compass className="w-3 h-3 text-emerald-400" />
@@ -457,7 +474,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 <button
                   type="button"
                   onClick={() => onOpenGeminiStudio('IMAGE')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-theme-accent text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-theme-accent/50"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-theme-accent text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-theme-accent/50"
                   title="Tạo ảnh minh họa câu hỏi với Gemini Flash Image"
                 >
                   <ImageIcon className="w-3 h-3 text-theme-accent" />
@@ -467,7 +484,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 <button
                   type="button"
                   onClick={() => onOpenGeminiStudio('VIDEO')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-cyan-200 text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-cyan-400/50"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-cyan-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-cyan-400/50"
                   title="Tạo video minh họa với Veo 3.1"
                 >
                   <Film className="w-3 h-3 text-cyan-300" />
@@ -492,7 +509,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
           <div className="fluent-card p-3.5 sm:p-4 rounded-[6px] space-y-3">
             {/* Group Header */}
             <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs">
-              <span className="font-bold text-white font-mono uppercase tracking-wider flex items-center gap-1.5">
+              <span className="font-bold text-white font-sans flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-theme-accent" />
                 Cấu Hình Khảo Thí &amp; Ma Trận
               </span>
@@ -502,7 +519,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
             {/* Row 1: Giai đoạn & Vòng thi (2 cols) */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-mono text-white/70 mb-1 font-semibold">
+                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
                   1. Giai đoạn:
                 </label>
                 <select
@@ -519,12 +536,12 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-sky-300 mb-1 font-semibold">
+                <label className="block text-[11px] font-sans text-sky-300 mb-1 font-semibold">
                   2. Phần thi / Vòng:
                 </label>
                 {stage === 'VONG_LOAI' ? (
-                  <div className="fluent-box-nested px-2 py-1.5 text-xs text-sky-300 font-mono truncate font-medium">
-                    Chuẩn 28 câu
+                  <div className="fluent-box-nested px-2 py-1.5 text-xs text-sky-300 font-sans truncate font-medium">
+                    Chuẩn <span className="font-mono tabular-nums">28</span> câu
                   </div>
                 ) : (
                   <select
@@ -545,14 +562,14 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
             {/* Row 2: Dạng đề thi & Rule summary strip */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-mono text-amber-300 font-semibold">
+                <label className="text-[11px] font-sans text-amber-300 font-semibold">
                   3. Dạng câu hỏi / Thể thức:
                 </label>
                 {currentFormatMeta && (
                   <button
                     type="button"
                     onClick={() => setShowRuleDetails(!showRuleDetails)}
-                    className="text-[10px] text-amber-300/80 hover:text-amber-200 underline font-mono cursor-pointer flex items-center gap-0.5"
+                    className="text-[10.5px] text-amber-300/80 hover:text-amber-200 underline font-sans cursor-pointer flex items-center gap-0.5"
                   >
                     <span>{showRuleDetails ? 'Ẩn luật' : 'Xem luật'}</span>
                     {showRuleDetails ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
@@ -574,15 +591,15 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
               {/* Compact Format Rules Pill Strip */}
               {currentFormatMeta && (
                 <div className="mt-1.5 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#B6A6D8] flex-wrap">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono tabular-nums text-[#B6A6D8] flex-wrap">
                     <span className="fluent-badge text-sky-300">
-                      ⏱️ {currentFormatMeta.defaultTimeLimit}s
+                      {currentFormatMeta.defaultTimeLimit}s
                     </span>
-                    <span className="fluent-badge text-amber-300">
-                      ⭐ {currentFormatMeta.defaultPoints} điểm
+                    <span className="fluent-badge text-amber-300 font-sans">
+                      <span className="font-mono tabular-nums">{currentFormatMeta.defaultPoints}</span> điểm
                     </span>
-                    <span className="fluent-badge text-rose-300 truncate max-w-[180px]">
-                      📝 {currentFormatMeta.ruleSection}
+                    <span className="fluent-badge text-rose-300 font-sans truncate max-w-[180px]">
+                      {currentFormatMeta.ruleSection}
                     </span>
                   </div>
 
@@ -599,7 +616,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
             {/* Row 3: Miền Năng Lực & Năng Lực Thành Phần (2 cols) */}
             <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/5">
               <div>
-                <label className="block text-[11px] font-mono text-white/70 mb-1 font-semibold">
+                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
                   4. Miền năng lực (TT 02):
                 </label>
                 <select
@@ -616,7 +633,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-white/70 mb-1 font-semibold">
+                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
                   5. Năng lực thành phần:
                 </label>
                 <select
@@ -635,7 +652,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
             {/* Row 4: Mức Độ Nhận Thức (4-Pill Segmented Buttons) */}
             <div>
-              <label className="block text-[11px] font-mono text-white/70 mb-1.5 font-semibold">
+              <label className="block text-[11px] font-sans text-white/75 mb-1.5 font-semibold">
                 6. Mức độ nhận thức (Độ khó):
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -650,15 +667,15 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                         soundFx.playClick();
                         setCognitiveLevel(p.level);
                       }}
-                      className={`fluent-subtab-btn py-1.5 px-1 rounded-[4px] border text-center transition cursor-pointer text-xs font-mono select-none flex-col justify-center ${
+                      className={`fluent-subtab-btn py-1.5 px-1 rounded-[4px] border text-center transition cursor-pointer text-xs select-none flex-col justify-center ${
                         isSelected
                           ? p.activeClass
                           : 'fluent-box-nested text-white/70 hover:text-white hover:border-white/20'
                       }`}
                       title={p.label}
                     >
-                      <span className="block font-bold">{p.short}</span>
-                      <span className="text-[9px] block opacity-80 truncate">{p.label}</span>
+                      <span className="block font-mono font-bold">{p.short}</span>
+                      <span className="text-[9.5px] font-sans block opacity-85 truncate">{p.label}</span>
                     </button>
                   );
                 })}
@@ -667,13 +684,13 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
             {/* Row 5: Văn Bản Pháp Lý Tham Chiếu */}
             <div>
-              <label className="block text-[11px] font-mono text-white/70 mb-1 font-semibold flex items-center justify-between">
+              <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold flex items-center justify-between">
                 <span className="flex items-center gap-1">
                   <Scale className="w-3 h-3 text-emerald-400" />
                   <span>7. Căn cứ văn bản pháp lý:</span>
                 </span>
                 <span className="fluent-badge fluent-badge-success text-[10px]">
-                  {documents.length} văn bản
+                  <span className="font-mono tabular-nums mr-1">{documents.length}</span> văn bản
                 </span>
               </label>
               <select
@@ -692,7 +709,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
             {/* Row 6: Chủ Đề / Gợi Ý Prompt */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-mono text-white/70 font-semibold">
+                <label className="text-[11px] font-sans text-white/75 font-semibold">
                   8. Gợi ý chủ đề / Tình huống thực tế:
                 </label>
                 <button
@@ -704,7 +721,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                     const randomKeyword = suggestions[Math.floor(Math.random() * suggestions.length)];
                     setTopicPrompt(randomKeyword);
                   }}
-                  className="fluent-btn-secondary text-[10px] text-amber-300 hover:text-amber-200 font-mono flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer transition"
+                  className="fluent-btn-secondary text-[10.5px] text-amber-300 hover:text-amber-200 font-sans flex items-center gap-1 px-2 py-0.5 rounded-[4px] cursor-pointer transition"
                 >
                   <Lightbulb className="w-3 h-3 text-amber-300" />
                   <span>Gợi ý ngẫu nhiên</span>
@@ -716,7 +733,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 onChange={e => setTopicPrompt(e.target.value)}
                 rows={2}
                 placeholder="Nhập tình huống, công nghệ thực tế, hoặc gợi ý cụ thể..."
-                className="fluent-input fluent-textarea w-full p-2 text-xs text-white placeholder-white/30 focus:outline-none leading-relaxed"
+                className="fluent-input fluent-textarea w-full p-2 text-xs text-white placeholder-white/30 focus:outline-none leading-relaxed font-sans"
               />
 
               {/* Keyword Chips */}
@@ -729,7 +746,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                       vibrateTap();
                       setTopicPrompt(keyword);
                     }}
-                    className="fluent-badge text-sky-200 hover:text-white hover:border-sky-400/50 transition cursor-pointer truncate max-w-full text-left"
+                    className="fluent-badge text-sky-200 hover:text-white hover:border-sky-400/50 transition cursor-pointer truncate max-w-full text-left font-sans"
                     title={keyword}
                   >
                     #{keyword}
@@ -745,14 +762,14 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                   type="checkbox"
                   checked={useSearchGrounding}
                   onChange={e => setUseSearchGrounding(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded border-emerald-500 bg-black text-emerald-500 focus:ring-emerald-400 accent-emerald-500 cursor-pointer"
+                  className="w-3.5 h-3.5 rounded-[2px] border-emerald-500 bg-black text-emerald-500 focus:ring-emerald-400 accent-emerald-500 cursor-pointer"
                 />
-                <span className="flex items-center gap-1.5 font-mono text-[11px]">
+                <span className="flex items-center gap-1.5 font-sans text-[11px]">
                   <Globe className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Tra cứu Google Search Grounding</span>
                 </span>
               </label>
-              <span className="fluent-badge fluent-badge-success text-[9.5px]">
+              <span className="fluent-badge fluent-badge-success text-[9.5px] font-mono">
                 Web 2026
               </span>
             </div>
@@ -777,7 +794,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 type="button"
                 onClick={handleGenerate}
                 disabled={isGenerating}
-                className="fluent-btn-primary flex-1 py-2 px-3 text-xs font-bold uppercase tracking-wider font-mono flex items-center justify-center gap-2 shadow-lg transition disabled:opacity-50 cursor-pointer"
+                className="fluent-btn-primary flex-1 py-2 px-3 text-xs font-bold font-sans flex items-center justify-center gap-2 shadow-lg transition disabled:opacity-50 cursor-pointer"
               >
                 {isGenerating ? (
                   <>
@@ -799,18 +816,18 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
         <div className="lg:col-span-7 space-y-3">
           {/* Header Row */}
           <div className="flex items-center justify-between pb-1">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+            <h3 className="text-xs font-bold text-white font-sans flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-emerald-400" />
-              Kết Quả AI Soạn Thảo ({generatedQuestions.length})
+              <span>Kết Quả AI Soạn Thảo (<span className="font-mono tabular-nums">{generatedQuestions.length}</span>)</span>
             </h3>
             {generatedQuestions.length > 0 && (
               <button
                 type="button"
                 onClick={handleSaveAll}
-                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold font-mono rounded-[4px] transition flex items-center gap-1.5 shadow-md shadow-emerald-950/40 cursor-pointer"
+                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold font-sans rounded-[4px] transition flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <CheckCircle2 className="w-3 h-3" />
-                Lưu Tất Cả ({generatedQuestions.length - savedIds.size})
+                <span>Lưu Tất Cả (<span className="font-mono tabular-nums">{generatedQuestions.length - savedIds.size}</span>)</span>
               </button>
             )}
           </div>
@@ -830,9 +847,9 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
           {groundingSources.length > 0 && (
             <div className="fluent-card p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-[4px] space-y-1.5 animate-fadeIn">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-emerald-300 flex items-center gap-1.5 font-mono text-[11px]">
+                <span className="font-bold text-emerald-300 flex items-center gap-1.5 font-sans text-[11px]">
                   <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                  Nguồn Trích Dẫn Thực Tế ({groundingSources.length}):
+                  <span>Nguồn Trích Dẫn Thực Tế (<span className="font-mono tabular-nums">{groundingSources.length}</span>):</span>
                 </span>
                 {searchQueries.length > 0 && (
                   <span className="text-[10px] text-white/50 font-mono truncate max-w-xs">
@@ -870,12 +887,12 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
           {/* Empty State */}
           {!isGenerating && generatedQuestions.length === 0 && !errorMsg && (
-            <div className="fluent-card p-8 rounded-[6px] border border-white/10 text-center space-y-2 bg-[#190839]">
-              <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-theme-accent">
+            <div className="fluent-card p-8 rounded-[6px] border border-white/10 text-center space-y-2 bg-[#160A2A]">
+              <div className="w-10 h-10 rounded-[6px] bg-white/5 border border-white/12 flex items-center justify-center mx-auto text-theme-accent">
                 <Sparkles className="w-5 h-5 text-theme-accent" />
               </div>
               <p className="text-xs font-bold text-white font-sans">Chưa có câu hỏi nào được sinh</p>
-              <p className="text-[11px] text-white/50 max-w-md mx-auto font-sans">
+              <p className="text-[11px] text-white/55 max-w-md mx-auto font-sans">
                 Chọn giai đoạn thi, miền năng lực số và bấm &quot;Khởi Tạo Bằng AI&quot; để trợ lý tự động biên soạn câu hỏi chuẩn xác kèm căn cứ pháp lý.
               </p>
             </div>
@@ -891,25 +908,25 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
               <div 
                 key={idx} 
                 className={`fluent-question-box p-3.5 sm:p-4 rounded-[6px] transition-all space-y-2.5 ${
-                  isSaved ? 'ring-2 ring-emerald-500/50' : ''
+                  isSaved ? 'border-emerald-500/50 bg-emerald-950/15' : ''
                 }`}
               >
                 {/* Header Meta */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                   <div className="flex items-center flex-wrap gap-1.5">
-                    <span className="fluent-badge fluent-badge-accent text-[11px] font-bold">
+                    <span className="fluent-badge fluent-badge-accent text-[11px] font-mono tabular-nums font-bold">
                       #{idx + 1}
                     </span>
-                    <span className="fluent-badge text-purple-300">
+                    <span className="fluent-badge text-purple-300 font-sans">
                       {q.cognitiveLevel || cognitiveLevel}
                     </span>
                     {q.mediaType && q.mediaType !== 'NONE' && (
-                      <span className="fluent-badge text-pink-300 flex items-center gap-1">
+                      <span className="fluent-badge text-pink-300 flex items-center gap-1 font-mono">
                         <ImageIcon className="w-2.5 h-2.5" /> {q.mediaType}
                       </span>
                     )}
                     {q.tags && q.tags.map((tag: string, i: number) => (
-                      <span key={i} className="fluent-badge text-amber-300/90">
+                      <span key={i} className="fluent-badge text-amber-300/90 font-sans">
                         #{tag}
                       </span>
                     ))}
@@ -921,7 +938,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                       type="button"
                       onClick={() => handleAuditQuestion(q, idx)}
                       disabled={isAuditing}
-                      className="fluent-btn-secondary px-2.5 py-1 text-[10.5px] font-mono font-bold text-amber-300 flex items-center gap-1 transition cursor-pointer"
+                      className="fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans font-semibold text-amber-300 flex items-center gap-1 transition cursor-pointer"
                       title="Chấm điểm thẩm định hội đồng khảo thí"
                     >
                       {isAuditing ? <RefreshCw className="w-3 h-3 animate-spin" /> : <ShieldCheck className="w-3 h-3 text-amber-400" />}
@@ -932,7 +949,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                       type="button"
                       onClick={() => handleEditBeforeSave(q, idx)}
                       disabled={isSaved}
-                      className={`fluent-btn-secondary px-2.5 py-1 text-[10.5px] font-mono font-bold flex items-center gap-1 transition cursor-pointer ${
+                      className={`fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans font-semibold flex items-center gap-1 transition cursor-pointer ${
                         isSaved ? 'opacity-60 cursor-not-allowed text-purple-300' : 'text-white'
                       }`}
                       title="Mở trình soạn thảo chi tiết trước khi lưu"
@@ -945,7 +962,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                       type="button"
                       onClick={() => handleSaveToBank(q, idx)}
                       disabled={isSaved}
-                      className={`fluent-btn-primary px-3 py-1 text-[10.5px] font-mono font-bold flex items-center gap-1 transition cursor-pointer ${
+                      className={`fluent-btn-primary px-3 py-1 text-[11px] font-sans font-bold flex items-center gap-1 transition cursor-pointer ${
                         isSaved ? 'opacity-70 cursor-not-allowed' : 'shadow-sm'
                       }`}
                     >
@@ -957,20 +974,20 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
                 {/* Obstacle Info if VCNV */}
                 {q.obstacleInfo && (
-                  <div className="fluent-box-nested p-2.5 rounded-[4px] text-xs space-y-0.5 font-mono border-amber-500/20">
+                  <div className="fluent-box-nested p-2.5 rounded-[4px] text-xs space-y-0.5 font-sans border-amber-500/20">
                     <div className="flex items-center gap-1.5 text-amber-300 font-bold mb-0.5">
                       <Target className="w-3 h-3" />
                       <span>Thông tin Vượt Chướng Ngại Vật</span>
                     </div>
                     <p className="text-white/80">
-                      Hàng ngang: <strong className="text-white">{q.obstacleInfo.rowNumber}</strong> ({q.obstacleInfo.rowLength} ký tự)
+                      Hàng ngang: <strong className="text-white font-mono tabular-nums">{q.obstacleInfo.rowNumber}</strong> (<span className="font-mono tabular-nums">{q.obstacleInfo.rowLength}</span> ký tự)
                     </p>
                     <p className="text-white/70">Gợi ý: {q.obstacleInfo.clueText}</p>
                   </div>
                 )}
 
                 {/* Question Text */}
-                <p className="text-sm font-semibold text-white leading-relaxed">
+                <p className="text-sm font-semibold font-sans text-white leading-relaxed">
                   {q.questionText}
                 </p>
 
@@ -991,7 +1008,7 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                           }`}>
                             {optKey}
                           </span>
-                          <span className="leading-snug text-white/90">{String(optText)}</span>
+                          <span className="leading-snug text-white/90 font-sans">{String(optText)}</span>
                         </div>
                       );
                     })}
@@ -999,18 +1016,18 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 )}
 
                 {/* Answer, Explanation & Legal Reference */}
-                <div className="fluent-box-nested p-2.5 rounded-[4px] space-y-1.5 text-xs font-mono">
+                <div className="fluent-box-nested p-2.5 rounded-[4px] space-y-1.5 text-xs font-sans">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-emerald-400 font-bold uppercase">Đáp án:</span>
-                    <span className="fluent-badge fluent-badge-success text-[11px] font-bold">
+                    <span className="text-[11px] text-emerald-400 font-bold">Đáp án:</span>
+                    <span className="fluent-badge fluent-badge-success text-[11px] font-mono font-bold">
                       {q.correctKey}
                     </span>
                   </div>
-                  <p className="text-white/75 text-[11px] leading-relaxed">
-                    <span className="font-semibold text-white/90">Giải thích:</span> {q.explanation}
+                  <p className="text-white/80 text-[11.5px] leading-relaxed">
+                    <span className="font-semibold text-white/95">Giải thích:</span> {q.explanation}
                   </p>
                   {q.legalReference && (
-                    <p className="text-amber-300/90 text-[10.5px] flex items-center gap-1 pt-1 border-t border-white/5">
+                    <p className="text-amber-300/90 text-[11px] flex items-center gap-1 pt-1 border-t border-white/5">
                       <Scale className="w-3 h-3 text-amber-400 shrink-0" />
                       <span>Căn cứ: <strong>{q.legalReference}</strong></span>
                     </p>
@@ -1019,27 +1036,27 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
 
                 {/* Audit Feedback Panel */}
                 {audit && (
-                  <div className="fluent-box-nested p-2.5 border-amber-500/40 rounded-[4px] space-y-1.5 text-xs animate-fadeIn font-mono">
+                  <div className="fluent-box-nested p-2.5 border-amber-500/40 rounded-[4px] space-y-1.5 text-xs animate-fadeIn font-sans">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-amber-300 flex items-center gap-1.5 text-[11px]">
                         <FileCheck2 className="w-3.5 h-3.5" />
                         Đánh Giá Thẩm Định Hội Đồng Khảo Thí:
                       </span>
-                      <span className="fluent-badge fluent-badge-success text-[11px] font-bold">
+                      <span className="fluent-badge fluent-badge-success text-[11px] font-mono tabular-nums font-bold">
                         {audit.qualityScore}/100 Điểm
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10.5px] text-white/80 pt-0.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-white/80 pt-0.5">
                       <div>
                         <span className="text-emerald-400 font-bold block">Ưu điểm:</span>
-                        <ul className="list-disc pl-4 space-y-0.5 text-white/70">
+                        <ul className="list-disc pl-4 space-y-0.5 text-white/75">
                           {audit.strengths?.map((s: string, i: number) => <li key={i}>{s}</li>)}
                         </ul>
                       </div>
                       <div>
                         <span className="text-rose-400 font-bold block">Lưu ý / Cải thiện:</span>
-                        <ul className="list-disc pl-4 space-y-0.5 text-white/70">
+                        <ul className="list-disc pl-4 space-y-0.5 text-white/75">
                           {audit.weaknesses?.map((w: string, i: number) => <li key={i}>{w}</li>)}
                         </ul>
                       </div>

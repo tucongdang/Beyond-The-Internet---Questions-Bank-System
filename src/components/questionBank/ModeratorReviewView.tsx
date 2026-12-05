@@ -56,6 +56,7 @@ import { QuestionQuickReviewModal } from './QuestionQuickReviewModal';
 import { QuestionQualityReviewModal } from './QuestionQualityReviewModal';
 import { questionReviewService, getStatusInfo } from '../../services/questionReviewService';
 import { HighlightedText } from '../../services/fullTextSearchService';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface ModeratorReviewViewProps {
   onEditQuestion: (question: QuestionItem) => void;
@@ -393,14 +394,14 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
         </div>
 
         {/* Status Tab Counters */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-4 mt-4 border-t border-white/10 font-mono text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-4 mt-4 border-t border-white/10 font-sans text-xs">
           {[
             {
               id: 'PENDING_REVIEW' as ApprovalStatus | 'ALL',
               label: 'Chờ Thẩm Định',
               count: stats.pending,
               icon: Clock,
-              activeCls: 'bg-amber-500 text-slate-950 font-bold border-amber-400 shadow-md ring-2 ring-amber-400/50',
+              activeCls: 'bg-amber-500 text-slate-950 font-bold border-amber-400 shadow-md',
               badgeCls: 'bg-amber-950 text-amber-200 border-amber-700',
               pillCls: 'text-amber-300 bg-amber-500/10 border-amber-500/30'
             },
@@ -409,7 +410,7 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
               label: 'Đã Phê Duyệt',
               count: stats.approved,
               icon: CheckCircle2,
-              activeCls: 'bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-md ring-2 ring-emerald-400/50',
+              activeCls: 'bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-md',
               badgeCls: 'bg-emerald-950 text-emerald-200 border-emerald-700',
               pillCls: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
             },
@@ -418,7 +419,7 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
               label: 'Từ Chối / Cần Sửa',
               count: stats.rejected,
               icon: XCircle,
-              activeCls: 'bg-rose-500 text-white font-bold border-rose-400 shadow-md ring-2 ring-rose-400/50',
+              activeCls: 'bg-rose-500 text-white font-bold border-rose-400 shadow-md',
               badgeCls: 'bg-rose-950 text-rose-200 border-rose-700',
               pillCls: 'text-rose-300 bg-rose-500/10 border-rose-500/30'
             },
@@ -427,9 +428,9 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
               label: 'Bản Thảo (Draft)',
               count: stats.draft,
               icon: FileEdit,
-              activeCls: 'bg-slate-400 text-slate-950 font-bold border-slate-300 shadow-md',
-              badgeCls: 'bg-slate-900 text-slate-200 border-slate-700',
-              pillCls: 'text-slate-300 bg-slate-500/10 border-slate-500/30'
+              activeCls: 'bg-[#E5DDF5] text-[#0D0420] font-bold border-white/40 shadow-md',
+              badgeCls: 'bg-[#14072B] text-[#E5DDF5] border-white/15',
+              pillCls: 'text-[#B6A6D8] bg-white/5 border-white/12'
             },
             {
               id: 'ALL' as ApprovalStatus | 'ALL',
@@ -462,7 +463,7 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? '' : 'opacity-70'}`} />
                   <span className="truncate">{tab.label}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold shrink-0 ${
+                <span className={`px-1.5 py-0.5 rounded-[3px] text-[11px] font-mono tabular-nums font-bold shrink-0 ${
                   isActive ? tab.badgeCls : tab.pillCls
                 }`}>
                   {tab.count}
@@ -645,8 +646,8 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
 
       {/* 3. Question List / Review Cards */}
       {filteredQuestions.length === 0 ? (
-        <div className="p-12 text-center bg-[#170836]/60 border border-white/10 rounded-[4px] space-y-3 font-mono">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center mx-auto">
+        <div className="p-12 text-center bg-[#14072B]/70 border border-white/12 rounded-[6px] space-y-3 font-sans">
+          <div className="w-12 h-12 rounded-[6px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center justify-center mx-auto">
             <CheckCheck className="w-6 h-6" />
           </div>
           <h3 className="text-white font-bold text-sm">
@@ -654,7 +655,7 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
               ? 'Tuyệt vời! Không còn câu hỏi nào đang chờ thẩm định.'
               : 'Không tìm thấy câu hỏi phù hợp với bộ lọc hiện tại.'}
           </h3>
-          <p className="text-white/50 text-xs max-w-md mx-auto">
+          <p className="text-[#B6A6D8] text-xs max-w-md mx-auto">
             {statusTab === 'PENDING_REVIEW' 
               ? 'Tất cả câu hỏi trong ngân hàng đã được duyệt hoặc xử lý. Bạn có thể xem các tab "Đã Phê Duyệt" hoặc "Tất Cả".'
               : 'Hãy thử thay đổi từ khóa tìm kiếm hoặc điều chỉnh các tiêu chí lọc.'}
@@ -673,10 +674,16 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
               <div
                 key={q.id}
                 className={`fluent-question-box transition-all space-y-3 ${
-                  q.approval_status === 'APPROVED' ? 'ring-1 ring-emerald-500/40' :
-                  q.approval_status === 'REJECTED' ? 'ring-1 ring-rose-500/40' :
-                  q.approval_status === 'PENDING_REVIEW' ? 'ring-1 ring-amber-500/40' : ''
-                } ${isSelected ? 'ring-2 ring-amber-400 bg-amber-950/20' : ''}`}
+                  isSelected
+                    ? 'border-theme-accent bg-theme-accent/10'
+                    : q.approval_status === 'APPROVED'
+                    ? 'border-emerald-500/35'
+                    : q.approval_status === 'REJECTED'
+                    ? 'border-rose-500/35'
+                    : q.approval_status === 'PENDING_REVIEW'
+                    ? 'border-amber-500/35'
+                    : ''
+                }`}
               >
                 {/* Top Question Header Bar */}
                 <div className="p-3 sm:p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -1104,113 +1111,17 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
       )}
 
       {/* 6. AI AUDIT RESULT MODAL */}
-      {auditModalData && (
-        <div className="fluent-dialog-overlay">
-          <div className="fluent-dialog w-full max-w-2xl flex flex-col max-h-[90vh]">
-            {/* Modal Header */}
-            <div className="fluent-dialog-header px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-400" />
-                <h3 className="text-white font-bold text-sm">
-                  Báo Cáo Thẩm Định Tự Động AI · BTI 2026 Audit
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAuditModalData(null)}
-                className="fluent-dialog-close-btn"
-                title="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-5 overflow-y-auto space-y-4 text-xs">
-              {/* Question summary */}
-              <div className="p-3 bg-black/40 rounded-[4px] border border-white/10">
-                <span className="text-white/50 text-[11px] block mb-1">Câu hỏi thẩm định:</span>
-                <p className="text-white">{auditModalData.question.question_text}</p>
-              </div>
-
-              {/* Recommendation & Score Card */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className={`p-3.5 rounded-[4px] border ${
-                  auditModalData.result.recommendation === 'APPROVED' ? 'bg-emerald-950/60 border-emerald-500 text-emerald-200' :
-                  auditModalData.result.recommendation === 'REJECTED' ? 'bg-rose-950/60 border-rose-500 text-rose-200' :
-                  'bg-amber-950/60 border-amber-500 text-amber-200'
-                }`}>
-                  <span className="text-[11px] opacity-75 block">Khuyến nghị từ AI:</span>
-                  <div className="text-base font-bold mt-1 flex items-center gap-2">
-                    {auditModalData.result.recommendation === 'APPROVED' && <span>Đề xuất Phê duyệt</span>}
-                    {auditModalData.result.recommendation === 'REJECTED' && <span>Đề xuất Từ chối</span>}
-                    {auditModalData.result.recommendation === 'NEEDS_REVISION' && <span>Cần chỉnh sửa lại</span>}
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-[4px] bg-black/50 border border-purple-500/40 text-purple-200">
-                  <span className="text-[11px] text-white/55 block">Điểm chất lượng khảo thí:</span>
-                  <div className="text-2xl font-bold font-mono tabular-nums text-amber-300 mt-0.5">
-                    {auditModalData.result.qualityScore} / 100
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary */}
-              <div className="p-3 bg-black/40 rounded-[4px] border border-white/10 space-y-1">
-                <span className="text-purple-300 font-bold block">Tổng quan đánh giá:</span>
-                <p className="text-slate-300 leading-relaxed">{auditModalData.result.summary}</p>
-              </div>
-
-              {/* Strengths & Weaknesses */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 bg-emerald-950/30 rounded-[4px] border border-emerald-500/30 space-y-1.5">
-                  <span className="text-emerald-300 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    Ưu điểm &amp; Điểm mạnh:
-                  </span>
-                  <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                    {auditModalData.result.strengths.map((s, idx) => (
-                      <li key={idx} className="leading-relaxed">{s}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="p-3 bg-rose-950/30 rounded-[4px] border border-rose-500/30 space-y-1.5">
-                  <span className="text-rose-300 font-bold flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                    Hạn chế &amp; Điểm cần cải thiện:
-                  </span>
-                  <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                    {auditModalData.result.weaknesses.map((w, idx) => (
-                      <li key={idx} className="leading-relaxed">{w}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Legal Check */}
-              <div className="p-3 bg-black/50 rounded-[4px] border border-amber-500/30 space-y-1">
-                <span className="text-amber-300 font-bold flex items-center gap-1">
-                  <Scale className="w-3.5 h-3.5" />
-                  Kiểm tra tính chuẩn xác pháp lý:
-                </span>
-                <p className="text-slate-300 leading-relaxed">
-                  {auditModalData.result.legalCheck?.notes || 'Đã kiểm tra căn cứ TT 02/2025 và NĐ 13/2023.'}
-                </p>
-              </div>
-
-              {/* Suggested Review Notes */}
-              <div className="p-3 bg-[#1e0b3c] rounded-[4px] border border-purple-500/40 space-y-2">
-                <span className="text-purple-300 font-bold block">Gợi ý nội dung ghi chú thẩm định:</span>
-                <p className="text-amber-200 bg-black/40 p-2.5 rounded-[4px] border border-white/10 leading-relaxed">
-                  {auditModalData.result.suggestedReviewNotes}
-                </p>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-[#14052e] border-t border-purple-500/30 flex items-center justify-between gap-3">
+      <ResponsiveModal
+        isOpen={Boolean(auditModalData)}
+        onClose={() => setAuditModalData(null)}
+        maxWidth="2xl"
+        title="Báo Cáo Thẩm Định Tự Động AI"
+        subtitle="Phân tích chất lượng khảo thí & đối soát pháp quy BTI 2026"
+        icon={<Sparkles className="w-4 h-4 text-[#0D0420]" />}
+        bodyClassName="space-y-4 font-sans text-xs"
+        footer={
+          auditModalData ? (
+            <div className="flex items-center justify-between gap-3 w-full">
               <button
                 type="button"
                 onClick={() => setAuditModalData(null)}
@@ -1228,49 +1139,112 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
                 <span>Áp Dụng Vào Review Notes</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          ) : null
+        }
+      >
+        {auditModalData && (
+          <>
+            {/* Question summary */}
+            <div className="p-3 bg-[#0D0420]/70 rounded-[4px] border border-white/12">
+              <span className="text-[#B6A6D8] text-[11px] block mb-1">Câu hỏi thẩm định:</span>
+              <p className="text-white leading-relaxed">{auditModalData.question.question_text}</p>
+            </div>
+
+            {/* Recommendation & Score Card */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={`p-3.5 rounded-[4px] border ${
+                auditModalData.result.recommendation === 'APPROVED' ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200' :
+                auditModalData.result.recommendation === 'REJECTED' ? 'bg-rose-950/60 border-rose-500/40 text-rose-200' :
+                'bg-amber-950/60 border-amber-500/40 text-amber-200'
+              }`}>
+                <span className="text-[11px] opacity-75 block">Khuyến nghị từ AI:</span>
+                <div className="text-base font-bold mt-1 flex items-center gap-2">
+                  {auditModalData.result.recommendation === 'APPROVED' && <span>Đề xuất Phê duyệt</span>}
+                  {auditModalData.result.recommendation === 'REJECTED' && <span>Đề xuất Từ chối</span>}
+                  {auditModalData.result.recommendation === 'NEEDS_REVISION' && <span>Cần chỉnh sửa lại</span>}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-[4px] bg-[#14072B] border border-theme-accent/35 text-purple-200">
+                <span className="text-[11px] text-[#B6A6D8] block">Điểm chất lượng khảo thí:</span>
+                <div className="text-2xl font-bold font-mono tabular-nums text-theme-accent mt-0.5">
+                  {auditModalData.result.qualityScore} / 100
+                </div>
+              </div>
+            </div>
+
+            {/* Summary */}
+            <div className="p-3 bg-[#0D0420]/70 rounded-[4px] border border-white/12 space-y-1">
+              <span className="text-theme-accent font-bold block">Tổng quan đánh giá:</span>
+              <p className="text-[#E5DDF5] leading-relaxed">{auditModalData.result.summary}</p>
+            </div>
+
+            {/* Strengths & Weaknesses */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-3 bg-emerald-950/30 rounded-[4px] border border-emerald-500/30 space-y-1.5">
+                <span className="text-emerald-300 font-bold flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  Ưu điểm &amp; Điểm mạnh:
+                </span>
+                <ul className="space-y-1 text-[#E5DDF5] list-disc list-inside">
+                  {auditModalData.result.strengths.map((s, idx) => (
+                    <li key={idx} className="leading-relaxed">{s}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="p-3 bg-rose-950/30 rounded-[4px] border border-rose-500/30 space-y-1.5">
+                <span className="text-rose-300 font-bold flex items-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                  Hạn chế &amp; Điểm cần cải thiện:
+                </span>
+                <ul className="space-y-1 text-[#E5DDF5] list-disc list-inside">
+                  {auditModalData.result.weaknesses.map((w, idx) => (
+                    <li key={idx} className="leading-relaxed">{w}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Legal Check */}
+            <div className="p-3 bg-[#0D0420]/70 rounded-[4px] border border-amber-500/30 space-y-1">
+              <span className="text-amber-300 font-bold flex items-center gap-1">
+                <Scale className="w-3.5 h-3.5" />
+                Kiểm tra tính chuẩn xác pháp lý:
+              </span>
+              <p className="text-[#E5DDF5] leading-relaxed">
+                {auditModalData.result.legalCheck?.notes || 'Đã kiểm tra căn cứ TT 02/2025 và NĐ 13/2023.'}
+              </p>
+            </div>
+
+            {/* Suggested Review Notes */}
+            <div className="p-3 bg-[#14072B] rounded-[4px] border border-purple-500/35 space-y-2">
+              <span className="text-purple-300 font-bold block">Gợi ý nội dung ghi chú thẩm định:</span>
+              <p className="text-amber-200 bg-[#0D0420]/70 p-2.5 rounded-[4px] border border-white/12 leading-relaxed">
+                {auditModalData.result.suggestedReviewNotes}
+              </p>
+            </div>
+          </>
+        )}
+      </ResponsiveModal>
 
       {/* 7. BULK ACTION MODAL */}
-      {bulkActionModal && (
-        <div className="fluent-dialog-overlay">
-          <div className="fluent-dialog w-full max-w-lg p-5 space-y-4 text-xs">
-            <div className="fluent-dialog-header -mx-5 -mt-5 px-5 py-3 mb-2">
-              <h3 className="text-white font-bold text-sm flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-amber-400" />
-                <span>Xác nhận thao tác hàng loạt (<span className="font-mono tabular-nums">{bulkActionModal.count}</span> câu)</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setBulkActionModal(null)}
-                className="fluent-dialog-close-btn"
-                title="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-slate-300">
-              Bạn đang thực hiện thao tác:{' '}
-              <strong className={bulkActionModal.action === 'APPROVE' ? 'text-emerald-400' : bulkActionModal.action === 'REJECT' ? 'text-rose-400' : 'text-amber-400'}>
-                {bulkActionModal.action === 'APPROVE' ? 'Phê duyệt hàng loạt' : bulkActionModal.action === 'REJECT' ? 'Từ chối hàng loạt' : 'Chuyển về chờ duyệt'}
-              </strong>{' '}
-              cho <strong className="font-mono tabular-nums">{bulkActionModal.count}</strong> câu hỏi đã chọn.
-            </p>
-
-            <div className="space-y-1.5">
-              <label className="text-white/75 block font-medium">Ghi chú thẩm định áp dụng chung (Tùy chọn):</label>
-              <textarea
-                rows={3}
-                value={bulkNotes}
-                onChange={e => setBulkNotes(e.target.value)}
-                placeholder="Nhập ghi chú hoặc lý do chung..."
-                className="fluent-input fluent-textarea w-full p-2.5 text-amber-200"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+      <ResponsiveModal
+        isOpen={Boolean(bulkActionModal)}
+        onClose={() => setBulkActionModal(null)}
+        maxWidth="lg"
+        title={
+          bulkActionModal ? (
+            <span>
+              Xác nhận thao tác hàng loạt (<span className="font-mono tabular-nums">{bulkActionModal.count}</span> câu)
+            </span>
+          ) : 'Xác nhận thao tác hàng loạt'
+        }
+        icon={<ShieldCheck className="w-4 h-4 text-[#0D0420]" />}
+        bodyClassName="space-y-4 font-sans text-xs"
+        footer={
+          bulkActionModal ? (
+            <div className="flex items-center justify-end gap-2 w-full">
               <button
                 type="button"
                 onClick={() => setBulkActionModal(null)}
@@ -1290,9 +1264,32 @@ export const ModeratorReviewView: React.FC<ModeratorReviewViewProps> = ({
                 Xác Nhận Thực Hiện
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          ) : null
+        }
+      >
+        {bulkActionModal && (
+          <>
+            <p className="text-[#E5DDF5]">
+              Bạn đang thực hiện thao tác:{' '}
+              <strong className={bulkActionModal.action === 'APPROVE' ? 'text-emerald-400' : bulkActionModal.action === 'REJECT' ? 'text-rose-400' : 'text-amber-400'}>
+                {bulkActionModal.action === 'APPROVE' ? 'Phê duyệt hàng loạt' : bulkActionModal.action === 'REJECT' ? 'Từ chối hàng loạt' : 'Chuyển về chờ duyệt'}
+              </strong>{' '}
+              cho <strong className="font-mono tabular-nums">{bulkActionModal.count}</strong> câu hỏi đã chọn.
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-white/75 block font-medium">Ghi chú thẩm định áp dụng chung (Tùy chọn):</label>
+              <textarea
+                rows={3}
+                value={bulkNotes}
+                onChange={e => setBulkNotes(e.target.value)}
+                placeholder="Nhập ghi chú hoặc lý do chung..."
+                className="fluent-input fluent-textarea w-full p-2.5 text-amber-200"
+              />
+            </div>
+          </>
+        )}
+      </ResponsiveModal>
       {/* Quick Review Modal */}
       {quickReviewQuestion && (
         <QuestionQuickReviewModal

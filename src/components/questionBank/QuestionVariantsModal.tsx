@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   Sparkles, 
   Layers, 
   Copy, 
   Check, 
   CheckCircle2, 
-  X, 
   RotateCw, 
   Plus, 
   AlertCircle, 
@@ -20,7 +18,7 @@ import { QuestionItem } from '../../types';
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface QuestionVariantsModalProps {
   isOpen: boolean;
@@ -35,8 +33,6 @@ export const QuestionVariantsModal: React.FC<QuestionVariantsModalProps> = ({
   onClose,
   onVariantsAdded
 }) => {
-  useLockBodyScroll(isOpen);
-
   const [strategy, setStrategy] = useState<'CONTEXT_DIVERSIFICATION' | 'NUMERICAL_PARAMETER_SHIFT' | 'DISTRACTOR_ENHANCEMENT'>('CONTEXT_DIVERSIFICATION');
   const [variantCount, setVariantCount] = useState<number>(3);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
@@ -45,7 +41,7 @@ export const QuestionVariantsModal: React.FC<QuestionVariantsModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
-  if (!isOpen || !question || typeof document === 'undefined') return null;
+  if (!question) return null;
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -136,49 +132,28 @@ export const QuestionVariantsModal: React.FC<QuestionVariantsModalProps> = ({
     onClose();
   };
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isGenerating) onClose();
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        if (isGenerating) return;
+        onClose();
       }}
+      closeOnBackdrop={!isGenerating}
+      maxWidth="5xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Bộ Sinh Biến Thể &amp; Phương Án Gây Nhiễu (Anti-Cheat)</span>
+          <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-[4px] bg-theme-accent/15 text-theme-accent border border-theme-accent/30">
+            Gemini 3.1 Pro
+          </span>
+        </span>
+      }
+      subtitle="Tạo các mã đề tương đương về năng lực số BTI 2026, chống lộ đề và phân tích độ bẫy tư duy"
+      icon={<Shuffle className="w-4 h-4 text-[#0D0420]" />}
+      panelClassName="lg:h-[92vh]"
+      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
     >
-      <div 
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl bg-[#130726]/95 border border-purple-500/40 rounded-[6px] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-white font-sans"
-      >
-        {/* Header */}
-        <div className="h-14 px-4 bg-[#0e041f] border-b border-purple-500/20 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300">
-              <Shuffle className="w-4 h-4 text-purple-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-white tracking-wide">
-                  Bộ Sinh Biến Thể &amp; Phương Án Gây Nhiễu (Anti-Cheat)
-                </h2>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                  Gemini 3.1 Pro
-                </span>
-              </div>
-              <p className="text-[11px] text-white/60 truncate hidden sm:block">
-                Tạo các mã đề tương đương về năng lực số BTI 2026, chống lộ đề và phân tích độ bẫy tư duy
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            disabled={isGenerating}
-            className="p-1.5 rounded hover:bg-white/10 text-white/60 hover:text-white transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
         {/* Body */}
         <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
           {/* Left: Base Question & Config */}
@@ -370,8 +345,6 @@ export const QuestionVariantsModal: React.FC<QuestionVariantsModalProps> = ({
             </div>
           </div>
         </div>
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

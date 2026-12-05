@@ -1,16 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { 
-  Scale, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  HelpCircle, 
-  X, 
-  RotateCcw, 
-  Copy, 
-  Check, 
+import {
+  Scale,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  RotateCcw,
+  Copy,
+  Check,
   BookOpen, 
   ShieldCheck, 
   ArrowRight, 
@@ -39,7 +36,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { questionReviewService } from '../../services/questionReviewService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface QuestionQualityReviewModalProps {
   isOpen: boolean;
@@ -58,8 +55,6 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
   onQuestionUpdated,
   onShowToast
 }) => {
-  useLockBodyScroll(isOpen);
-
   const [activeTab, setActiveTab] = useState<TabType>('OVERVIEW');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [reviewResult, setReviewResult] = useState<QuestionQualityReviewResult | null>(null);
@@ -211,104 +206,113 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
     }
   };
 
-  if (!isOpen || !question) return null;
+  if (!question) return null;
 
-  const filteredInconsistencies = (reviewResult?.inconsistencies || []).filter(item => {
+  const filteredInconsistencies = (reviewResult?.inconsistencies || []).filter((item) => {
     if (severityFilter === 'ALL') return true;
     return item.severity === severityFilter;
   });
 
-  const criticalCount = (reviewResult?.inconsistencies || []).filter(i => i.severity === 'CRITICAL').length;
-  const warningCount = (reviewResult?.inconsistencies || []).filter(i => i.severity === 'WARNING').length;
+  const criticalCount = (reviewResult?.inconsistencies || []).filter((i) => i.severity === 'CRITICAL').length;
+  const warningCount = (reviewResult?.inconsistencies || []).filter((i) => i.severity === 'WARNING').length;
 
-  if (!isOpen || !question) return null;
-  if (typeof document === 'undefined') return null;
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="5xl"
+      zIndexClass="z-[9999999]"
+      closeOnBackdrop={!isLoading && !isApplyingFixes}
+      panelClassName="lg:h-[90vh]"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Thẩm định chất lượng &amp; Đối soát pháp quy</span>
+          <span className="px-2 py-0.5 rounded-[4px] text-[10.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35">
+            Deep Research Pro
+          </span>
+        </span>
+      }
+      subtitle={`Mã: ${question.id} · ${question.stage || 'BTI 2026'} · ${question.cognitive_level || 'THONG_HIEU'} · ${question.digital_competency_domain || 'MIEN_4'}`}
+      icon={
+        <div className="w-9 h-9 rounded-[6px] bg-theme-accent/15 text-theme-accent border border-theme-accent/35 flex items-center justify-center">
+          <Scale className="w-4 h-4" />
+        </div>
+      }
+      headerRight={
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleRunReview()}
+            disabled={isLoading}
+            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-[#E5DBF7] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            title="Chạy lại thẩm định với Deep Research"
+          >
+            <RotateCcw className={`w-3.5 h-3.5 text-theme-accent ${isLoading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Thẩm định lại</span>
+          </button>
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Thẩm Định Chất Lượng Câu Hỏi"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isLoading && !isApplyingFixes) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
-      }}
-    >
-      <div 
-        className="w-full max-w-5xl h-[92vh] max-h-[940px] bg-[#140827]/98 fluent-acrylic-surface border border-theme-accent/40 rounded-[8px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col text-slate-100"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* MODAL HEADER */}
-        <div className="p-4 sm:p-5 border-b border-theme-accent/25 bg-[#1C0D38] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[6px] bg-gradient-to-br from-theme-accent/30 to-amber-500/20 text-theme-accent border border-theme-accent/40 flex items-center justify-center shrink-0 shadow-inner">
-              <Scale className="w-5 h-5 text-theme-accent" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono font-bold text-sm sm:text-base text-white">
-                  Thẩm Định Chất Lượng & Đối Soát Pháp Quy
-                </span>
-                <span className="text-[10.5px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
-                  Deep Research Pro
-                </span>
-              </div>
-              <p className="text-xs text-[#B6A6D8] font-mono mt-0.5">
-                Mã: <strong className="text-theme-accent">{question.id}</strong> • {question.stage || 'BTI 2026'} • {question.cognitive_level || 'THONG_HIEU'} • {question.digital_competency_domain || 'MIEN_4'}
-              </p>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyReport}
+            disabled={!reviewResult}
+            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-[#E5DBF7] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            title="Sao chép toàn bộ biên bản thẩm định (Markdown)"
+          >
+            {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#E5DBF7]" />}
+            <span className="hidden sm:inline">{copiedReport ? 'Đã sao chép' : 'Xuất biên bản'}</span>
+          </button>
+        </div>
+      }
+      bodyClassName="!p-0 flex-1 overflow-hidden flex flex-col font-sans"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
+          <span className="text-[#B6A6D8]">Hành động khảo thí</span>
 
-          {/* Quick Header Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap ml-auto">
             <button
               type="button"
-              onClick={() => handleRunReview()}
-              disabled={isLoading}
-              className="px-3 py-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-mono font-medium flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-              title="Chạy lại thẩm định với Deep Research"
+              onClick={() => handleSetApprovalStatus('NEEDS_REVISION', reviewResult?.councilNotes || 'Cần chỉnh sửa theo biên bản thẩm định Deep Research')}
+              className="px-3 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/35 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              title="Đánh dấu câu hỏi cần sửa đổi"
             >
-              <RotateCcw className={`w-3.5 h-3.5 text-theme-accent ${isLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Thẩm định lại</span>
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Cần sửa đổi</span>
             </button>
 
             <button
               type="button"
-              onClick={handleCopyReport}
-              disabled={!reviewResult}
-              className="px-3 py-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-mono font-medium flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-              title="Sao chép toàn bộ biên bản thẩm định (Markdown)"
+              onClick={() => handleSetApprovalStatus('APPROVED', reviewResult?.councilNotes || 'Đã thẩm định chuẩn hóa đạt tiêu chuẩn BTI 2026')}
+              className="px-3 py-1.5 rounded-[4px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              title="Phê duyệt câu hỏi vào ngân hàng chính thức"
             >
-              {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-300" />}
-              <span className="hidden sm:inline">{copiedReport ? 'Đã sao chép' : 'Xuất biên bản'}</span>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Phê duyệt</span>
             </button>
 
             <button
               type="button"
-              onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded transition cursor-pointer"
-              title="Đóng cửa sổ"
+              onClick={handleApplySuggestedQuestion}
+              disabled={!reviewResult?.suggestedQuestion || isApplyingFixes}
+              className="fluent-btn-primary px-4 py-1.5 rounded-[4px] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              title="Cập nhật trực tiếp nội dung chuẩn hóa do AI đề xuất vào Ngân hàng đề"
             >
-              <X className="w-5 h-5" />
+              <Zap className="w-3.5 h-3.5" />
+              <span>{isApplyingFixes ? 'Đang cập nhật...' : 'Áp dụng bản sửa đổi AI'}</span>
             </button>
           </div>
         </div>
-
+      }
+    >
         {/* TAB NAVIGATION BAR */}
-        <div className="px-4 border-b border-theme-accent/20 bg-[#160A2D] flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+        <div className="px-4 border-b border-white/10 bg-[#160A2A] flex items-center justify-between gap-2 overflow-x-auto shrink-0">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => { vibrateTap(); setActiveTab('OVERVIEW'); }}
-              className={`px-3.5 py-2.5 text-xs font-mono font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeTab === 'OVERVIEW'
-                  ? 'border-theme-accent text-theme-accent bg-white/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-theme-accent text-theme-accent bg-white/[0.04]'
+                  : 'border-transparent text-[#B6A6D8] hover:text-white'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -325,17 +329,17 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
             <button
               type="button"
               onClick={() => { vibrateTap(); setActiveTab('INCONSISTENCIES'); }}
-              className={`px-3.5 py-2.5 text-xs font-mono font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeTab === 'INCONSISTENCIES'
-                  ? 'border-theme-accent text-theme-accent bg-white/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-theme-accent text-theme-accent bg-white/[0.04]'
+                  : 'border-transparent text-[#B6A6D8] hover:text-white'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Bất Cập & Lỗi Thời</span>
+              <span>Bất Cập &amp; Lỗi Thời</span>
               {reviewResult && (
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-bold ${
-                  criticalCount > 0 ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-slate-700 text-slate-300'
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-[4px] font-mono tabular-nums font-bold ${
+                  criticalCount > 0 ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-white/10 text-[#B6A6D8]'
                 }`}>
                   {reviewResult.inconsistencies.length}
                 </span>
@@ -345,23 +349,23 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
             <button
               type="button"
               onClick={() => { vibrateTap(); setActiveTab('DISTRACTORS'); }}
-              className={`px-3.5 py-2.5 text-xs font-mono font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeTab === 'DISTRACTORS'
-                  ? 'border-theme-accent text-theme-accent bg-white/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-theme-accent text-theme-accent bg-white/[0.04]'
+                  : 'border-transparent text-[#B6A6D8] hover:text-white'
               }`}
             >
               <Sliders className="w-3.5 h-3.5" />
-              <span>Phương Án Nhiễu & Ma Trận</span>
+              <span>Phương Án Nhiễu &amp; Ma Trận</span>
             </button>
 
             <button
               type="button"
               onClick={() => { vibrateTap(); setActiveTab('DIFF_RECTIFY'); }}
-              className={`px-3.5 py-2.5 text-xs font-mono font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeTab === 'DIFF_RECTIFY'
-                  ? 'border-theme-accent text-theme-accent bg-white/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-theme-accent text-theme-accent bg-white/[0.04]'
+                  : 'border-transparent text-[#B6A6D8] hover:text-white'
               }`}
             >
               <Zap className="w-3.5 h-3.5 text-amber-400" />
@@ -371,20 +375,20 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
             <button
               type="button"
               onClick={() => { vibrateTap(); setActiveTab('LEGAL_SOURCES'); }}
-              className={`px-3.5 py-2.5 text-xs font-mono font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2.5 text-xs font-sans font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeTab === 'LEGAL_SOURCES'
-                  ? 'border-theme-accent text-theme-accent bg-white/5'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-theme-accent text-theme-accent bg-white/[0.04]'
+                  : 'border-transparent text-[#B6A6D8] hover:text-white'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Tài Liệu Đối Soát ({selectedLegalDocIds.size})</span>
+              <span>Tài Liệu Đối Soát (<span className="font-mono tabular-nums">{selectedLegalDocIds.size}</span>)</span>
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center gap-1 text-[11px] font-mono text-[#B6A6D8]">
+          <div className="hidden lg:flex items-center gap-1.5 text-[11px] font-sans text-[#B6A6D8]">
             <span>Chế độ:</span>
-            <span className="text-amber-300 font-bold">Deep Research 4 Giai đoạn</span>
+            <span className="text-amber-300 font-semibold">Deep Research 4 Giai đoạn</span>
           </div>
         </div>
 
@@ -407,22 +411,22 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
               </div>
 
               {/* Progress Stepper Animation */}
-              <div className="w-full max-w-md bg-[#1D0E3B] border border-theme-accent/30 rounded-[6px] p-3 text-left space-y-2 text-xs font-mono">
+              <div className="w-full max-w-md bg-[#1D0E3B] border border-theme-accent/30 rounded-[6px] p-3 text-left space-y-2 text-xs font-sans">
                 <div className="flex items-center gap-2 text-emerald-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>1. Nạp cơ sở dữ liệu pháp lý & chuẩn năng lực số</span>
+                  <span>1. Nạp cơ sở dữ liệu pháp lý &amp; chuẩn năng lực số</span>
                 </div>
-                <div className="flex items-center gap-2 text-amber-300 animate-pulse">
+                <div className="flex items-center gap-2 text-amber-300">
                   <div className="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin shrink-0" />
-                  <span>2. Quét mâu thuẫn câu từ & thông tin văn bản hết hiệu lực...</span>
+                  <span>2. Quét mâu thuẫn câu từ &amp; thông tin văn bản hết hiệu lực...</span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <div className="w-3.5 h-3.5 rounded-full border border-slate-600 shrink-0" />
+                <div className="flex items-center gap-2 text-[#B6A6D8]/70">
+                  <div className="w-3.5 h-3.5 rounded-[4px] border border-white/25 shrink-0" />
                   <span>3. Thẩm định bẫy tư duy các phương án gây nhiễu</span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-500">
-                  <div className="w-3.5 h-3.5 rounded-full border border-slate-600 shrink-0" />
-                  <span>4. Tổng hợp biên bản thẩm định & đề xuất hoàn thiện</span>
+                <div className="flex items-center gap-2 text-[#B6A6D8]/70">
+                  <div className="w-3.5 h-3.5 rounded-[4px] border border-white/25 shrink-0" />
+                  <span>4. Tổng hợp biên bản thẩm định &amp; đề xuất hoàn thiện</span>
                 </div>
               </div>
             </div>
@@ -430,18 +434,18 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
 
           {/* ERROR STATE */}
           {!isLoading && errorMessage && (
-            <div className="p-4 rounded-[6px] bg-rose-950/40 border border-rose-500/50 text-rose-200 flex items-start justify-between gap-3 text-xs">
+            <div className="p-4 rounded-[6px] bg-rose-950/40 border border-rose-500/50 text-rose-200 flex items-start justify-between gap-3 text-xs font-sans">
               <div className="flex items-start gap-2.5">
                 <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <strong className="font-mono text-rose-300 block">Đã xảy ra lỗi trong quá trình thẩm định</strong>
+                  <strong className="text-rose-300 block font-bold">Đã xảy ra lỗi trong quá trình thẩm định</strong>
                   <p>{errorMessage}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleRunReview()}
-                className="px-3 py-1 bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold rounded text-xs font-mono cursor-pointer transition shrink-0"
+                className="px-3 py-1 bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold rounded-[4px] text-xs font-sans cursor-pointer transition shrink-0"
               >
                 Thử lại
               </button>
@@ -457,37 +461,37 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                   {/* Score & Verdict Banner */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Score Card */}
-                    <div className="p-4 rounded-[6px] bg-[#1D0E3B] border border-theme-accent/30 flex items-center justify-between gap-4 shadow-sm">
+                    <div className="p-4 rounded-[6px] bg-[#1D0E3B] border border-theme-accent/30 flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <span className="text-[11px] font-mono text-[#B6A6D8] block">ĐIỂM CHẤT LƯỢNG KHẢO THÍ</span>
+                        <span className="text-[11px] font-sans font-semibold text-[#B6A6D8] block uppercase tracking-wider">Điểm Chất Lượng Khảo Thí</span>
                         <div className="flex items-baseline gap-1.5">
-                          <span className={`text-3xl font-black font-mono ${
+                          <span className={`text-3xl font-black font-mono tabular-nums ${
                             reviewResult.overallScore >= 85 ? 'text-emerald-400' : reviewResult.overallScore >= 65 ? 'text-amber-400' : 'text-rose-400'
                           }`}>
                             {reviewResult.overallScore}
                           </span>
-                          <span className="text-xs text-slate-400 font-mono">/ 100</span>
+                          <span className="text-xs text-[#B6A6D8] font-mono tabular-nums">/ 100</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono block">
+                        <span className="text-[11px] text-[#B6A6D8]/80 font-sans block">
                           Chuẩn kiểm định BTI 2026
                         </span>
                       </div>
-                      <div className={`w-14 h-14 rounded-full flex items-center justify-center border-2 ${
-                        reviewResult.overallScore >= 85 
-                          ? 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300' 
-                          : reviewResult.overallScore >= 65 
-                            ? 'border-amber-500/50 bg-amber-950/30 text-amber-300' 
-                            : 'border-rose-500/50 bg-rose-950/30 text-rose-300'
+                      <div className={`w-12 h-12 rounded-[6px] flex items-center justify-center border ${
+                        reviewResult.overallScore >= 85
+                          ? 'border-emerald-500/45 bg-emerald-950/35 text-emerald-300'
+                          : reviewResult.overallScore >= 65
+                            ? 'border-amber-500/45 bg-amber-950/35 text-amber-300'
+                            : 'border-rose-500/45 bg-rose-950/35 text-rose-300'
                       }`}>
                         <Scale className="w-6 h-6" />
                       </div>
                     </div>
 
                     {/* Verdict Card */}
-                    <div className="p-4 rounded-[6px] bg-[#1D0E3B] border border-theme-accent/30 space-y-1.5 shadow-sm md:col-span-2 flex flex-col justify-between">
+                    <div className="p-4 rounded-[6px] bg-[#1D0E3B] border border-theme-accent/30 space-y-1.5 md:col-span-2 flex flex-col justify-between">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-[11px] font-mono text-[#B6A6D8]">KẾT LUẬN THẨM ĐỊNH HỘI ĐỒNG</span>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${
+                        <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[#B6A6D8]">Kết Luận Thẩm Định Hội Đồng</span>
+                        <span className={`px-2 py-0.5 rounded-[4px] text-[11px] font-sans font-semibold border ${
                           reviewResult.verdict === 'APPROVED_HIGH_QUALITY'
                             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                             : reviewResult.verdict === 'NEEDS_MINOR_REVISION'
@@ -497,13 +501,13 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                           {reviewResult.verdictLabel}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-200 leading-relaxed font-sans">
+                      <p className="text-xs text-[#E5DBF7] leading-relaxed font-sans">
                         {reviewResult.summary}
                       </p>
-                      <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-slate-400">
-                        <span>Phát hiện: <strong className="text-rose-300">{criticalCount}</strong> bất cập nghiêm trọng</span>
-                        <span>•</span>
-                        <span><strong className="text-amber-300">{warningCount}</strong> cảnh báo</span>
+                      <div className="flex items-center gap-3 pt-1 text-[11px] font-sans text-[#B6A6D8]">
+                        <span>Phát hiện: <strong className="text-rose-300 font-mono tabular-nums">{criticalCount}</strong> bất cập nghiêm trọng</span>
+                        <span>·</span>
+                        <span><strong className="text-amber-300 font-mono tabular-nums">{warningCount}</strong> cảnh báo</span>
                       </div>
                     </div>
                   </div>
@@ -735,17 +739,17 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className={`w-6 h-6 rounded flex items-center justify-center font-mono font-bold text-xs ${
-                                  isCorrect ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'
+                                <span className={`w-6 h-6 rounded-[4px] flex items-center justify-center font-mono font-bold text-xs ${
+                                  isCorrect ? 'bg-emerald-500 text-slate-950' : 'bg-[#241148] border border-white/12 text-[#E5DBF7]'
                                 }`}>
                                   {key}
                                 </span>
-                                <span className="font-mono font-bold text-xs text-slate-200">
-                                  {isCorrect ? '🎯 ĐÁP ÁN ĐÚNG' : 'Phương án gây nhiễu'}
+                                <span className="font-sans font-semibold text-xs text-[#E5DBF7]">
+                                  {isCorrect ? 'Đáp án đúng' : 'Phương án gây nhiễu'}
                                 </span>
                               </div>
                               {analysis && (
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                                <span className={`px-2 py-0.5 rounded-[4px] text-[10.5px] font-sans font-medium ${
                                   analysis.plausible ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'
                                 }`}>
                                   {analysis.plausible ? 'Bẫy tốt' : 'Dễ loại trừ'}
@@ -753,12 +757,12 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                               )}
                             </div>
 
-                            <p className="text-slate-200 font-sans leading-relaxed">
+                            <p className="text-[#E5DBF7] font-sans leading-relaxed">
                               {text}
                             </p>
 
                             {analysis && (
-                              <p className="text-[11px] font-sans text-slate-400 italic pt-1 border-t border-white/5">
+                              <p className="text-[11px] font-sans text-[#B6A6D8] italic pt-1 border-t border-white/10">
                                 "{analysis.critique}"
                               </p>
                             )}
@@ -773,7 +777,7 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
               {/* TAB 4: DIFF & RECTIFY */}
               {activeTab === 'DIFF_RECTIFY' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
-                  <div className="p-3.5 rounded-[6px] bg-amber-500/10 border border-amber-500/30 text-xs flex items-center justify-between gap-3 flex-wrap">
+                  <div className="p-3.5 rounded-[6px] bg-amber-500/10 border border-amber-500/30 text-xs font-sans flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2 text-amber-200">
                       <Zap className="w-4 h-4 text-amber-400 shrink-0" />
                       <span>
@@ -784,10 +788,10 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                       type="button"
                       onClick={handleApplySuggestedQuestion}
                       disabled={isApplyingFixes}
-                      className="px-3.5 py-1.5 rounded-[4px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm disabled:opacity-50"
+                      className="fluent-btn-primary px-3.5 py-1.5 rounded-[4px] font-sans font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                     >
                       <CheckCheck className="w-4 h-4" />
-                      <span>{isApplyingFixes ? 'Đang lưu...' : '⚡ Áp dụng bản sửa đổi ngay'}</span>
+                      <span>{isApplyingFixes ? 'Đang lưu...' : 'Áp dụng bản sửa đổi ngay'}</span>
                     </button>
                   </div>
 
@@ -869,8 +873,8 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                           onClick={() => handleToggleLegalDoc(doc.id)}
                           className={`p-3.5 rounded-[6px] border cursor-pointer transition flex items-start gap-3 select-none ${
                             isSelected
-                              ? 'bg-[#25124A] border-theme-accent/60 shadow-md ring-1 ring-theme-accent/30'
-                              : 'bg-[#1D0E3B]/50 border-white/5 opacity-60 hover:opacity-100'
+                              ? 'bg-[#25124A] border-theme-accent/65'
+                              : 'bg-[#1D0E3B]/60 border-white/10 opacity-70 hover:opacity-100'
                           }`}
                         >
                           <input
@@ -883,11 +887,11 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                             <span className="font-mono font-bold text-amber-300 block">
                               {doc.documentNumber}
                             </span>
-                            <p className="text-slate-200 font-sans font-semibold leading-snug">
+                            <p className="text-[#E5DBF7] font-sans font-semibold leading-snug">
                               {doc.title}
                             </p>
-                            <span className="text-[10.5px] text-slate-400 font-mono block">
-                              {doc.issuingAuthority} • Hiệu lực: {doc.effectiveDate}
+                            <span className="text-[10.5px] text-[#B6A6D8] font-sans block">
+                              {doc.issuingAuthority} · Hiệu lực: <span className="font-mono tabular-nums">{doc.effectiveDate}</span>
                             </span>
                           </div>
                         </div>
@@ -897,7 +901,7 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
 
                   {/* Custom Legal Directives */}
                   <div className="p-4 rounded-[6px] bg-[#1D0E3B] border border-theme-accent/30 space-y-2">
-                    <label className="font-mono font-bold text-xs text-slate-200 block">
+                    <label className="font-sans font-semibold text-xs text-[#E5DBF7] block">
                       Ghi chú / Trích dẫn pháp luật bổ sung (Tùy chọn):
                     </label>
                     <textarea
@@ -905,13 +909,13 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
                       onChange={e => setCustomLegalContext(e.target.value)}
                       placeholder="Ví dụ: Kiểm tra thêm theo Thông tư 02/2025 Điều 6 Khoản 1 về An toàn bảo mật sinh viên..."
                       rows={2}
-                      className="w-full px-3 py-2 bg-[#130826] border border-white/10 rounded text-xs text-slate-100 font-sans focus:outline-none focus:border-theme-accent"
+                      className="w-full px-3 py-2 bg-[#0D0420] border border-white/12 rounded-[4px] text-xs text-[#E5DBF7] font-sans focus:outline-none focus:border-theme-accent"
                     />
                     <div className="flex justify-end pt-1">
                       <button
                         type="button"
                         onClick={() => handleRunReview()}
-                        className="px-3 py-1.5 rounded bg-theme-accent hover:bg-theme-accent-hover text-[#130826] font-mono font-bold text-xs flex items-center gap-1.5 cursor-pointer transition"
+                        className="fluent-btn-primary px-3 py-1.5 rounded-[4px] font-sans font-bold text-xs flex items-center gap-1.5 cursor-pointer transition"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Thẩm định lại với tài liệu đã chọn</span>
@@ -922,52 +926,7 @@ export const QuestionQualityReviewModal: React.FC<QuestionQualityReviewModalProp
               )}
             </>
           )}
-        </div>
-
-        {/* MODAL FOOTER ACTION BAR */}
-        <div className="p-3.5 sm:p-4 border-t border-theme-accent/25 bg-[#1C0D38] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-[#B6A6D8]">Hành động Khảo thí:</span>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap ml-auto">
-            {/* Mark Needs Revision */}
-            <button
-              type="button"
-              onClick={() => handleSetApprovalStatus('NEEDS_REVISION', reviewResult?.councilNotes || 'Cần chỉnh sửa theo biên bản thẩm định Deep Research')}
-              className="px-3 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
-              title="Đánh dấu câu hỏi cần sửa đổi vào Firestore"
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Cần sửa đổi</span>
-            </button>
-
-            {/* Direct Approve */}
-            <button
-              type="button"
-              onClick={() => handleSetApprovalStatus('APPROVED', reviewResult?.councilNotes || 'Đã thẩm định chuẩn hóa đạt tiêu chuẩn BTI 2026')}
-              className="px-3 py-1.5 rounded-[4px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
-              title="Phê duyệt câu hỏi vào ngân hàng chính thức"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Phê duyệt (Approved)</span>
-            </button>
-
-            {/* Apply Rectified Version */}
-            <button
-              type="button"
-              onClick={handleApplySuggestedQuestion}
-              disabled={!reviewResult?.suggestedQuestion || isApplyingFixes}
-              className="px-4 py-1.5 rounded-[4px] bg-theme-accent hover:bg-theme-accent-hover text-[#130826] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md disabled:opacity-50"
-              title="Cập nhật trực tiếp nội dung chuẩn hóa do AI đề xuất vào Ngân hàng đề"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>{isApplyingFixes ? 'Đang cập nhật...' : 'Áp dụng bản sửa đổi AI'}</span>
-            </button>
-          </div>
-        </div>
       </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

@@ -1,24 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { 
-  Volume2, 
-  VolumeX, 
   Play, 
   Pause, 
   RotateCcw, 
-  X, 
-  Sparkles, 
-  Mic, 
-  Radio, 
-  Sliders, 
-  CheckCircle2,
-  Clock,
-  Layers
+  Radio
 } from 'lucide-react';
 import { QuestionItem } from '../../types';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface AiVoiceReaderModalProps {
   isOpen: boolean;
@@ -31,13 +21,10 @@ export const AiVoiceReaderModal: React.FC<AiVoiceReaderModalProps> = ({
   question,
   onClose
 }) => {
-  useLockBodyScroll(isOpen);
-
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(1.0);
   const [pitch, setPitch] = useState<number>(1.0);
-  const [readingSection, setReadingSection] = useState<'QUESTION' | 'OPTIONS' | 'EXPLANATION' | 'ALL'>('ALL');
-  const [activeSpeechIndex, setActiveSpeechIndex] = useState<number>(0);
+  const [readingSection] = useState<'QUESTION' | 'OPTIONS' | 'EXPLANATION' | 'ALL'>('ALL');
 
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -47,6 +34,13 @@ export const AiVoiceReaderModal: React.FC<AiVoiceReaderModalProps> = ({
       synthRef.current = window.speechSynthesis;
     }
   }, []);
+
+  useEffect(() => {
+    if (!isOpen && synthRef.current) {
+      synthRef.current.cancel();
+      setIsPlaying(false);
+    }
+  }, [isOpen]);
 
   const getFullRecitationText = () => {
     if (!question) return '';
@@ -109,97 +103,82 @@ export const AiVoiceReaderModal: React.FC<AiVoiceReaderModalProps> = ({
     vibrateTap();
   };
 
-  if (!isOpen || !question || typeof document === 'undefined') return null;
+  const handleCloseModal = () => {
+    handleStopVoice();
+    onClose();
+  };
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-3 bg-black/80 backdrop-blur-md animate-fadeIn"
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          handleStopVoice();
-          onClose();
-        }
-      }}
-    >
-      <div 
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-[#15072B] border border-cyan-500/40 rounded-[6px] shadow-2xl overflow-hidden text-white font-sans"
-      >
-        {/* Header */}
-        <div className="h-12 px-4 bg-[#0e041f] border-b border-cyan-500/20 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-cyan-300 font-mono text-xs font-bold">
-            <Radio className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <span>Giọng Đọc Đề Thi AI (MC Recitation Voice)</span>
-          </div>
-          <button
-            onClick={() => {
-              handleStopVoice();
-              onClose();
-            }}
-            className="p-1 rounded hover:bg-white/10 text-white/60 hover:text-white transition"
-          >
-            <X className="w-4 h-4" />
-          </button>
+  return (
+    <ResponsiveModal
+      isOpen={isOpen && Boolean(question)}
+      onClose={handleCloseModal}
+      maxWidth="lg"
+      zIndexClass="z-[90]"
+      icon={
+        <div className="w-8 h-8 rounded-[4px] bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300">
+          <Radio className="w-4 h-4" />
         </div>
-
-        {/* Body */}
-        <div className="p-4 space-y-4 text-xs">
-          {/* Audio Wave Visualizer Simulation */}
-          <div className="p-4 rounded bg-black/60 border border-cyan-500/30 flex flex-col items-center justify-center gap-3">
+      }
+      title="Giọng Đọc Đề Thi AI"
+      subtitle="Phát âm thanh trực tiếp câu hỏi, phương án và giải thích"
+      bodyClassName="space-y-4 text-xs font-sans"
+    >
+      {question && (
+        <>
+          {/* Audio Wave Visualizer */}
+          <div className="p-4 rounded-[6px] bg-[#0D0420] border border-white/12 flex flex-col items-center justify-center gap-3">
             <div className="flex items-center gap-1.5 h-10">
               {[40, 75, 90, 50, 85, 100, 60, 45, 95, 70, 80, 60, 30].map((h, i) => (
-                <div 
-                  key={i} 
-                  className={`w-1.5 bg-gradient-to-t from-cyan-500 to-sky-300 rounded-full transition-all duration-150 ${
-                    isPlaying ? 'animate-pulse' : 'opacity-40'
+                <div
+                  key={i}
+                  className={`w-1.5 bg-cyan-400 rounded-[2px] transition-all duration-150 ${
+                    isPlaying ? 'opacity-100' : 'opacity-30'
                   }`}
                   style={{ height: isPlaying ? `${h}%` : '20%' }}
                 />
               ))}
             </div>
-            <div className="text-[11px] font-mono text-cyan-300 font-bold flex items-center gap-2">
-              <span>{isPlaying ? '🎙️ Đang đọc đề thi trực tiếp...' : '⏹️ Sẵn sàng phát âm thanh'}</span>
+            <div className="text-[11px] font-sans text-cyan-300 font-semibold">
+              {isPlaying ? 'Đang đọc đề thi trực tiếp...' : 'Sẵn sàng phát âm thanh'}
             </div>
           </div>
 
           {/* Question Snippet */}
-          <div className="p-2.5 rounded bg-white/[0.03] border border-white/10 text-white/90 leading-relaxed font-sans text-xs">
-            <strong className="text-cyan-300 font-mono">Nội dung đọc:</strong> {question.question_text}
+          <div className="p-3 rounded-[6px] bg-[#160A2A] border border-white/12 text-white/90 leading-relaxed text-xs">
+            <strong className="text-theme-accent font-semibold">Nội dung đọc:</strong> {question.question_text}
           </div>
 
           {/* Controls: Speed & Pitch */}
-          <div className="grid grid-cols-2 gap-3 font-mono text-[11px]">
-            <div className="space-y-1">
-              <div className="flex justify-between text-white/70">
-                <span>Tốc độ đọc:</span>
-                <span className="text-cyan-300 font-bold">{speed}x</span>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-[#B6A6D8]">
+                <span>Tốc độ đọc</span>
+                <span className="text-cyan-300 font-mono tabular-nums font-bold">{speed}x</span>
               </div>
-              <input 
-                type="range" 
-                min={0.7} 
-                max={1.5} 
+              <input
+                type="range"
+                min={0.7}
+                max={1.5}
                 step={0.1}
                 value={speed}
                 onChange={e => setSpeed(parseFloat(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer"
+                className="w-full accent-theme-accent cursor-pointer"
               />
             </div>
 
-            <div className="space-y-1">
-              <div className="flex justify-between text-white/70">
-                <span>Cao độ giọng:</span>
-                <span className="text-cyan-300 font-bold">{pitch.toFixed(1)}</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-[#B6A6D8]">
+                <span>Cao độ giọng</span>
+                <span className="text-cyan-300 font-mono tabular-nums font-bold">{pitch.toFixed(1)}</span>
               </div>
-              <input 
-                type="range" 
-                min={0.8} 
-                max={1.3} 
+              <input
+                type="range"
+                min={0.8}
+                max={1.3}
                 step={0.1}
                 value={pitch}
                 onChange={e => setPitch(parseFloat(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer"
+                className="w-full accent-theme-accent cursor-pointer"
               />
             </div>
           </div>
@@ -209,10 +188,10 @@ export const AiVoiceReaderModal: React.FC<AiVoiceReaderModalProps> = ({
             <button
               type="button"
               onClick={handlePlayVoice}
-              className={`flex-1 py-2.5 px-4 rounded font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer ${
-                isPlaying 
-                  ? 'bg-amber-600 hover:bg-amber-500 text-white' 
-                  : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white'
+              className={`flex-1 py-2.5 px-4 rounded-[4px] font-sans font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer ${
+                isPlaying
+                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                  : 'fluent-btn-primary'
               }`}
             >
               {isPlaying ? (
@@ -232,16 +211,15 @@ export const AiVoiceReaderModal: React.FC<AiVoiceReaderModalProps> = ({
               <button
                 type="button"
                 onClick={handleStopVoice}
-                className="px-3 py-2.5 rounded bg-rose-600/30 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white transition cursor-pointer"
+                className="px-3 py-2.5 rounded-[4px] bg-rose-600/25 hover:bg-rose-600 border border-rose-500/40 text-rose-200 hover:text-white transition cursor-pointer"
                 title="Dừng hẳn"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
             )}
           </div>
-        </div>
-      </div>
-    </div>,
-    document.body
+        </>
+      )}
+    </ResponsiveModal>
   );
 };

@@ -57,6 +57,7 @@ import {
 } from '../../services/fullTextSearchService';
 import { FolderPlus, Folder } from 'lucide-react';
 import { BtiCompetencyMatrixFilterBar, MatrixStatusFilterType } from './BtiCompetencyMatrixFilterBar';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface QuestionBankFilterBarProps {
   questions: QuestionItem[];
@@ -353,7 +354,7 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
     <div className="fluent-card p-2.5 sm:p-3 space-y-2.5 bg-[#190839]/90 border border-theme-accent/25 shadow-md relative z-30">
       {/* 1. Quick Round Selection Chips (Filter Within Round) */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs font-mono scrollbar-thin flex-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs font-sans scrollbar-thin flex-1">
           <span className="text-[#B6A6D8] font-bold shrink-0 mr-1 flex items-center gap-1 text-[11px]">
             <Layers className="w-3.5 h-3.5 text-theme-accent" />
             <span>Vòng thi:</span>
@@ -406,15 +407,15 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
             soundFx.playClick();
             setIsMobileDrawerOpen(true);
           }}
-          className={`sm:hidden px-2.5 py-1 rounded-[4px] text-[11px] font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 border ${
+          className={`sm:hidden px-2.5 py-1 rounded-[4px] text-[11px] font-sans font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 border ${
             totalActiveFilters > 0
               ? 'fluent-btn-primary shadow-sm'
               : 'fluent-btn-secondary text-theme-accent'
           }`}
-          title="Mở Bảng Bộ Lọc Di Động (Bottom Sheet)"
+          title="Mở Bảng Bộ Lọc Di Động"
         >
           <Filter className="w-3.5 h-3.5" />
-          <span>Lọc ({totalActiveFilters})</span>
+          <span>Lọc (<span className="font-mono tabular-nums">{totalActiveFilters}</span>)</span>
         </button>
 
         {/* Toggle BTI Competency Matrix Filter Bar */}
@@ -798,10 +799,10 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                     soundFx.playClick();
                     setHideEmptyCategories(prev => !prev);
                   }}
-                  className={`text-[10.5px] px-2 py-0.5 rounded font-mono transition cursor-pointer flex items-center gap-1 border ${
+                  className={`text-[10.5px] px-2 py-0.5 rounded-[4px] font-sans transition cursor-pointer flex items-center gap-1 border ${
                     hideEmptyCategories
                       ? 'bg-purple-600/30 text-purple-200 border-purple-400/40 hover:bg-purple-600/50'
-                      : 'bg-slate-900/60 text-slate-400 border-slate-700/60 hover:text-slate-200'
+                      : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12 hover:text-white'
                   }`}
                   title="Ẩn danh mục chưa có câu hỏi"
                 >
@@ -863,10 +864,10 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                     soundFx.playClick();
                     setHideEmptyTags(prev => !prev);
                   }}
-                  className={`text-[10.5px] px-2 py-0.5 rounded font-mono transition cursor-pointer flex items-center gap-1 border ${
+                  className={`text-[10.5px] px-2 py-0.5 rounded-[4px] font-sans transition cursor-pointer flex items-center gap-1 border ${
                     hideEmptyTags
                       ? 'bg-purple-600/30 text-purple-200 border-purple-400/40 hover:bg-purple-600/50'
-                      : 'bg-slate-900/60 text-slate-400 border-slate-700/60 hover:text-slate-200'
+                      : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12 hover:text-white'
                   }`}
                   title="Ẩn nhãn chưa có câu hỏi"
                 >
@@ -901,14 +902,14 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                   soundFx.playClick();
                   onTopicChange('ALL');
                 }}
-                className={`px-2.5 py-1 rounded-[4px] text-xs transition cursor-pointer flex items-center gap-1.5 border select-none ${
+                className={`px-2.5 py-1 rounded-[4px] text-xs font-sans transition cursor-pointer flex items-center gap-1.5 border select-none ${
                   filterTopic === 'ALL'
                     ? 'bg-purple-600 text-white font-bold border-purple-400 shadow-sm'
-                    : 'bg-slate-900/60 text-slate-300 border-slate-700/60 hover:bg-slate-800'
+                    : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span>Tất cả danh mục</span>
-                <span className="text-[10px] font-mono px-1 bg-black/30 rounded-full text-slate-300">
+                <span className="text-[10px] font-mono tabular-nums px-1 bg-black/30 rounded-[3px] text-[#E5DDF5]">
                   {questions.length}
                 </span>
               </button>
@@ -926,19 +927,19 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                       soundFx.playClick();
                       onTopicChange(isSelected ? 'ALL' : cat.name);
                     }}
-                    className={`px-2.5 py-1 rounded-[4px] text-xs transition cursor-pointer flex items-center gap-1.5 border select-none ${
+                    className={`px-2.5 py-1 rounded-[4px] text-xs font-sans transition cursor-pointer flex items-center gap-1.5 border select-none ${
                       isSelected
-                        ? `${scheme.badgeStyle} ring-2 ring-purple-400 font-bold shadow-md`
-                        : `${scheme.badgeStyle} hover:scale-[1.02] opacity-80 hover:opacity-100`
+                        ? `${scheme.badgeStyle} ring-1 ring-theme-accent font-bold shadow-md`
+                        : `${scheme.badgeStyle} opacity-85 hover:opacity-100`
                     }`}
                     title={cat.description || cat.name}
                   >
                     <span
-                      className="w-2.5 h-2.5 rounded-full inline-block shrink-0 shadow-sm"
+                      className="w-2 h-2 rounded-full inline-block shrink-0"
                       style={{ backgroundColor: scheme.hex }}
                     />
                     <span className="font-medium">{cat.name}</span>
-                    <span className={`text-[10px] font-mono px-1 rounded-full ${isSelected ? 'bg-black/40 text-white' : 'bg-black/20 text-slate-300'}`}>
+                    <span className={`text-[10px] font-mono tabular-nums px-1 rounded-[3px] ${isSelected ? 'bg-black/40 text-white' : 'bg-black/25 text-[#E5DDF5]'}`}>
                       {cat.count}
                     </span>
                   </button>
@@ -969,18 +970,18 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
                         onTagChange(isSelected ? 'ALL' : tag);
                       }
                     }}
-                    className={`px-2.5 py-1 rounded-[4px] text-xs transition cursor-pointer flex items-center gap-1.5 border select-none ${
+                    className={`px-2.5 py-1 rounded-[4px] text-xs font-sans transition cursor-pointer flex items-center gap-1.5 border select-none ${
                       isSelected
                         ? scheme.activeClass
-                        : `${scheme.badgeStyle} hover:scale-[1.02]`
+                        : `${scheme.badgeStyle} opacity-90 hover:opacity-100`
                     }`}
                   >
                     <span
-                      className="w-2.5 h-2.5 rounded-full inline-block shrink-0 shadow-sm"
+                      className="w-2 h-2 rounded-full inline-block shrink-0"
                       style={{ backgroundColor: scheme.hex }}
                     />
                     <span className="font-medium">#{tag}</span>
-                    <span className={`text-[10px] font-mono px-1 rounded-full ${isSelected ? 'bg-black/30 text-white' : 'bg-black/20 text-slate-300'}`}>
+                    <span className={`text-[10px] font-mono tabular-nums px-1 rounded-[3px] ${isSelected ? 'bg-black/30 text-white' : 'bg-black/25 text-[#E5DDF5]'}`}>
                       {count}
                     </span>
                   </button>
@@ -1073,7 +1074,7 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
 
       {/* 4. Active Filter Badges & Search Match Summary Bar */}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-xs font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-xs font-sans">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[#B6A6D8] text-[10.5px]">Đang lọc:</span>
 
@@ -1285,215 +1286,197 @@ export const QuestionBankFilterBar: React.FC<QuestionBankFilterBarProps> = ({
         </div>
       )}
 
-      {/* Mobile Filter Drawer (Bottom Sheet) */}
-      {isMobileDrawerOpen && (
-        <div className="sm:hidden fixed inset-0 z-[9999999] bg-black/80 backdrop-blur-sm flex flex-col justify-end animate-fadeIn">
-          <div
-            className="fixed inset-0"
-            onClick={() => setIsMobileDrawerOpen(false)}
-          />
-          <div className="relative z-10 bg-[#160830] border-t border-theme-accent/40 rounded-t-[10px] p-4 max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
-            {/* Drawer Handle & Header */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-10 h-1 rounded-full bg-white/20" />
-              <div className="w-full flex items-center justify-between pt-1 pb-2 border-b border-white/10">
-                <div className="flex items-center gap-2 font-bold text-white text-sm">
-                  <Filter className="w-4 h-4 text-theme-accent" />
-                  <span>Bộ Lọc Câu Hỏi BTI</span>
-                  {totalActiveFilters > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-[4px] bg-theme-accent text-[#190839] text-[10px] font-mono tabular-nums font-bold">
-                      {totalActiveFilters} đang bật
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-1 rounded-[4px] bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+      {/* Mobile Filter Drawer (ResponsiveModal Sheet) */}
+      <ResponsiveModal
+        isOpen={isMobileDrawerOpen}
+        onClose={() => setIsMobileDrawerOpen(false)}
+        maxWidth="md"
+        title={
+          <span className="flex items-center gap-2">
+            <span>Bộ Lọc Câu Hỏi BTI</span>
+            {totalActiveFilters > 0 && (
+              <span className="px-1.5 py-0.5 rounded-[4px] bg-theme-accent text-[#0D0420] text-[10px] font-mono tabular-nums font-bold">
+                {totalActiveFilters}
+              </span>
+            )}
+          </span>
+        }
+        icon={<Filter className="w-4 h-4 text-[#0D0420]" />}
+        bodyClassName="space-y-4 font-sans text-xs"
+        footer={
+          <div className="flex items-center gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                onResetAllFilters();
+              }}
+              className="fluent-btn-secondary flex-1 py-2 px-3 rounded-[4px] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Đặt Lại</span>
+            </button>
 
-            {/* Filter Content */}
-            <div className="space-y-3.5 text-xs">
-              {/* 1. Vòng thi */}
-              <div>
-                <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-mono">
-                  1. VÒNG THI ĐẤU
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => { vibrateTap(); onRoundGroupChange('ALL'); }}
-                    className={`py-1.5 px-2 rounded text-xs font-semibold border ${
-                      filterRoundGroup === 'ALL'
-                        ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold'
-                        : 'bg-[#241148] text-slate-300 border-white/10'
-                    }`}
-                  >
-                    Tất cả vòng ({questions.length})
-                  </button>
-                  {Object.values(BTI_ROUND_GROUPS).map(grp => (
-                    <button
-                      key={grp.key}
-                      type="button"
-                      onClick={() => { vibrateTap(); onRoundGroupChange(grp.key); }}
-                      className={`py-1.5 px-2 rounded text-xs font-semibold border truncate ${
-                        filterRoundGroup === grp.key
-                          ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold'
-                          : 'bg-[#241148] text-slate-300 border-white/10'
-                      }`}
-                    >
-                      {grp.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 2. Mức độ nhận thức / Độ khó */}
-              <div>
-                <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-mono">
-                  2. MỨC ĐỘ NHẬN THỨC (ĐỘ KHÓ)
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => { vibrateTap(); onLevelChange('ALL'); }}
-                    className={`py-1.5 px-2 rounded text-xs font-semibold border ${
-                      filterLevel === 'ALL'
-                        ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold'
-                        : 'bg-[#241148] text-slate-300 border-white/10'
-                    }`}
-                  >
-                    Tất cả độ khó
-                  </button>
-                  {Object.entries(COGNITIVE_LEVELS).map(([key, val]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => { vibrateTap(); onLevelChange(key); }}
-                      className={`py-1.5 px-2 rounded text-xs font-semibold border truncate ${
-                        filterLevel === key
-                          ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold'
-                          : 'bg-[#241148] text-slate-300 border-white/10'
-                      }`}
-                    >
-                      {val.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 3. Trạng thái kiểm duyệt */}
-              <div>
-                <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-mono">
-                  3. TRẠNG THÁI KIỂM DUYỆT
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[
-                    { key: 'ALL', label: 'Tất cả trạng thái' },
-                    { key: 'APPROVED', label: 'Đã duyệt (Official)' },
-                    { key: 'PENDING_REVIEW', label: 'Chờ duyệt' },
-                    { key: 'DRAFT', label: 'Bản nháp' }
-                  ].map(st => (
-                    <button
-                      key={st.key}
-                      type="button"
-                      onClick={() => { vibrateTap(); onStatusChange(st.key); }}
-                      className={`py-1.5 px-2 rounded text-xs font-semibold border truncate ${
-                        filterStatus === st.key
-                          ? 'bg-theme-accent text-[#190839] border-theme-accent font-bold'
-                          : 'bg-[#241148] text-slate-300 border-white/10'
-                      }`}
-                    >
-                      {st.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 4. Miền năng lực số */}
-              <div>
-                <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-mono">
-                  4. MIỀN NĂNG LỰC SỐ (TT 02/2025)
-                </label>
-                <select
-                  value={filterDomain}
-                  onChange={e => onDomainChange(e.target.value)}
-                  className="w-full py-2 px-3 rounded-[4px] bg-[#241148] border border-white/15 text-white font-mono text-xs"
-                >
-                  <option value="ALL">Tất cả miền năng lực (6 Miền)</option>
-                  {Object.entries(DIGITAL_COMPETENCY_DOMAINS).map(([dKey, dVal]) => (
-                    <option key={dKey} value={dKey}>
-                      Miền {dVal.code}: {dVal.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* 5. Chủ đề & Thẻ phân loại */}
-              <div>
-                <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-mono">
-                  5. CHỦ ĐỀ &amp; THẺ PHÂN LOẠI
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={filterTopic}
-                    onChange={e => onTopicChange(e.target.value)}
-                    className="w-full py-2 px-2.5 rounded-[4px] bg-[#241148] border border-white/15 text-white text-xs truncate"
-                  >
-                    <option value="ALL">Tất cả chủ đề</option>
-                    {customCategories.map(cat => (
-                      <option key={cat.id} value={cat.name}>{cat.name}</option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={filterTag}
-                    onChange={e => onTagChange && onTagChange(e.target.value)}
-                    className="w-full py-2 px-2.5 rounded-[4px] bg-[#241148] border border-white/15 text-white text-xs truncate"
-                  >
-                    <option value="ALL">Tất cả nhãn (Tags)</option>
-                    {questionBankManager.getCustomTags().map((t: any) => {
-                      const val = typeof t === 'string' ? t : (t.name || t.id);
-                      return <option key={val} value={val}>#{val}</option>;
-                    })}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Actions */}
-            <div className="pt-3 border-t border-white/10 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                setIsMobileDrawerOpen(false);
+              }}
+              className="fluent-btn-primary flex-2 py-2 px-4 rounded-[4px] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Xem <span className="font-mono tabular-nums">{filteredCount}</span> kết quả</span>
+            </button>
+          </div>
+        }
+      >
+        {/* 1. Vòng thi */}
+        <div>
+          <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-sans">
+            1. Vòng thi đấu
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => { vibrateTap(); onRoundGroupChange('ALL'); }}
+              className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border cursor-pointer ${
+                filterRoundGroup === 'ALL'
+                  ? 'bg-theme-accent text-[#0D0420] border-theme-accent font-bold'
+                  : 'bg-[#14072B] text-[#E5DDF5] border-white/12'
+              }`}
+            >
+              Tất cả vòng (<span className="font-mono tabular-nums">{questions.length}</span>)
+            </button>
+            {Object.values(BTI_ROUND_GROUPS).map(grp => (
               <button
+                key={grp.key}
                 type="button"
-                onClick={() => {
-                  vibrateTap();
-                  onResetAllFilters();
-                }}
-                className="flex-1 py-2.5 px-3 rounded-[4px] bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                onClick={() => { vibrateTap(); onRoundGroupChange(grp.key); }}
+                className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border truncate cursor-pointer ${
+                  filterRoundGroup === grp.key
+                    ? 'bg-theme-accent text-[#0D0420] border-theme-accent font-bold'
+                    : 'bg-[#14072B] text-[#E5DDF5] border-white/12'
+                }`}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Đặt Lại</span>
+                {grp.name}
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setIsMobileDrawerOpen(false);
-                }}
-                className="flex-2 py-2.5 px-4 rounded-[4px] bg-theme-accent text-[#190839] font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer"
-              >
-                <span>Xem {filteredCount} kết quả</span>
-              </button>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+
+        {/* 2. Mức độ nhận thức / Độ khó */}
+        <div>
+          <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-sans">
+            2. Mức độ nhận thức (Độ khó)
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => { vibrateTap(); onLevelChange('ALL'); }}
+              className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border cursor-pointer ${
+                filterLevel === 'ALL'
+                  ? 'bg-theme-accent text-[#0D0420] border-theme-accent font-bold'
+                  : 'bg-[#14072B] text-[#E5DDF5] border-white/12'
+              }`}
+            >
+              Tất cả độ khó
+            </button>
+            {Object.entries(COGNITIVE_LEVELS).map(([key, val]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { vibrateTap(); onLevelChange(key); }}
+                className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border truncate cursor-pointer ${
+                  filterLevel === key
+                    ? 'bg-theme-accent text-[#0D0420] border-theme-accent font-bold'
+                    : 'bg-[#14072B] text-[#E5DDF5] border-white/12'
+                }`}
+              >
+                {val.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Trạng thái kiểm duyệt */}
+        <div>
+          <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-sans">
+            3. Trạng thái kiểm duyệt
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            {[
+              { key: 'ALL', label: 'Tất cả trạng thái' },
+              { key: 'APPROVED', label: 'Đã duyệt (Official)' },
+              { key: 'PENDING_REVIEW', label: 'Chờ duyệt' },
+              { key: 'DRAFT', label: 'Bản nháp' }
+            ].map(st => (
+              <button
+                key={st.key}
+                type="button"
+                onClick={() => { vibrateTap(); onStatusChange(st.key); }}
+                className={`py-1.5 px-2 rounded-[4px] text-xs font-semibold border truncate cursor-pointer ${
+                  filterStatus === st.key
+                    ? 'bg-theme-accent text-[#0D0420] border-theme-accent font-bold'
+                    : 'bg-[#14072B] text-[#E5DDF5] border-white/12'
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 4. Miền năng lực số */}
+        <div>
+          <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-sans">
+            4. Miền năng lực số (TT 02/2025)
+          </label>
+          <select
+            value={filterDomain}
+            onChange={e => onDomainChange(e.target.value)}
+            className="w-full py-2 px-3 rounded-[4px] bg-[#14072B] border border-white/15 text-white font-sans text-xs"
+          >
+            <option value="ALL">Tất cả miền năng lực (6 Miền)</option>
+            {Object.entries(DIGITAL_COMPETENCY_DOMAINS).map(([dKey, dVal]) => (
+              <option key={dKey} value={dKey}>
+                Miền {dVal.code}: {dVal.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* 5. Chủ đề & Thẻ phân loại */}
+        <div>
+          <label className="text-[11px] font-bold text-[#B6A6D8] block mb-1.5 font-sans">
+            5. Chủ đề &amp; Thẻ phân loại
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={filterTopic}
+              onChange={e => onTopicChange(e.target.value)}
+              className="w-full py-2 px-2.5 rounded-[4px] bg-[#14072B] border border-white/15 text-white font-sans text-xs truncate"
+            >
+              <option value="ALL">Tất cả chủ đề</option>
+              {customCategories.map(cat => (
+                <option key={cat.id} value={cat.name}>{cat.name}</option>
+              ))}
+            </select>
+
+            <select
+              value={filterTag}
+              onChange={e => onTagChange && onTagChange(e.target.value)}
+              className="w-full py-2 px-2.5 rounded-[4px] bg-[#14072B] border border-white/15 text-white font-sans text-xs truncate"
+            >
+              <option value="ALL">Tất cả nhãn (Tags)</option>
+              {questionBankManager.getCustomTags().map((t: any) => {
+                const val = typeof t === 'string' ? t : (t.name || t.id);
+                return <option key={val} value={val}>#{val}</option>;
+              })}
+            </select>
+          </div>
+        </div>
+      </ResponsiveModal>
     </div>
   );
 };

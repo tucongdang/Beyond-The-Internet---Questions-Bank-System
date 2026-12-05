@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { 
   X, 
   Plus, 
@@ -69,8 +68,9 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { useUndoRedo } from '../../hooks/useUndoRedo';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError, vibrateWarning } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { useQuestionBankToasts, notifyApp } from './QuestionBankToast';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { questionDraftService, QuestionDraft } from '../../services/questionDraftService';
 import { generateAutoTagsWithAI, mergeTagsList, AutoTagResult, extractLocalRuleClassification } from '../../services/aiAutoTaggingService';
 import { difficultySuggestionService, DifficultySuggestionResult } from '../../services/difficultySuggestionService';
@@ -839,22 +839,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   const [aiSuccessMessage, setAiSuccessMessage] = useState<string | null>(null);
   const [isAiPanelOpen, setIsAiPanelOpen] = useState<boolean>(true);
   const aiTopicInputRef = useRef<HTMLInputElement>(null);
-
-  // Global ESC key listener for effortless closing matching Gemini AI Studio
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't close if a sub-modal or preview panel is active
-      if (showBalanceModal || showTwinModal || isAiPanelOpen) return;
-      if (e.key === 'Escape') {
-        onClose();
-        vibrateTap();
-        soundFx.playClick();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, showBalanceModal, showTwinModal, isAiPanelOpen]);
+  const [pendingDuplicateConfirm, setPendingDuplicateConfirm] = useState<{
+    msg: string;
+    andCreateNew: boolean;
+  } | null>(null);
 
   // Moderation & Review Notes States
   const [approvalStatus, setany] = useState<any>(
@@ -1564,7 +1552,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   };
 
   // Form submission / Save execution
-  const executeSave = async (andCreateNew: boolean = false) => {
+  const executeSave = async (andCreateNew: boolean = false, skipDuplicateCheck: boolean = false) => {
     if (!questionText.trim() && roundGroup !== 'VCNV') {
       soundFx.playError();
       vibrateError();
@@ -1584,14 +1572,15 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       : questionText.trim();
 
     // DUPLICATE CHECK
-    const duplicates = questionBankManager.findDuplicateQuestions(finalQuestionText, questionToEdit?.id);
-    if (duplicates.length > 0) {
-      soundFx.playWarning();
-      vibrateWarning();
-      const dupIds = duplicates.map(d => d.id).slice(0, 3).join(', ');
-      const msg = `CẢNH BÁO TRÙNG LẶP\n\nNội dung câu hỏi này rất giống với ${duplicates.length} câu hỏi đang có trong ngân hàng (VD: ${dupIds}${duplicates.length > 3 ? ', ...' : ''}).\n\nBạn có chắc chắn muốn tiếp tục lưu câu hỏi này không?`;
-      if (!window.confirm(msg)) {
-        return; // User cancelled
+    if (!skipDuplicateCheck) {
+      const duplicates = questionBankManager.findDuplicateQuestions(finalQuestionText, questionToEdit?.id);
+      if (duplicates.length > 0) {
+        soundFx.playWarning();
+        vibrateWarning();
+        const dupIds = duplicates.map(d => d.id).slice(0, 3).join(', ');
+        const msg = `Nội dung câu hỏi này rất giống với ${duplicates.length} câu hỏi đang có trong ngân hàng (VD: ${dupIds}${duplicates.length > 3 ? ', ...' : ''}). Bạn có chắc chắn muốn tiếp tục lưu câu hỏi này không?`;
+        setPendingDuplicateConfirm({ msg, andCreateNew });
+        return;
       }
     }
 
@@ -1851,15 +1840,6 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         }
         return;
       }
-
-      // Escape: Close modal
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        vibrateTap();
-        onCloseRef.current();
-        return;
-      }
     };
 
     window.addEventListener('keydown', handleKeyDown, true);
@@ -1868,186 +1848,200 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     };
   }, [isOpen]);
 
-  // Lock body scroll when modal is open
-  useLockBodyScroll(isOpen);
-
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
-
   const currentDomainObj = DIGITAL_COMPETENCY_DOMAINS[domain];
+  const hasChildOverlayOpen = Boolean(showBalanceModal || showTwinModal || showDraftPreviewModal || pendingDuplicateConfirm);
 
-  return createPortal(
-    <div 
-      id="question-editor-modal-overlay"
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-1 sm:p-3 md:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !showBalanceModal && !showTwinModal && !isAiPanelOpen) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
-      }}
-    >
-      <div 
-        id="question-editor-modal-dialog"
-        onClick={(e) => e.stopPropagation()}
-        className={`w-full bg-[#160A2A]/95 fluent-acrylic-surface border border-theme-accent/30 rounded-[6px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden transition-all duration-300 select-text ${
-          isFullscreen 
-            ? 'h-[98dvh] max-w-[99vw] m-1' 
-            : 'w-[96vw] lg:w-[92vw] xl:w-[88vw] max-w-6xl h-[90vh] min-h-[520px] max-h-[940px]'
-        }`}
-      >
-        
-        {/* Header - Fixed */}
-        <div className="px-5 sm:px-6 py-3.5 bg-[#241148] border-b border-theme-accent/20 shrink-0 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[6px] bg-theme-accent flex items-center justify-center text-[#190839] shadow-sm font-bold shrink-0">
-              <Sparkles className="w-5 h-5 text-[#190839]" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap font-sans tracking-tight">
-                <span>{questionToEdit ? 'Chỉnh Sửa Câu Hỏi BTI 2026' : 'Biên Soạn Câu Hỏi Mới'}</span>
-              </h2>
-              <p className="text-xs text-[#B6A6D8] font-sans mt-0.5 truncate">
-                Quy chuẩn theo Luật chơi BTI 2026 · Khung năng lực số người học (TT 02/2025/TT-BGDĐT)
-              </p>
-            </div>
+  return (
+    <>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="6xl"
+      zIndexClass="z-[9999999]"
+      closeOnBackdrop={!hasChildOverlayOpen}
+      closeOnEscape={!hasChildOverlayOpen}
+      panelClassName={isFullscreen ? '!max-w-[99vw] !h-[98dvh] !max-h-[98dvh]' : 'lg:h-[90vh] lg:max-h-[940px]'}
+      title={questionToEdit ? 'Chỉnh Sửa Câu Hỏi BTI 2026' : 'Biên Soạn Câu Hỏi Mới'}
+      subtitle="Quy chuẩn theo Luật chơi BTI 2026 · Khung năng lực số người học (TT 02/2025/TT-BGDĐT)"
+      icon={
+        <div className="w-9 h-9 rounded-[6px] bg-theme-accent flex items-center justify-center text-[#190839] font-bold shrink-0">
+          <Sparkles className="w-4 h-4 text-[#190839]" />
+        </div>
+      }
+      headerRight={
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Auto-Save & Connectivity Live Badge (IndexedDB) */}
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/5 border border-white/10 text-[11px] font-sans">
+            {isOffline ? (
+              <span className="flex items-center gap-1 text-amber-300" title="Mất kết nối mạng. Bản nháp được bảo lưu an toàn 100% trong IndexedDB">
+                <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+                <span>Ngoại tuyến</span>
+              </span>
+            ) : isAutoSaving ? (
+              <span className="flex items-center gap-1 text-sky-300">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+                <span>Đang lưu...</span>
+              </span>
+            ) : lastSavedTime ? (
+              <span className="flex items-center gap-1 text-emerald-300" title={`Bản nháp tự động lưu vào IndexedDB lúc ${lastSavedTime.toLocaleTimeString('vi-VN')}`}>
+                <Database className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="font-semibold text-emerald-300">{questionDraftService.formatFriendlyTime(lastSavedTime.toISOString())}</span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 text-[#B6A6D8]">
+                <Database className="w-3.5 h-3.5 text-[#B6A6D8]" />
+                <span>IndexedDB</span>
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => performSaveDraft(true)}
+              className="ml-0.5 p-1 hover:bg-white/10 text-[#E5DBF7] hover:text-white rounded-[4px] transition cursor-pointer"
+              title="Lưu bản nháp ngay vào IndexedDB"
+            >
+              <Save className="w-3.5 h-3.5 text-theme-accent" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Auto-Save & Connectivity Live Badge (IndexedDB) */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/5 border border-white/10 text-[11px] font-sans">
-              {isOffline ? (
-                <span className="flex items-center gap-1 text-amber-300" title="Mất kết nối mạng. Bản nháp được bảo lưu an toàn 100% trong IndexedDB">
-                  <WifiOff className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="hidden md:inline">Ngoại tuyến (Lưu IndexedDB)</span>
-                </span>
-              ) : isAutoSaving ? (
-                <span className="flex items-center gap-1 text-sky-300">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
-                  <span className="hidden md:inline">Đang lưu IndexedDB...</span>
-                </span>
-              ) : lastSavedTime ? (
-                <span className="flex items-center gap-1 text-emerald-300" title={`Bản nháp tự động lưu vào IndexedDB lúc ${lastSavedTime.toLocaleTimeString('vi-VN')}`}>
-                  <Database className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="hidden lg:inline text-slate-400">IndexedDB:</span>
-                  <span className="font-semibold text-emerald-300">{questionDraftService.formatFriendlyTime(lastSavedTime.toISOString())}</span>
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-slate-400">
-                  <Database className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="hidden md:inline">IndexedDB sẵn sàng</span>
-                </span>
-              )}
-
-              {/* Quick manual save draft trigger */}
-              <button
-                type="button"
-                onClick={() => performSaveDraft(true)}
-                className="ml-1 p-1 hover:bg-white/10 text-slate-300 hover:text-white rounded transition cursor-pointer"
-                title="Lưu bản nháp ngay vào IndexedDB"
-              >
-                <Save className="w-3.5 h-3.5 text-theme-accent" />
-              </button>
-            </div>
-
-            {/* Undo / Redo Toolbar */}
-            <div className="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-[4px]">
-              <button
-                type="button"
-                onClick={handleUndo}
-                disabled={!canUndo}
-                className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
-                title="Hoàn tác (Undo - Ctrl+Z)"
-              >
-                <Undo2 className="w-4 h-4" />
-              </button>
-              <div className="w-[1px] h-4 bg-white/10"></div>
-              <button
-                type="button"
-                onClick={handleRedo}
-                disabled={!canRedo}
-                className="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
-                title="Làm lại (Redo - Ctrl+Y)"
-              >
-                <Redo2 className="w-4 h-4" />
-              </button>
-            </div>
-
+          {/* Undo / Redo Toolbar */}
+          <div className="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-[4px]">
             <button
               type="button"
-              onClick={handleGenerateTwinsAI}
-              disabled={isGeneratingTwins}
-              className="px-2.5 py-1.5 bg-gradient-to-r from-emerald-600/30 to-teal-500/30 hover:from-emerald-600/50 hover:to-teal-500/50 border border-emerald-400/50 text-emerald-300 hover:text-white rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
-              title="Tự động sinh câu hỏi biến thể song sinh (Mã đề 102/103) cùng chuẩn ma trận"
+              onClick={handleUndo}
+              disabled={!canUndo}
+              className="w-8 h-8 flex items-center justify-center text-[#E5DBF7] hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+              title="Hoàn tác (Undo - Ctrl+Z)"
             >
-              <Layers className={`w-3.5 h-3.5 text-emerald-300 ${isGeneratingTwins ? 'animate-spin' : ''}`} />
-              <span className="hidden md:inline">{isGeneratingTwins ? 'Đang sinh...' : 'Đề Song Sinh'}</span>
+              <Undo2 className="w-4 h-4" />
             </button>
-
+            <div className="w-[1px] h-4 bg-white/10"></div>
             <button
               type="button"
-              onClick={handleAuditBalanceAI}
-              disabled={isAuditingBalance}
-              className="px-2.5 py-1.5 bg-gradient-to-r from-blue-600/30 to-indigo-500/30 hover:from-blue-600/50 hover:to-indigo-500/50 border border-blue-400/50 text-blue-300 hover:text-white rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
-              title="Kiểm toán độ cân bằng phương án, cạm bẫy lộ đáp án và thiên kiến sư phạm"
+              onClick={handleRedo}
+              disabled={!canRedo}
+              className="w-8 h-8 flex items-center justify-center text-[#E5DBF7] hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
+              title="Làm lại (Redo - Ctrl+Y)"
             >
-              <Scale className={`w-3.5 h-3.5 text-blue-300 ${isAuditingBalance ? 'animate-spin' : ''}`} />
-              <span className="hidden md:inline">{isAuditingBalance ? 'Đang kiểm toán...' : 'Kiểm Toán Đề'}</span>
+              <Redo2 className="w-4 h-4" />
             </button>
+          </div>
 
+          <button
+            type="button"
+            onClick={handleGenerateTwinsAI}
+            disabled={isGeneratingTwins}
+            className="px-2.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 hover:text-white rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="Tự động sinh câu hỏi biến thể song sinh (Mã đề 102/103) cùng chuẩn ma trận"
+          >
+            <Layers className={`w-3.5 h-3.5 text-emerald-300 ${isGeneratingTwins ? 'animate-spin' : ''}`} />
+            <span className="hidden md:inline">{isGeneratingTwins ? 'Đang sinh...' : 'Đề Song Sinh'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleAuditBalanceAI}
+            disabled={isAuditingBalance}
+            className="px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 hover:text-white rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="Kiểm toán độ cân bằng phương án, cạm bẫy lộ đáp án và thiên kiến sư phạm"
+          >
+            <Scale className={`w-3.5 h-3.5 text-sky-300 ${isAuditingBalance ? 'animate-spin' : ''}`} />
+            <span className="hidden md:inline">{isAuditingBalance ? 'Đang kiểm toán...' : 'Kiểm Toán Đề'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              setIsAiPanelOpen(true);
+              setTimeout(() => aiTopicInputRef.current?.focus(), 50);
+            }}
+            className="px-2.5 py-1.5 bg-theme-accent/15 hover:bg-theme-accent/25 border border-theme-accent/40 text-theme-accent hover:text-white rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="Mở trợ lý Gemini AI để tạo nhanh câu hỏi theo từ khóa"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
+            <span className="hidden sm:inline">Trợ lý AI</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsFullscreen(!isFullscreen);
+              vibrateTap();
+            }}
+            className="p-1.5 text-[#B6A6D8] hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer hidden sm:flex items-center justify-center"
+            title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+        </div>
+      }
+      bodyClassName="!p-0 flex-1 overflow-hidden flex flex-col font-sans"
+      footer={
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-[#B6A6D8] text-[11px] font-sans flex items-center gap-2 flex-wrap">
+            <span>Phím tắt:</span>
+            <span className="text-theme-accent font-semibold flex items-center gap-1">
+              <kbd className="bg-white/10 px-1.5 py-0.5 rounded-[4px] border border-white/10 text-[10px] font-mono">Ctrl+S</kbd> Lưu
+            </span>
+            <span className="text-sky-300 font-semibold flex items-center gap-1">
+              <kbd className="bg-white/10 px-1.5 py-0.5 rounded-[4px] border border-white/10 text-[10px] font-mono">Ctrl+Shift+S</kbd> Lưu &amp; tiếp
+            </span>
+            <span className="text-[#E5DBF7] flex items-center gap-1">
+              <kbd className="bg-white/10 px-1.5 py-0.5 rounded-[4px] border border-white/10 text-[10px] font-mono">Esc</kbd> Hủy
+            </span>
+          </span>
+
+          <div className="flex items-center gap-2 flex-wrap justify-end">
             <button
               type="button"
               onClick={() => {
                 vibrateTap();
-                setIsAiPanelOpen(true);
-                setTimeout(() => aiTopicInputRef.current?.focus(), 50);
-              }}
-              className="px-3 py-1.5 bg-gradient-to-r from-purple-600/30 to-pink-500/30 hover:from-purple-600/50 hover:to-pink-500/50 border border-theme-accent/50 text-theme-accent hover:text-white rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
-              title="Mở trợ lý Gemini AI để tạo nhanh câu hỏi theo từ khóa"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
-              <span className="hidden sm:inline">Trợ lý AI Gemini</span>
-            </button>
-
-            {/* Window Control Buttons - Fullscreen & Standard Close matching Gemini AI Studio */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsFullscreen(!isFullscreen);
-                vibrateTap();
-              }}
-              className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer hidden sm:flex items-center justify-center"
-              title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
-              aria-label={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
                 onClose();
               }}
-              className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-rose-500/25 hover:bg-rose-600 text-rose-100 hover:text-white border border-rose-500/40 hover:border-transparent rounded-[4px] transition-all flex items-center gap-1.5 cursor-pointer font-bold text-xs shadow-sm active:scale-95"
+              className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer font-sans font-semibold flex items-center gap-1.5"
               title="Đóng cửa sổ (Esc)"
-              aria-label="Đóng cửa sổ biên soạn"
             >
-              <X className="w-4 h-4 text-white" />
-              <span className="font-sans">Đóng</span>
-              <kbd className="hidden md:inline text-[9px] bg-black/40 px-1 py-0.2 rounded font-mono text-white/80">Esc</kbd>
+              <span>Hủy</span>
+              <kbd className="text-[10px] font-mono opacity-60 bg-white/10 px-1 py-0.2 rounded-[3px] border border-white/10">Esc</kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => executeSave(true)}
+              className="px-3.5 py-2 text-xs rounded-[4px] bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 font-sans font-bold flex items-center gap-1.5 transition cursor-pointer"
+              title="Lưu câu hỏi và làm mới biểu mẫu để nhập tiếp câu mới (Ctrl + Shift + S)"
+            >
+              <Plus className="w-3.5 h-3.5 text-sky-300" />
+              <span>Lưu &amp; Thêm Tiếp</span>
+              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded-[3px] bg-sky-950/80 text-sky-300 border border-sky-500/40">
+                Ctrl+Shift+S
+              </kbd>
+            </button>
+
+            <button
+              type="submit"
+              form="question-editor-form"
+              className="fluent-btn-primary px-4 sm:px-5 py-2 text-xs flex items-center gap-2 cursor-pointer font-sans font-bold"
+              title="Lưu câu hỏi và đóng cửa sổ (Ctrl + S)"
+            >
+              <Save className="w-4 h-4" />
+              <span>{questionToEdit ? 'Cập Nhật Câu Hỏi' : 'Lưu Ngân Hàng'}</span>
+              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded-[3px] bg-black/20 text-[#190839] border border-black/20 font-bold ml-0.5">
+                Ctrl+S
+              </kbd>
             </button>
           </div>
         </div>
-
-        {/* Scrollable Form Body */}
-        <form id="question-editor-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5 text-xs custom-scrollbar modal-scroll-isolated overscroll-contain">
+      }
+    >
+      {/* Scrollable Form Body */}
+      <form id="question-editor-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5 text-xs custom-scrollbar modal-scroll-isolated overscroll-contain">
           
           {/* DRAFT RECOVERY NOTIFICATION BANNER (IndexedDB Auto-Save) */}
           {showDraftBanner && detectedDraft && (
-            <div className="p-4 bg-gradient-to-r from-amber-950/90 via-[#361c0c] to-amber-950/90 border-2 border-amber-500/70 rounded-[6px] shadow-2xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="p-4 bg-[#190839] border border-amber-500/50 rounded-[6px] space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-[6px] bg-amber-500 flex items-center justify-center text-slate-950 shadow font-bold shrink-0 mt-0.5">
@@ -2094,28 +2088,28 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRestoreDraft(detectedDraft)}
-                  className="px-3.5 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs rounded-[4px] shadow-md transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  className="fluent-btn-primary px-3.5 py-1.5 font-bold text-xs rounded-[4px] transition flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-950 font-bold" />
-                  <span>✨ Khôi Phục Bản Nháp Này (Resume Draft)</span>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Khôi Phục Bản Nháp Này (Resume Draft)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowDraftPreviewModal(true)}
-                  className="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-amber-200 hover:text-white text-xs font-semibold rounded-[4px] transition flex items-center gap-1.5 cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 text-xs font-semibold rounded-[4px] transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5 text-amber-300" />
-                  <span>👁️ Xem Chi Tiết Bản Nháp</span>
+                  <span>Xem Chi Tiết Bản Nháp</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleDiscardDraft}
-                  className="px-3 py-1.5 bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-300 hover:text-red-200 text-xs font-semibold rounded-[4px] transition flex items-center gap-1.5 cursor-pointer ml-auto"
+                  className="px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-semibold rounded-[4px] transition flex items-center gap-1.5 cursor-pointer ml-auto"
                   title="Xóa vĩnh viễn bản nháp này khỏi IndexedDB"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                   <span>Xóa Bản Nháp</span>
                 </button>
               </div>
@@ -2124,17 +2118,17 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
           {/* Quick Toast feedback for draft actions */}
           {draftToastMessage && (
-            <div className="p-3 rounded-[4px] bg-purple-950/90 border border-theme-accent/50 text-white text-xs font-mono flex items-center gap-2 animate-in fade-in slide-in-from-top-1 shadow-xl">
+            <div className="p-3 rounded-[4px] bg-[#190839] border border-theme-accent/50 text-white text-xs font-sans flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
               <CheckCircle2 className="w-4 h-4 text-theme-accent shrink-0" />
               <span className="font-semibold">{draftToastMessage}</span>
             </div>
           )}
 
           {/* AI QUICK GENERATOR TOOLBAR (Gemini API Assistant) */}
-          <div className="p-4 bg-gradient-to-r from-purple-950/70 via-[#26104d] to-indigo-950/70 border border-theme-accent/40 rounded-[6px] shadow-xl space-y-3">
+          <div className="p-4 bg-[#190839] border border-theme-accent/35 rounded-[6px] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-[4px] bg-gradient-to-tr from-theme-accent to-purple-400 flex items-center justify-center text-[#190839] shadow-sm font-bold">
+                <div className="w-8 h-8 rounded-[4px] bg-theme-accent flex items-center justify-center text-[#190839] font-bold">
                   <Sparkles className="w-4 h-4 text-[#190839]" />
                 </div>
                 <div>
@@ -2473,10 +2467,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                           : 'bg-black/40 border-white/10 text-white/60 hover:bg-white/5 hover:text-white/80'
                       }`}
                     >
-                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                        kdTurn === 'RIENG' ? 'border-sky-400 bg-sky-500' : 'border-white/30'
+                      <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 mt-0.5 ${
+                        kdTurn === 'RIENG' ? 'border-sky-400 bg-sky-500 text-slate-950' : 'border-white/30'
                       }`}>
-                        {kdTurn === 'RIENG' && <div className="w-1.5 h-1.5 rounded-full bg-slate-950" />}
+                        {kdTurn === 'RIENG' && <Check className="w-3 h-3" />}
                       </div>
                       <div>
                         <div className="font-bold text-xs text-sky-200">1. Khởi động riêng (Lượt từng thí sinh)</div>
@@ -2491,14 +2485,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       onClick={() => handleKdTurnChange('CHUNG')}
                       className={`p-2.5 rounded-[4px] border text-left transition cursor-pointer flex items-start gap-2.5 ${
                         kdTurn === 'CHUNG'
-                          ? 'bg-indigo-500/20 border-indigo-400 text-white ring-1 ring-indigo-400/40 shadow-sm'
+                          ? 'bg-indigo-500/20 border-indigo-400 text-white'
                           : 'bg-black/40 border-white/10 text-white/60 hover:bg-white/5 hover:text-white/80'
                       }`}
                     >
-                      <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                        kdTurn === 'CHUNG' ? 'border-indigo-400 bg-indigo-500' : 'border-white/30'
+                      <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 mt-0.5 ${
+                        kdTurn === 'CHUNG' ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-white/30'
                       }`}>
-                        {kdTurn === 'CHUNG' && <div className="w-1.5 h-1.5 rounded-full bg-slate-950" />}
+                        {kdTurn === 'CHUNG' && <Check className="w-3 h-3" />}
                       </div>
                       <div>
                         <div className="font-bold text-xs text-indigo-200">2. Khởi động chung (Bấm chuông giành quyền)</div>
@@ -3257,7 +3251,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       <img
                         src={vcnvImage}
                         alt="Ảnh gợi ý chướng ngại vật"
-                        className="w-24 h-16 object-cover rounded border border-white/20 bg-slate-900 shrink-0"
+                        className="w-24 h-16 object-cover rounded-[4px] border border-white/20 bg-[#0D0420] shrink-0"
                       />
                       <div className="text-xs space-y-1">
                         <div className="text-cyan-300 font-bold font-mono flex items-center gap-1.5">
@@ -3363,7 +3357,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     <span className="text-xs font-mono font-bold text-amber-300">
                       🌟 HÀNG 7: Ô TRUNG TÂM (Gợi ý cuối cùng - 15s - 10đ)
                     </span>
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <span className="text-xs font-mono tabular-nums font-bold px-2.5 py-0.5 rounded-[4px] bg-amber-500/20 text-amber-300 border border-amber-500/30">
                       {countLetters(vcnvCenterAns)} chữ cái
                     </span>
                   </div>
@@ -3789,18 +3783,18 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           {/* SECTION 5: Giải Thích Chi Tiết & Bóc Tách Bẫy */}
           <div className="p-3.5 bg-white/5 rounded-[4px] border border-white/10 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="block text-white/60 font-semibold">
-                Giải thích đáp án, bóc tách bẫy kỹ thuật & bài học thực tiễn:
+              <label className="block text-[#B6A6D8] font-sans font-semibold">
+                Giải thích đáp án, bóc tách bẫy kỹ thuật &amp; bài học thực tiễn:
               </label>
               <button
                 type="button"
                 onClick={handleExpandExplanationAI}
                 disabled={isExpandingExplanation}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-amber-500/25 to-yellow-500/25 hover:from-amber-500/40 hover:to-yellow-500/40 text-amber-300 border border-amber-400/40 rounded text-xs font-bold transition cursor-pointer shadow-sm disabled:opacity-50"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer disabled:opacity-50"
                 title="Tự động bóc tách lý do đúng, lý do sai từng phương án và cạm bẫy học sinh"
               >
                 <Sparkles className={`w-3.5 h-3.5 text-amber-300 ${isExpandingExplanation ? 'animate-spin' : ''}`} />
-                <span>{isExpandingExplanation ? 'Đang mở rộng Rubric...' : '✨ AI Mở Rộng Rubric Đa Chiều'}</span>
+                <span>{isExpandingExplanation ? 'Đang mở rộng Rubric...' : 'AI Mở Rộng Rubric Đa Chiều'}</span>
               </button>
             </div>
             <textarea
@@ -4064,443 +4058,350 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
           </div>
 
           {saveToast && (
-            <div className="p-2.5 rounded-[4px] bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-mono flex items-center gap-2 animate-in fade-in">
+            <div className="p-2.5 rounded-[4px] bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-sans flex items-center gap-2 animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span className="font-semibold">{saveToast}</span>
             </div>
           )}
-        </form>
+      </form>
+    </ResponsiveModal>
 
-        {/* Fixed Footer Bar */}
-        <div className="px-5 sm:px-6 py-3.5 bg-[#13062c] border-t border-theme-accent/20 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-slate-400 text-[11px] font-mono flex items-center gap-2 flex-wrap">
-            <span>Phím tắt:</span>
-            <span className="text-theme-accent font-semibold flex items-center gap-1">
-              <kbd className="bg-white/10 px-1.5 py-0.5 rounded border border-white/10 text-[10px]">Ctrl+S</kbd> Lưu
-            </span>
-            <span className="text-sky-300 font-semibold flex items-center gap-1">
-              <kbd className="bg-white/10 px-1.5 py-0.5 rounded border border-white/10 text-[10px]">Ctrl+Shift+S</kbd> Lưu &amp; tiếp
-            </span>
-            <span className="text-slate-300 flex items-center gap-1">
-              <kbd className="bg-white/10 px-1.5 py-0.5 rounded border border-white/10 text-[10px]">Esc</kbd> Hủy
-            </span>
+    {/* DRAFT PREVIEW MODAL DIALOG */}
+    <ResponsiveModal
+      isOpen={Boolean(showDraftPreviewModal && detectedDraft)}
+      onClose={() => setShowDraftPreviewModal(false)}
+      maxWidth="2xl"
+      zIndexClass="z-[10000000]"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Chi Tiết Bản Nháp Tự Động</span>
+          <span className="px-2 py-0.5 rounded-[4px] bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono flex items-center gap-1">
+            <Database className="w-3 h-3 text-amber-300" />
+            <span>IndexedDB</span>
           </span>
-
-          <div className="flex items-center gap-2 flex-wrap justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                onClose();
-              }}
-              className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer font-mono flex items-center gap-1.5"
-              title="Đóng cửa sổ (Esc)"
-            >
-              <span>Hủy</span>
-              <kbd className="text-[10px] font-mono opacity-60 bg-white/10 px-1 py-0.2 rounded border border-white/10">Esc</kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => executeSave(true)}
-              className="px-3.5 py-2 text-xs rounded-[4px] bg-gradient-to-r from-sky-600/30 to-blue-600/30 hover:from-sky-600/40 hover:to-blue-600/40 border border-sky-500/40 text-sky-200 font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
-              title="Lưu câu hỏi và làm mới biểu mẫu để nhập tiếp câu mới (Ctrl + Shift + S)"
-            >
-              <Plus className="w-3.5 h-3.5 text-sky-300" />
-              <span>Lưu &amp; Thêm Tiếp</span>
-              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-sky-950/80 text-sky-300 border border-sky-500/40">
-                Ctrl+Shift+S
-              </kbd>
-            </button>
-
-            <button
-              type="submit"
-              form="question-editor-form"
-              className="fluent-btn-primary px-4 sm:px-5 py-2 text-xs flex items-center gap-2 cursor-pointer font-mono font-bold"
-              title="Lưu câu hỏi và đóng cửa sổ (Ctrl + S)"
-            >
-              <Save className="w-4 h-4" />
-              <span>{questionToEdit ? 'Cập Nhật Câu Hỏi' : 'Lưu Ngân Hàng'}</span>
-              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/20 text-[#190839] border border-black/20 font-bold ml-0.5">
-                Ctrl+S
-              </kbd>
-            </button>
-          </div>
+        </span>
+      }
+      subtitle={detectedDraft ? `Lưu lúc: ${detectedDraft.savedAt ? new Date(detectedDraft.savedAt).toLocaleString('vi-VN') : 'Không rõ'} · ${questionDraftService.formatFriendlyTime(detectedDraft.savedAt)}` : undefined}
+      icon={
+        <div className="w-8 h-8 rounded-[4px] bg-amber-500/20 border border-amber-400/35 flex items-center justify-center text-amber-300">
+          <Eye className="w-4 h-4" />
         </div>
-      </div>
+      }
+      bodyClassName="space-y-4 text-xs font-sans"
+      footer={
+        detectedDraft ? (
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleDiscardDraft}
+              className="px-3 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+              <span>Xóa Bản Nháp</span>
+            </button>
 
-      {/* DRAFT PREVIEW MODAL DIALOG */}
-      {showDraftPreviewModal && detectedDraft && (
-        <div className="fixed inset-0 z-[10000000] flex items-center justify-center p-3 sm:p-4 bg-black/90 backdrop-blur-md animate-fadeIn">
-          <div className="max-w-2xl w-full max-h-[85vh] bg-[#200d3d] border border-amber-500/50 rounded-[8px] shadow-2xl flex flex-col overflow-hidden text-white">
-            <div className="px-5 py-3.5 bg-[#2a134f] border-b border-amber-500/30 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded bg-amber-500 flex items-center justify-center text-slate-950 font-bold">
-                  <Eye className="w-4 h-4 text-slate-950" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                    <span>Chi Tiết Bản Nháp Tự Động</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono flex items-center gap-1">
-                      <Database className="w-3 h-3 text-amber-300" />
-                      <span>IndexedDB</span>
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-amber-200/70 font-mono">
-                    Lưu lúc: {detectedDraft.savedAt ? new Date(detectedDraft.savedAt).toLocaleString('vi-VN') : 'Không rõ'} • {questionDraftService.formatFriendlyTime(detectedDraft.savedAt)}
-                  </p>
-                </div>
-              </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowDraftPreviewModal(false)}
-                className="w-7 h-7 rounded hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 overflow-y-auto space-y-4 text-xs custom-scrollbar">
-              {/* Meta tags */}
-              <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
-                <span className="px-2 py-1 rounded bg-white/5 border border-white/10 text-slate-300">
-                  Giai đoạn: <strong>{detectedDraft.stage}</strong>
-                </span>
-                <span className="px-2 py-1 rounded bg-white/5 border border-white/10 text-purple-300">
-                  Định dạng: <strong>{detectedDraft.roundFormat}</strong>
-                </span>
-                <span className="px-2 py-1 rounded bg-white/5 border border-white/10 text-amber-300">
-                  Nhóm: <strong>{detectedDraft.roundGroup}</strong>
-                </span>
-                <span className="px-2 py-1 rounded bg-white/5 border border-white/10 text-sky-300">
-                  Mức độ: <strong>{detectedDraft.cognitiveLevel}</strong>
-                </span>
-                <span className="px-2 py-1 rounded bg-white/5 border border-white/10 text-emerald-300">
-                  Thời gian: <strong>{detectedDraft.timeLimit}s</strong> • Điểm: <strong>{detectedDraft.points}đ</strong>
-                </span>
-              </div>
-
-              {/* Question Text */}
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nội dung câu hỏi:</div>
-                <div className="p-3 rounded bg-black/40 border border-white/10 text-white font-medium whitespace-pre-wrap leading-relaxed">
-                  {detectedDraft.questionText || <span className="italic text-slate-500">(Chưa có nội dung câu hỏi)</span>}
-                </div>
-              </div>
-
-              {/* Multiple Choice Options */}
-              {detectedDraft.roundType === 'MULTIPLE_CHOICE' && (
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Các phương án &amp; Đáp án đúng:</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {['A', 'B', 'C', 'D', 'E', 'F'].slice(0, detectedDraft.optionCount || 4).map((key) => {
-                      const optVal = (detectedDraft as any)[`option${key}`];
-                      const isCorrect = detectedDraft.correctKey === key;
-                      return (
-                        <div
-                          key={key}
-                          className={`p-2.5 rounded border text-xs flex items-start gap-2 ${
-                            isCorrect
-                              ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200 font-semibold'
-                              : 'bg-black/30 border-white/10 text-slate-300'
-                          }`}
-                        >
-                          <span className={`w-5 h-5 rounded flex items-center justify-center font-bold text-[10px] shrink-0 ${
-                            isCorrect ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300'
-                          }`}>
-                            {key}
-                          </span>
-                          <span className="break-words min-w-0 flex-1">{optVal || <span className="italic opacity-40">(trống)</span>}</span>
-                          {isCorrect && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* True/False Part II */}
-              {detectedDraft.roundType === 'TRUE_FALSE' && detectedDraft.tfItems && (
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Đúng / Sai 4 ý (Phần II Bộ GD&ĐT):</div>
-                  <div className="space-y-1.5">
-                    {detectedDraft.tfItems.map((item, idx) => (
-                      <div key={idx} className="p-2 rounded bg-black/30 border border-white/10 flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-slate-400 uppercase">{item.key})</span>
-                        <span className="flex-1 text-slate-200">{item.text || <span className="italic opacity-40">(trống)</span>}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          item.isCorrect ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'
-                        }`}>
-                          {item.isCorrect ? 'ĐÚNG' : 'SAI'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Explanation & Legal Reference */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {detectedDraft.explanation && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Giải thích chi tiết:</div>
-                    <div className="p-2.5 rounded bg-black/30 border border-white/10 text-slate-300 text-[11px] leading-relaxed">
-                      {detectedDraft.explanation}
-                    </div>
-                  </div>
-                )}
-                {detectedDraft.legalReference && (
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Căn cứ pháp lý:</div>
-                    <div className="p-2.5 rounded bg-black/30 border border-white/10 text-amber-200/90 text-[11px] font-mono">
-                      {detectedDraft.legalReference}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div className="px-5 py-3 bg-[#17072f] border-t border-white/10 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={handleDiscardDraft}
-                className="px-3 py-1.5 rounded bg-red-950/50 hover:bg-red-900/60 border border-red-500/40 text-red-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-400" />
-                <span>Xóa Bản Nháp</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDraftPreviewModal(false)}
-                  className="px-3.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-slate-300 text-xs transition cursor-pointer"
-                >
-                  Đóng
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRestoreDraft(detectedDraft)}
-                  className="px-4 py-1.5 rounded bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer active:scale-95"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-950 font-bold" />
-                  <span>✨ Khôi Phục Bản Nháp Này Ngay</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* BALANCE & BIAS AUDIT MODAL */}
-      {showBalanceModal && balanceAuditResult && (
-        <div 
-          className="fixed inset-0 z-[10000000] bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 md:p-6 animate-fadeIn modal-backdrop-isolated select-none"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Kiểm Toán Cân Bằng Đề Thi"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowBalanceModal(false);
-              vibrateTap();
-            }
-          }}
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#140827]/98 fluent-acrylic-surface border border-blue-500/40 rounded-[8px] max-w-lg w-full shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden font-sans space-y-4 p-5 text-xs text-white"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded bg-blue-500/20 text-blue-300 flex items-center justify-center border border-blue-400/40">
-                  <Scale className="w-4 h-4 text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-white">Kiểm Toán Cân Bằng & Thiên Kiến Đề Thi</h3>
-                  <p className="text-[11px] text-[#B6A6D8]">BTI Psychometrics & Editorial Audit</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowBalanceModal(false)}
-                className="w-7 h-7 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded bg-black/40 border border-white/10 space-y-1">
-                <span className="text-white/60 text-[11px]">Điểm chất lượng tổng thể:</span>
-                <div className="text-2xl font-black text-blue-300 font-mono">
-                  {balanceAuditResult.overallScore}<span className="text-sm text-white/50">/100</span>
-                </div>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  balanceAuditResult.balanceRating === 'EXCELLENT' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-                }`}>
-                  {balanceAuditResult.balanceRating === 'EXCELLENT' ? 'CÂN BẰNG TỐT' : 'CẦN ĐIỀU CHỈNH'}
-                </span>
-              </div>
-
-              <div className="p-3 rounded bg-black/40 border border-white/10 space-y-1">
-                <span className="text-white/60 text-[11px]">Độ rõ ràng câu hỏi:</span>
-                <div className="text-2xl font-black text-emerald-300 font-mono">
-                  {balanceAuditResult.clarityScore}<span className="text-sm text-white/50">%</span>
-                </div>
-                <span className="text-[10px] text-white/60">Không mập mờ ngữ nghĩa</span>
-              </div>
-            </div>
-
-            <div className="p-3 rounded bg-black/40 border border-white/10 space-y-1.5">
-              <div className="font-bold text-white/90 flex items-center gap-1.5">
-                {balanceAuditResult.lengthBalanceIssue ? (
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                )}
-                <span>Độ cân đối chiều dài các phương án:</span>
-              </div>
-              <p className="text-white/70 leading-relaxed">{balanceAuditResult.lengthDetails}</p>
-            </div>
-
-            <div className="p-3 rounded bg-black/40 border border-white/10 space-y-1.5">
-              <div className="font-bold text-white/90 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-cyan-400" />
-                <span>Rủi ro thiên kiến (Bias Risk):</span>
-                <span className="text-cyan-300 uppercase font-mono text-[10px] bg-cyan-500/20 px-1.5 py-0.5 rounded">
-                  {balanceAuditResult.biasRisk}
-                </span>
-              </div>
-              <p className="text-white/70">{balanceAuditResult.biasNotes}</p>
-            </div>
-
-            {balanceAuditResult.recommendations && balanceAuditResult.recommendations.length > 0 && (
-              <div className="p-3 rounded bg-blue-950/30 border border-blue-500/30 space-y-1">
-                <span className="font-bold text-blue-300">💡 Gợi ý cải tiến:</span>
-                <ul className="list-disc pl-4 space-y-0.5 text-white/80">
-                  {balanceAuditResult.recommendations.map((rec, idx) => (
-                    <li key={idx}>{rec}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex justify-end pt-2 border-t border-white/10">
-              <button
-                type="button"
-                onClick={() => setShowBalanceModal(false)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold cursor-pointer transition shadow"
-              >
-                Đã hiểu & Quay lại soạn thảo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TWIN VARIANTS MODAL */}
-      {showTwinModal && twinVariantsList.length > 0 && (
-        <div 
-          className="fixed inset-0 z-[10000000] bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 md:p-6 animate-fadeIn modal-backdrop-isolated select-none"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Đề Thi Song Sinh"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowTwinModal(false);
-              vibrateTap();
-            }
-          }}
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#140827]/98 fluent-acrylic-surface border border-emerald-500/40 rounded-[8px] max-w-2xl w-full shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden font-sans space-y-4 p-5 text-xs text-white max-h-[85vh] flex flex-col"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded bg-emerald-500/20 text-emerald-300 flex items-center justify-center border border-emerald-400/40">
-                  <Layers className="w-4 h-4 text-emerald-300" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-white">Đề Thi Song Sinh (Parallel Twin Variants)</h3>
-                  <p className="text-[11px] text-[#B6A6D8]">Cùng chuẩn ma trận, khác kịch bản để tạo Mã đề 102/103</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowTwinModal(false)}
-                className="w-7 h-7 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
-              {twinVariantsList.map((twin, idx) => (
-                <div key={idx} className="p-3.5 rounded bg-black/40 border border-emerald-500/30 space-y-2.5">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="font-bold text-emerald-300 font-mono">{twin.title || `Biến thể Song sinh #${idx + 1}`}</span>
-                    {twin.variationTechnique && (
-                      <span className="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded font-mono">
-                        {twin.variationTechnique}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-white text-xs font-medium leading-relaxed bg-white/5 p-2.5 rounded border border-white/10">
-                    {twin.question_text}
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                    {Object.entries(twin.options || {}).map(([k, val]) => (
-                      <div 
-                        key={k} 
-                        className={`p-2 rounded border flex items-center gap-2 ${
-                          k === twin.correct_key 
-                            ? 'bg-emerald-950/40 border-emerald-400 text-emerald-200 font-bold' 
-                            : 'bg-black/30 border-white/10 text-white/70'
-                        }`}
-                      >
-                        <span className="font-mono">{k}.</span>
-                        <span className="truncate">{val}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {twin.explanation && (
-                    <div className="text-[11px] text-white/60 bg-white/5 p-2 rounded">
-                      <strong className="text-white/80">Giải thích:</strong> {twin.explanation}
-                    </div>
-                  )}
-
-                  <div className="flex justify-end pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSaveTwinToBank(twin)}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-xs flex items-center gap-1.5 transition cursor-pointer shadow active:scale-95"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Thêm Biến Thể Này Vào Ngân Hàng</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-white/10 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowTwinModal(false)}
-                className="px-4 py-1.5 rounded bg-white/10 hover:bg-white/20 text-slate-300 text-xs transition cursor-pointer"
+                className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs transition cursor-pointer"
               >
                 Đóng
               </button>
+              <button
+                type="button"
+                onClick={() => handleRestoreDraft(detectedDraft)}
+                className="fluent-btn-primary px-4 py-1.5 rounded-[4px] font-bold text-xs transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Khôi Phục Bản Nháp Này</span>
+              </button>
             </div>
           </div>
-        </div>
+        ) : undefined
+      }
+    >
+      {detectedDraft && (
+        <>
+          <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <span className="px-2 py-1 rounded-[4px] bg-white/5 border border-white/10 text-[#E5DBF7]">
+              Giai đoạn: <strong>{detectedDraft.stage}</strong>
+            </span>
+            <span className="px-2 py-1 rounded-[4px] bg-white/5 border border-white/10 text-purple-300">
+              Định dạng: <strong>{detectedDraft.roundFormat}</strong>
+            </span>
+            <span className="px-2 py-1 rounded-[4px] bg-white/5 border border-white/10 text-amber-300">
+              Nhóm: <strong>{detectedDraft.roundGroup}</strong>
+            </span>
+            <span className="px-2 py-1 rounded-[4px] bg-white/5 border border-white/10 text-sky-300">
+              Mức độ: <strong>{detectedDraft.cognitiveLevel}</strong>
+            </span>
+            <span className="px-2 py-1 rounded-[4px] bg-white/5 border border-white/10 text-emerald-300 tabular-nums">
+              Thời gian: <strong>{detectedDraft.timeLimit}s</strong> · Điểm: <strong>{detectedDraft.points}đ</strong>
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <div className="text-[11px] font-semibold text-[#B6A6D8] uppercase tracking-wider">Nội dung câu hỏi:</div>
+            <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 text-white font-medium whitespace-pre-wrap leading-relaxed">
+              {detectedDraft.questionText || <span className="italic text-white/40">(Chưa có nội dung câu hỏi)</span>}
+            </div>
+          </div>
+
+          {detectedDraft.roundType === 'MULTIPLE_CHOICE' && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-semibold text-[#B6A6D8] uppercase tracking-wider">Các phương án &amp; Đáp án đúng:</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {['A', 'B', 'C', 'D', 'E', 'F'].slice(0, detectedDraft.optionCount || 4).map((key) => {
+                  const optVal = (detectedDraft as any)[`option${key}`];
+                  const isCorrect = detectedDraft.correctKey === key;
+                  return (
+                    <div
+                      key={key}
+                      className={`p-2.5 rounded-[4px] border text-xs flex items-start gap-2 ${
+                        isCorrect
+                          ? 'bg-emerald-950/45 border-emerald-500/55 text-emerald-200 font-semibold'
+                          : 'bg-[#0D0420] border-white/10 text-[#E5DBF7]'
+                      }`}
+                    >
+                      <span className={`w-5 h-5 rounded-[4px] flex items-center justify-center font-mono font-bold text-[10px] shrink-0 ${
+                        isCorrect ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-[#E5DBF7]'
+                      }`}>
+                        {key}
+                      </span>
+                      <span className="break-words min-w-0 flex-1">{optVal || <span className="italic opacity-40">(trống)</span>}</span>
+                      {isCorrect && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {detectedDraft.roundType === 'TRUE_FALSE' && detectedDraft.tfItems && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-semibold text-[#B6A6D8] uppercase tracking-wider">Đúng / Sai 4 ý (Phần II Bộ GD&amp;ĐT):</div>
+              <div className="space-y-1.5">
+                {detectedDraft.tfItems.map((item, idx) => (
+                  <div key={idx} className="p-2 rounded-[4px] bg-[#0D0420] border border-white/10 flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-[#B6A6D8] uppercase">{item.key})</span>
+                    <span className="flex-1 text-[#E5DBF7]">{item.text || <span className="italic opacity-40">(trống)</span>}</span>
+                    <span className={`px-2 py-0.5 rounded-[4px] text-[10px] font-bold ${
+                      item.isCorrect ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                    }`}>
+                      {item.isCorrect ? 'ĐÚNG' : 'SAI'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {detectedDraft.explanation && (
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold text-[#B6A6D8] uppercase tracking-wider">Giải thích chi tiết:</div>
+                <div className="p-2.5 rounded-[4px] bg-[#0D0420] border border-white/10 text-[#E5DBF7] text-[11px] leading-relaxed">
+                  {detectedDraft.explanation}
+                </div>
+              </div>
+            )}
+            {detectedDraft.legalReference && (
+              <div className="space-y-1">
+                <div className="text-[11px] font-semibold text-[#B6A6D8] uppercase tracking-wider">Căn cứ pháp lý:</div>
+                <div className="p-2.5 rounded-[4px] bg-[#0D0420] border border-white/10 text-amber-200/90 text-[11px] font-mono">
+                  {detectedDraft.legalReference}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       )}
-    </div>,
-    document.body
+    </ResponsiveModal>
+
+    {/* BALANCE & BIAS AUDIT MODAL */}
+    <ResponsiveModal
+      isOpen={Boolean(showBalanceModal && balanceAuditResult)}
+      onClose={() => setShowBalanceModal(false)}
+      maxWidth="lg"
+      zIndexClass="z-[10000000]"
+      title="Kiểm Toán Cân Bằng & Thiên Kiến Đề Thi"
+      subtitle="BTI Psychometrics & Editorial Audit"
+      icon={
+        <div className="w-8 h-8 rounded-[4px] bg-sky-500/20 text-sky-300 flex items-center justify-center border border-sky-400/40">
+          <Scale className="w-4 h-4" />
+        </div>
+      }
+      bodyClassName="space-y-4 text-xs font-sans"
+      footer={
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowBalanceModal(false)}
+            className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold cursor-pointer transition"
+          >
+            Đã hiểu &amp; Quay lại soạn thảo
+          </button>
+        </div>
+      }
+    >
+      {balanceAuditResult && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 space-y-1">
+              <span className="text-[#B6A6D8] text-[11px]">Điểm chất lượng tổng thể:</span>
+              <div className="text-2xl font-black text-sky-300 font-mono tabular-nums">
+                {balanceAuditResult.overallScore}<span className="text-sm text-white/50">/100</span>
+              </div>
+              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] inline-block ${
+                balanceAuditResult.balanceRating === 'EXCELLENT' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+              }`}>
+                {balanceAuditResult.balanceRating === 'EXCELLENT' ? 'CÂN BẰNG TỐT' : 'CẦN ĐIỀU CHỈNH'}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 space-y-1">
+              <span className="text-[#B6A6D8] text-[11px]">Độ rõ ràng câu hỏi:</span>
+              <div className="text-2xl font-black text-emerald-300 font-mono tabular-nums">
+                {balanceAuditResult.clarityScore}<span className="text-sm text-white/50">%</span>
+              </div>
+              <span className="text-[10px] text-[#B6A6D8]/80">Không mập mờ ngữ nghĩa</span>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 space-y-1.5">
+            <div className="font-bold text-white flex items-center gap-1.5">
+              {balanceAuditResult.lengthBalanceIssue ? (
+                <AlertTriangle className="w-4 h-4 text-amber-400" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              )}
+              <span>Độ cân đối chiều dài các phương án:</span>
+            </div>
+            <p className="text-[#E5DBF7] leading-relaxed">{balanceAuditResult.lengthDetails}</p>
+          </div>
+
+          <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 space-y-1.5">
+            <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
+              <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              <span>Rủi ro thiên kiến (Bias Risk):</span>
+              <span className="text-cyan-300 uppercase font-mono text-[10px] bg-cyan-500/20 px-1.5 py-0.5 rounded-[4px]">
+                {balanceAuditResult.biasRisk}
+              </span>
+            </div>
+            <p className="text-[#E5DBF7]">{balanceAuditResult.biasNotes}</p>
+          </div>
+
+          {balanceAuditResult.recommendations && balanceAuditResult.recommendations.length > 0 && (
+            <div className="p-3 rounded-[4px] bg-sky-950/30 border border-sky-500/30 space-y-1">
+              <span className="font-bold text-sky-300">Gợi ý cải tiến:</span>
+              <ul className="list-disc pl-4 space-y-0.5 text-[#E5DBF7]">
+                {balanceAuditResult.recommendations.map((rec, idx) => (
+                  <li key={idx}>{rec}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </ResponsiveModal>
+
+    {/* TWIN VARIANTS MODAL */}
+    <ResponsiveModal
+      isOpen={Boolean(showTwinModal && twinVariantsList.length > 0)}
+      onClose={() => setShowTwinModal(false)}
+      maxWidth="2xl"
+      zIndexClass="z-[10000000]"
+      title="Đề Thi Song Sinh (Parallel Twin Variants)"
+      subtitle="Cùng chuẩn ma trận, khác kịch bản để tạo Mã đề 102/103"
+      icon={
+        <div className="w-8 h-8 rounded-[4px] bg-emerald-500/20 text-emerald-300 flex items-center justify-center border border-emerald-400/40">
+          <Layers className="w-4 h-4" />
+        </div>
+      }
+      bodyClassName="space-y-3 text-xs font-sans"
+      footer={
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowTwinModal(false)}
+            className="fluent-btn-secondary px-4 py-1.5 rounded-[4px] text-xs transition cursor-pointer"
+          >
+            Đóng
+          </button>
+        </div>
+      }
+    >
+      {twinVariantsList.map((twin, idx) => (
+        <div key={idx} className="p-3.5 rounded-[6px] bg-[#0D0420] border border-emerald-500/30 space-y-2.5">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="font-bold text-emerald-300 font-sans">
+              {twin.title || `Biến thể Song sinh #${idx + 1}`}
+            </span>
+            {twin.variationTechnique && (
+              <span className="text-[10px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-[4px] font-mono">
+                {twin.variationTechnique}
+              </span>
+            )}
+          </div>
+
+          <p className="text-white text-xs font-medium leading-relaxed bg-white/[0.04] p-2.5 rounded-[4px] border border-white/10">
+            {twin.question_text}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            {Object.entries(twin.options || {}).map(([k, val]) => (
+              <div
+                key={k}
+                className={`p-2 rounded-[4px] border flex items-center gap-2 ${
+                  k === twin.correct_key
+                    ? 'bg-emerald-950/40 border-emerald-400 text-emerald-200 font-bold'
+                    : 'bg-[#160A2A] border-white/10 text-[#E5DBF7]'
+                }`}
+              >
+                <span className="font-mono">{k}.</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+
+          {twin.explanation && (
+            <div className="text-[11px] text-[#B6A6D8] bg-white/[0.04] p-2 rounded-[4px]">
+              <strong className="text-white">Giải thích:</strong> {twin.explanation}
+            </div>
+          )}
+
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => handleSaveTwinToBank(twin)}
+              className="fluent-btn-primary px-3 py-1.5 font-bold rounded-[4px] text-xs flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Thêm Biến Thể Này Vào Ngân Hàng</span>
+            </button>
+          </div>
+        </div>
+      ))}
+    </ResponsiveModal>
+
+    {/* Duplicate Question Confirmation Dialog */}
+    <ConfirmDialog
+      isOpen={Boolean(pendingDuplicateConfirm)}
+      onClose={() => setPendingDuplicateConfirm(null)}
+      onConfirm={() => {
+        if (!pendingDuplicateConfirm) return;
+        const { andCreateNew } = pendingDuplicateConfirm;
+        setPendingDuplicateConfirm(null);
+        void executeSave(andCreateNew, true);
+      }}
+      tone="warning"
+      zIndexClass="z-[10000001]"
+      title="Cảnh báo trùng lặp nội dung câu hỏi"
+      description={pendingDuplicateConfirm?.msg || ''}
+      confirmLabel="Tiếp tục lưu"
+      cancelLabel="Quay lại chỉnh sửa"
+    />
+    </>
   );
 };

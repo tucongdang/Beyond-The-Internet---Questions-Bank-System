@@ -611,8 +611,8 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
               Lỗ hổng kiến thức cần soạn ngay
             </div>
           </div>
-          <div className="p-2 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
-            <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
+          <div className="p-2 rounded-[4px] bg-rose-500/20 text-rose-300 border border-rose-400/30">
+            <AlertTriangle className="w-4 h-4 text-rose-400" />
           </div>
         </div>
       </div>
@@ -909,21 +909,21 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                       category: dimension === 'CATEGORY_X_LEVEL' ? selectedCell.rowKey : undefined
                     });
                   }}
-                  className="px-3 py-1.5 rounded-[4px] bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95"
+                  className="px-3 py-1.5 rounded-[4px] bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
                   title="Mở AI Studio để tạo câu hỏi tự động bù đắp ô này"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-                  <span>⚡ Soạn AI Bù Đắp</span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#0D0420]" />
+                  <span>Soạn AI Bù Đắp</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => setSelectedCell(null)}
-                className="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-slate-300 text-xs transition cursor-pointer"
+                className="px-2.5 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/20 text-[#E5DDF5] text-xs transition cursor-pointer font-sans"
                 title="Đóng bảng chi tiết"
               >
-                ✕ Đóng
+                Đóng
               </button>
             </div>
           </div>
@@ -931,7 +931,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
           {/* Question List Preview inside this slot */}
           {activeCellData.count === 0 ? (
             <div className="p-6 text-center rounded-[4px] bg-rose-950/20 border border-rose-500/40 space-y-2">
-              <AlertTriangle className="w-8 h-8 text-rose-400 mx-auto animate-bounce" />
+              <AlertTriangle className="w-8 h-8 text-rose-400 mx-auto" />
               <div className="text-sm font-bold text-rose-200">
                 Ô này hiện đang rỗng (0 câu hỏi)!
               </div>
@@ -972,10 +972,10 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                         <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-purple-950 text-purple-300 border border-purple-500/30">
                           {q.round_name || q.stage}
                         </span>
-                        <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
+                        <span className={`px-1.5 py-0.5 rounded-[3px] text-[10px] font-sans border ${
                           q.approval_status === 'APPROVED' ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' :
                           q.approval_status === 'PENDING_REVIEW' ? 'bg-amber-950/80 text-amber-300 border-amber-500/40' :
-                          'bg-slate-800 text-slate-300 border-slate-700'
+                          'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12'
                         }`}>
                           {q.approval_status === 'APPROVED' ? 'Đã duyệt' : q.approval_status === 'PENDING_REVIEW' ? 'Chờ duyệt' : 'Bản nháp'}
                         </span>

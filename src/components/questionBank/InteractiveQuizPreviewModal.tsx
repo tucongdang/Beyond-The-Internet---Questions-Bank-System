@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { 
-  X, 
   Play, 
   Pause, 
   RotateCcw, 
@@ -42,7 +40,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { QuestionItem, CognitiveLevel, DigitalCompetencyDomainKey } from '../../types';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 import { soundFx } from '../../services/audioEffects';
 import { 
   vibrateTap, 
@@ -92,7 +90,6 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
   allAvailableQuestions = [],
   filterContextLabel = ''
 }) => {
-  useLockBodyScroll(isOpen);
 
   // Settings & Configuration
   const [quizStage, setQuizStage] = useState<QuizStage>('SETUP');
@@ -546,98 +543,118 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
     };
   }, [activeQuestionList, userAnswers]);
 
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Interactive Quiz Preview"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        vibrateTap();
+        soundFx.playClick();
+        onClose();
       }}
-    >
-      <div 
-        ref={modalContainerRef}
-        className="w-full max-w-5xl h-[92vh] max-h-[940px] bg-[#140827]/98 fluent-acrylic-surface border border-theme-accent/40 rounded-[8px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col text-slate-100 font-sans"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* MODAL HEADER */}
-        <div className="p-3.5 sm:p-4 border-b border-theme-accent/25 bg-[#1B0D38] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[6px] bg-gradient-to-br from-amber-500/30 to-purple-600/30 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-inner">
-              <Zap className="w-5 h-5 text-amber-400 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono font-bold text-sm sm:text-base text-white">
-                  Interactive Quiz Preview
-                </span>
-                <span className="text-[10.5px] font-mono font-bold bg-theme-accent/20 text-theme-accent border border-theme-accent/30 px-2 py-0.5 rounded">
-                  {quizMode === 'IMMEDIATE_FEEDBACK' ? '⚡ Phản hồi tức thì' : '⏱️ Thi tính giờ BTI'}
-                </span>
-              </div>
-              <p className="text-xs text-[#B6A6D8] font-mono mt-0.5 hidden sm:block">
-                Mô phỏng trải nghiệm thi thực tế với Progress Tracker &amp; Phân tích bẫy tư duy
-              </p>
-            </div>
-          </div>
+      maxWidth="5xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Interactive Quiz Preview</span>
+          <span className="text-[11px] font-sans font-semibold bg-theme-accent/15 text-theme-accent border border-theme-accent/30 px-2 py-0.5 rounded-[4px]">
+            {quizMode === 'IMMEDIATE_FEEDBACK' ? 'Phản hồi tức thì' : 'Thi tính giờ BTI'}
+          </span>
+        </span>
+      }
+      subtitle="Mô phỏng trải nghiệm thi thực tế với Progress Tracker & phân tích bẫy tư duy"
+      icon={<Zap className="w-4 h-4 text-amber-300" />}
+      panelClassName="lg:h-[92vh] max-h-[940px]"
+      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+      headerRight={
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              setSoundEnabled(prev => !prev);
+            }}
+            className="p-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition cursor-pointer"
+            title={soundEnabled ? 'Tắt âm thanh SFX' : 'Bật âm thanh SFX'}
+          >
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+          </button>
 
-          {/* Quick Header Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={handleToggleFullscreen}
+            className="p-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition cursor-pointer hidden md:flex items-center gap-1"
+            title="Toàn màn hình"
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 text-amber-300" /> : <Maximize2 className="w-3.5 h-3.5 text-slate-300" />}
+          </button>
+
+          {quizStage === 'RUNNING' && (
             <button
               type="button"
               onClick={() => {
                 vibrateTap();
-                setSoundEnabled(prev => !prev);
+                soundFx.playClick();
+                setQuizStage('SETUP');
               }}
-              className="p-1.5 sm:px-2.5 sm:py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer"
-              title={soundEnabled ? 'Tắt âm thanh SFX' : 'Bật âm thanh SFX'}
+              className="px-2.5 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-amber-300 border border-amber-500/30 text-xs font-sans font-semibold transition cursor-pointer flex items-center gap-1"
+              title="Cài đặt lại bộ đề"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+              <Settings2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Cài đặt</span>
             </button>
-
+          )}
+        </div>
+      }
+      footer={
+        quizStage === 'RESULTS' ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 w-full">
             <button
               type="button"
-              onClick={handleToggleFullscreen}
-              className="p-1.5 sm:px-2.5 sm:py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer hidden md:flex items-center gap-1"
-              title="Toàn màn hình"
+              onClick={() => setQuizStage('SETUP')}
+              className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs font-sans font-semibold cursor-pointer flex items-center gap-1.5"
             >
-              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 text-amber-300" /> : <Maximize2 className="w-3.5 h-3.5 text-slate-300" />}
+              <Settings2 className="w-3.5 h-3.5" />
+              <span>Thiết lập đề mới</span>
             </button>
 
-            {quizStage === 'RUNNING' && (
+            <div className="flex items-center gap-2 flex-wrap ml-auto">
+              {resultsStats.incorrect > 0 && (
+                <button
+                  type="button"
+                  onClick={handleRetryMistakes}
+                  className="px-3.5 py-1.5 rounded-[4px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-sans font-bold cursor-pointer transition flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <span>
+                    Luyện lại <span className="font-mono tabular-nums">{resultsStats.incorrect}</span> câu sai
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setQuizStage('SETUP');
-                }}
-                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-amber-300 border border-amber-500/30 text-xs font-mono transition cursor-pointer flex items-center gap-1"
-                title="Cài đặt lại bộ đề"
+                onClick={handleRetakeQuiz}
+                className="fluent-btn-primary px-4 py-1.5 rounded-[4px] font-sans font-bold text-xs cursor-pointer flex items-center gap-1.5 shadow-md"
               >
-                <Settings2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Cài đặt</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Làm lại bộ đề này</span>
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded transition cursor-pointer"
-              title="Đóng cửa sổ"
-            >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs font-sans font-semibold cursor-pointer"
+              >
+                Hoàn tất &amp; Đóng
+              </button>
+            </div>
           </div>
-        </div>
+        ) : undefined
+      }
+    >
+      <div
+        ref={modalContainerRef}
+        className="flex-1 flex flex-col overflow-hidden bg-[#120726] select-text"
+      >
 
         {/* ========================================================================= */}
         {/* STAGE 1: SETUP & CONFIGURATION SCREEN */}
@@ -911,9 +928,11 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
                   </span>
 
                   {streakCount >= 2 && (
-                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-orange-300 border border-orange-500/40 text-xs font-mono font-bold animate-bounce">
+                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-orange-300 border border-orange-500/40 text-xs font-sans font-bold">
                       <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                      <span>Chuỗi {streakCount} câu đúng!</span>
+                      <span>
+                        Chuỗi <span className="font-mono tabular-nums">{streakCount}</span> câu đúng
+                      </span>
                     </div>
                   )}
 
@@ -942,9 +961,9 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
 
                   {/* Countdown Badge */}
                   {timeLimitPerQuestion > 0 && (
-                    <div className={`px-3 py-1 rounded-[4px] font-mono font-bold text-xs flex items-center gap-1.5 border shadow-sm ${
+                    <div className={`px-3 py-1 rounded-[4px] font-mono tabular-nums font-bold text-xs flex items-center gap-1.5 border shadow-sm ${
                       timeLeft <= 3
-                        ? 'bg-rose-950 text-rose-300 border-rose-500/60 animate-pulse'
+                        ? 'bg-rose-950 text-rose-300 border-rose-500/60'
                         : timeLeft <= 5
                           ? 'bg-amber-950 text-amber-300 border-amber-500/60'
                           : 'bg-[#25104A] text-slate-200 border-theme-accent/40'
@@ -1454,51 +1473,7 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
           </div>
         )}
 
-        {/* MODAL FOOTER */}
-        {quizStage === 'RESULTS' && (
-          <div className="p-3.5 sm:p-4 border-t border-theme-accent/25 bg-[#1B0D38] flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setQuizStage('SETUP')}
-              className="px-3.5 py-1.5 rounded bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-xs font-mono cursor-pointer transition flex items-center gap-1.5"
-            >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>Thiết lập đề mới</span>
-            </button>
-
-            <div className="flex items-center gap-2 flex-wrap ml-auto">
-              {resultsStats.incorrect > 0 && (
-                <button
-                  type="button"
-                  onClick={handleRetryMistakes}
-                  className="px-3.5 py-1.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-mono font-bold cursor-pointer transition flex items-center gap-1.5"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Luyện lại {resultsStats.incorrect} câu sai</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleRetakeQuiz}
-                className="px-4 py-1.5 rounded bg-theme-accent hover:bg-theme-accent-hover text-slate-950 font-mono font-bold text-xs cursor-pointer transition flex items-center gap-1.5 shadow-md"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Làm lại bộ đề này</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-3.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-mono cursor-pointer transition"
-              >
-                Hoàn tất &amp; Đóng
-              </button>
-            </div>
-          </div>
-        )}
       </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

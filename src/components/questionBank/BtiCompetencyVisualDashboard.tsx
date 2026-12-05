@@ -378,14 +378,14 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-black text-white font-mono uppercase tracking-tight">
-                Bảng Điều Khiển Trực Quan Recharts Ma Trận Độ Phủ
+              <h2 className="text-base sm:text-lg font-bold text-white font-sans tracking-tight">
+                Bảng Điều Khiển Trực Quan Ma Trận Độ Phủ
               </h2>
-              <span className="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              <span className="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-[4px] bg-amber-500/15 text-amber-300 border border-amber-400/30">
                 TT 02/2025/TT-BGDĐT
               </span>
             </div>
-            <p className="text-xs text-[#B6A6D8] mt-0.5 font-mono">
+            <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
               Biểu đồ Tròn &amp; Cột phân tích độ phủ 24 Kỹ năng Năng lực số, 6 Miền &amp; 4 Mức độ nhận thức BTI 2026.
             </p>
           </div>
@@ -429,22 +429,22 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
       </div>
 
       {/* 2. Top Summary KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-sans">
         {/* Card 1: Skill Coverage Rate */}
-        <div className="p-3.5 rounded-[4px] bg-[#1a0838] border border-purple-500/30 space-y-1 shadow-md">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+        <div className="p-3.5 rounded-[4px] bg-[#160A2A] border border-white/12 space-y-1 shadow-md">
+          <div className="flex items-center justify-between text-xs font-medium text-[#B6A6D8]">
             <span>Độ Phủ 24 Kỹ Năng</span>
             <Target className="w-4 h-4 text-sky-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-sky-300 font-mono">
+            <strong className="text-2xl font-bold text-sky-300 font-mono tabular-nums">
               {kpis.coverageRate}%
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono tabular-nums text-[#B6A6D8]">
               ({kpis.coveredSkills}/24 kỹ năng)
             </span>
           </div>
-          <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-sky-500/20">
+          <div className="w-full h-1.5 bg-[#0D0420]/70 rounded-full overflow-hidden border border-white/12">
             <div
               className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500"
               style={{ width: `${kpis.coverageRate}%` }}
@@ -453,27 +453,27 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         </div>
 
         {/* Card 2: Met Target Rate */}
-        <div className="p-3.5 rounded-[4px] bg-[#1a0838] border border-purple-500/30 space-y-1 shadow-md">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+        <div className="p-3.5 rounded-[4px] bg-[#160A2A] border border-white/12 space-y-1 shadow-md">
+          <div className="flex items-center justify-between text-xs font-medium text-[#B6A6D8]">
             <span>Đạt Chuẩn Chỉ Tiêu</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-emerald-300 font-mono">
+            <strong className="text-2xl font-bold text-emerald-300 font-mono tabular-nums">
               {kpis.metRate}%
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono tabular-nums text-[#B6A6D8]">
               ({kpis.metSkills}/24 đạt ≥{targetPerSkill} câu)
             </span>
           </div>
-          <p className="text-[10.5px] text-emerald-200/80 font-mono truncate">
-            {kpis.metSkills === 24 ? '✓ Hoàn thành 100% chỉ tiêu!' : `Còn ${24 - kpis.metSkills} kỹ năng cần thêm câu`}
+          <p className="text-[11px] text-emerald-200/80 truncate">
+            {kpis.metSkills === 24 ? 'Hoàn thành 100% chỉ tiêu' : `Còn ${24 - kpis.metSkills} kỹ năng cần thêm câu`}
           </p>
         </div>
 
         {/* Card 3: Top Performing Skill */}
-        <div className="p-3.5 rounded-[4px] bg-[#1a0838] border border-purple-500/30 space-y-1 shadow-md">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+        <div className="p-3.5 rounded-[4px] bg-[#160A2A] border border-white/12 space-y-1 shadow-md">
+          <div className="flex items-center justify-between text-xs font-medium text-[#B6A6D8]">
             <span>Kỹ Năng Phủ Mạnh Nhất</span>
             <Award className="w-4 h-4 text-amber-400" />
           </div>
@@ -481,46 +481,46 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
             <div>
               <div className="flex items-baseline gap-1.5 truncate">
                 <span className="font-mono font-bold text-amber-300 text-sm">{kpis.topSkill.code}:</span>
-                <span className="text-xs font-medium text-slate-200 truncate">{kpis.topSkill.name}</span>
+                <span className="text-xs font-medium text-white truncate">{kpis.topSkill.name}</span>
               </div>
-              <p className="text-[11px] font-mono text-amber-200/80 mt-0.5">
+              <p className="text-[11px] font-mono tabular-nums text-amber-200/80 mt-0.5">
                 {kpis.topSkill.count} câu hỏi ({Math.round((kpis.topSkill.count / Math.max(1, totalQuestions)) * 100)}% tổng số)
               </p>
             </div>
           ) : (
-            <span className="text-xs text-slate-400 font-mono">Chưa có dữ liệu</span>
+            <span className="text-xs text-[#B6A6D8]">Chưa có dữ liệu</span>
           )}
         </div>
 
         {/* Card 4: Top Bottleneck / Gap */}
-        <div className="p-3.5 rounded-[4px] bg-rose-950/30 border border-rose-500/40 space-y-1 shadow-md">
-          <div className="flex items-center justify-between text-xs font-mono text-rose-300">
+        <div className="p-3.5 rounded-[4px] bg-rose-950/30 border border-rose-500/35 space-y-1 shadow-md">
+          <div className="flex items-center justify-between text-xs font-medium text-rose-300">
             <span>Cần Ưu Tiên Bổ Sung</span>
-            <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
+            <AlertTriangle className="w-4 h-4 text-rose-400" />
           </div>
           {kpis.topDeficitSkill ? (
             <div>
               <div className="flex items-baseline gap-1.5 truncate">
                 <span className="font-mono font-bold text-rose-300 text-sm">{kpis.topDeficitSkill.code}:</span>
-                <span className="text-xs font-medium text-slate-200 truncate">{kpis.topDeficitSkill.name}</span>
+                <span className="text-xs font-medium text-white truncate">{kpis.topDeficitSkill.name}</span>
               </div>
-              <p className="text-[11px] font-mono text-rose-300 mt-0.5">
+              <p className="text-[11px] font-mono tabular-nums text-rose-300 mt-0.5">
                 Hiện có {kpis.topDeficitSkill.count} câu (Thiếu {kpis.topDeficitSkill.deficit} câu)
               </p>
             </div>
           ) : (
-            <span className="text-xs text-emerald-300 font-mono">Không có kỹ năng nào thiếu!</span>
+            <span className="text-xs text-emerald-300">Không có kỹ năng nào thiếu</span>
           )}
         </div>
       </div>
 
       {/* 3. ROW OF PIE / DONUT CHARTS (3 Biểu Đồ Tròn Trực Quan) */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between border-b border-purple-500/20 pb-2">
+        <div className="flex items-center justify-between border-b border-white/12 pb-2">
           <div className="flex items-center gap-2">
             <PieIcon className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs font-bold font-mono text-amber-300 uppercase tracking-wide">
-              I. CƠ CẤU ĐỘ PHỦ THEO BIỂU ĐỒ TRÒN (PIE &amp; DONUT CHARTS)
+            <h3 className="text-xs font-bold font-sans text-amber-300 uppercase tracking-wide">
+              I. Cơ Cấu Độ Phủ Theo Biểu Đồ Tròn
             </h3>
           </div>
           <span className="text-[11px] font-mono text-slate-400">

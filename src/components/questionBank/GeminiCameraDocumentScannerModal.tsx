@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Camera,
   Upload,
@@ -37,7 +36,7 @@ import { DIGITAL_COMPETENCY_DOMAINS, COMPETITION_STAGES } from '../../data/digit
 import { questionBankManager } from '../../services/questionBankManager';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 import { notifyApp } from './QuestionBankToast';
 
 interface GeminiCameraDocumentScannerModalProps {
@@ -84,7 +83,6 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
   onClose,
   onImportSuccess
 }) => {
-  useLockBodyScroll(isOpen);
 
   // Source tab: CAMERA, IMAGE_FILE, TEXT_DOCUMENT
   const [sourceMode, setSourceMode] = useState<ScanSourceMode>('CAMERA');
@@ -479,57 +477,30 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
     setTextFileName('');
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn overflow-hidden modal-backdrop-isolated select-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Quét Đề Thi Thông Minh Bằng Gemini AI"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isScanning) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        if (isScanning) return;
+        vibrateTap();
+        soundFx.playClick();
+        onClose();
       }}
+      closeOnBackdrop={!isScanning}
+      maxWidth="5xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Quét Đề Thi Thông Minh Bằng Gemini AI</span>
+          <span className="px-2 py-0.5 rounded-[4px] text-[10.5px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            Gemini Flash OCR
+          </span>
+        </span>
+      }
+      subtitle="Tự động quét ảnh chụp Camera, tải ảnh đề thi hoặc tệp văn bản để số hóa vào Ngân hàng BTI 2026"
+      icon={<Camera className="w-4 h-4 text-[#0D0420]" />}
+      panelClassName="lg:h-[92vh] max-h-[940px]"
+      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
     >
-      <div 
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl h-[92vh] max-h-[940px] bg-[#140827]/98 fluent-acrylic-surface border border-amber-400/40 rounded-[8px] shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-slate-100"
-      >
-        
-        {/* MODAL HEADER */}
-        <div className="p-4 sm:px-6 border-b border-purple-500/30 flex items-center justify-between bg-[#120424]">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-[4px] bg-gradient-to-br from-amber-400 via-purple-600 to-indigo-600 text-slate-950 font-bold shadow-lg border border-amber-300/40">
-              <Camera className="w-5 h-5 text-slate-950" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-black font-mono text-white tracking-tight uppercase">
-                  Quét Đề Thi Thông Minh Bằng Gemini AI
-                </h2>
-                <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                  Gemini 3.8 Flash OCR
-                </span>
-              </div>
-              <p className="text-xs text-[#B6A6D8] font-mono">
-                Tự động quét ảnh chụp Camera, tải ảnh đề thi hoặc file văn bản để số hóa câu hỏi vào Ngân hàng BTI 2026.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
         {/* MAIN BODY: SPLIT INTO INPUT STAGE OR REVIEW STAGE */}
         {!isReviewMode ? (
@@ -636,8 +607,8 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
                             </>
                           ) : (
                             <>
-                              <Camera className="w-10 h-10 text-amber-400/60 mx-auto animate-pulse" />
-                              <p className="text-xs font-mono">Đang kết nối Camera...</p>
+                              <Camera className="w-10 h-10 text-amber-400/70 mx-auto" />
+                              <p className="text-xs font-sans">Đang kết nối Camera...</p>
                             </>
                           )}
                         </div>
@@ -931,7 +902,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                 </button>
 
                 {isScanning && (
-                  <p className="text-[11px] text-amber-300 text-center animate-pulse">
+                  <p className="text-[11px] text-amber-300 text-center font-sans">
                     {scanStepMessage || 'Vui lòng đợi giây lát...'}
                   </p>
                 )}
@@ -1108,9 +1079,6 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
 
           </div>
         )}
-
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

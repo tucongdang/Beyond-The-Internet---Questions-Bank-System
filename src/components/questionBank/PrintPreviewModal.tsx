@@ -1172,7 +1172,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       `}</style>
 
       {/* Top Bar Header (Hidden when printing) */}
-      <div className="h-14 bg-[#190839] border-b border-theme-accent/25 px-4 flex items-center justify-between gap-3 shrink-0 shadow-lg no-print z-20">
+      <div className="h-14 bg-[#190839] border-b border-theme-accent/25 px-4 flex items-center justify-between gap-3 shrink-0 no-print z-20">
         {/* Left: Title and Status */}
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-[4px] bg-theme-accent/15 text-theme-accent border border-theme-accent/30 flex items-center justify-center shrink-0">
@@ -1180,51 +1180,51 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white font-mono tracking-wide">
-                HỘP THOẠI IN & XUẤT BẢN ĐỀ THI (PDF)
+              <span className="text-sm font-bold text-white font-sans tracking-tight">
+                Hộp Thoại In &amp; Xuất Bản Đề Thi (PDF)
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {totalPages} Trang ({paperSize.toUpperCase()})
               </span>
               {isShuffled && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Mã đề: {shuffleSeed}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#B6A6D8] font-mono">
-              Tổng số: {activeQuestions.length} câu hỏi {useSelectionOnly ? '(Đang chọn)' : '(Toàn bộ)'}
-              {filterContextLabel ? ` • Lọc: ${filterContextLabel}` : ''}
+            <p className="text-[11px] text-[#B6A6D8] font-sans">
+              Tổng số: <span className="font-mono tabular-nums text-white font-semibold">{activeQuestions.length}</span> câu hỏi {useSelectionOnly ? '(Đang chọn)' : '(Toàn bộ)'}
+              {filterContextLabel ? ` · Lọc: ${filterContextLabel}` : ''}
             </p>
           </div>
         </div>
 
         {/* Center: Quick Zoom & Page Switcher Controls */}
-        <div className="hidden md:flex items-center gap-2 bg-black/40 px-3 py-1 rounded-[4px] border border-white/10 text-xs font-mono">
+        <div className="hidden md:flex items-center gap-2 bg-[#0D0420] px-3 py-1 rounded-[4px] border border-white/12 text-xs font-sans">
           {/* Zoom controls */}
-          <button 
+          <button
             type="button"
             onClick={() => setZoomLevel(prev => Math.max(50, prev - 10))}
-            className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white"
+            className="p-1 rounded hover:bg-white/10 text-[#B6A6D8] hover:text-white cursor-pointer"
             title="Thu nhỏ xem trước (-10%)"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="w-12 text-center text-[11px] font-bold text-amber-300">
+          <span className="w-12 text-center text-[11px] font-mono tabular-nums font-bold text-amber-300">
             {zoomLevel}%
           </span>
-          <button 
+          <button
             type="button"
             onClick={() => setZoomLevel(prev => Math.min(130, prev + 10))}
-            className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white"
+            className="p-1 rounded hover:bg-white/10 text-[#B6A6D8] hover:text-white cursor-pointer"
             title="Phóng to xem trước (+10%)"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
-          <button 
+          <button
             type="button"
             onClick={() => setZoomLevel(90)}
-            className="px-1.5 py-0.5 rounded text-[10px] bg-white/10 hover:bg-white/20 text-slate-300"
+            className="px-1.5 py-0.5 rounded-[4px] text-[10px] bg-white/10 hover:bg-white/20 text-[#E5DBF7] font-sans cursor-pointer"
             title="Đặt lại mức thu phóng 90%"
           >
             Mặc định
@@ -1236,8 +1236,8 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={() => { vibrateTap(); setViewPageMode('ALL'); }}
-            className={`px-2 py-0.5 rounded text-[11px] transition ${
-              viewPageMode === 'ALL' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-slate-400 hover:text-white'
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-sans transition cursor-pointer ${
+              viewPageMode === 'ALL' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-[#B6A6D8] hover:text-white'
             }`}
           >
             Cuộn tất cả
@@ -1245,8 +1245,8 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={() => { vibrateTap(); setViewPageMode('SINGLE'); }}
-            className={`px-2 py-0.5 rounded text-[11px] transition ${
-              viewPageMode === 'SINGLE' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-slate-400 hover:text-white'
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-sans transition cursor-pointer ${
+              viewPageMode === 'SINGLE' ? 'bg-theme-accent text-[#190839] font-bold' : 'text-[#B6A6D8] hover:text-white'
             }`}
           >
             Từng trang
@@ -1255,19 +1255,21 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           {viewPageMode === 'SINGLE' && totalPages > 1 && (
             <div className="flex items-center gap-1 pl-2 border-l border-white/20">
               <button
+                type="button"
                 disabled={currentPage <= 1}
                 onClick={() => { vibrateTap(); setCurrentPage(p => Math.max(1, p - 1)); }}
-                className="p-0.5 rounded hover:bg-white/10 disabled:opacity-30"
+                className="p-0.5 rounded hover:bg-white/10 disabled:opacity-30 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[11px] font-bold text-white px-1">
+              <span className="text-[11px] font-mono tabular-nums font-bold text-white px-1">
                 {currentPage}/{totalPages}
               </span>
               <button
+                type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => { vibrateTap(); setCurrentPage(p => Math.min(totalPages, p + 1)); }}
-                className="p-0.5 rounded hover:bg-white/10 disabled:opacity-30"
+                className="p-0.5 rounded hover:bg-white/10 disabled:opacity-30 cursor-pointer"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -1280,10 +1282,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className={`px-3 py-1.5 rounded-[4px] border text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
-              isSidebarOpen 
-                ? 'bg-[#241148] text-white border-theme-accent/40' 
-                : 'bg-white/5 text-slate-300 border-white/20 hover:text-white'
+            className={`px-3 py-1.5 rounded-[4px] border text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+              isSidebarOpen
+                ? 'bg-[#241148] text-white border-theme-accent/40'
+                : 'bg-white/5 text-[#E5DBF7] border-white/15 hover:text-white'
             }`}
             title="Ẩn / Hiện thanh thiết lập in"
           >
@@ -1294,7 +1296,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={handleDownloadHtml}
-            className="px-3 py-1.5 border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 hover:text-white rounded-[4px] transition text-xs font-mono font-bold cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 hover:text-white rounded-[4px] transition text-xs font-sans font-semibold cursor-pointer flex items-center gap-1.5"
             title="Tải tệp HTML Đóng Gói (Offline Printable) xem & in ngoại tuyến"
           >
             <Download className="w-3.5 h-3.5 text-sky-300" />
@@ -1304,19 +1306,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={() => { vibrateTap(); onClose(); }}
-            className="px-3.5 py-1.5 border border-white/20 rounded-[4px] text-slate-300 hover:text-white hover:bg-white/10 transition text-xs font-mono font-bold cursor-pointer"
+            className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] transition text-xs font-sans font-semibold cursor-pointer"
           >
-            Đóng (Esc)
+            Đóng (<span className="font-mono">Esc</span>)
           </button>
 
           <button
             type="button"
             onClick={handlePrint}
-            className="px-4 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 rounded-[4px] font-mono font-bold text-xs shadow-lg shadow-amber-950/40 flex items-center gap-2 transition cursor-pointer"
+            className="fluent-btn-primary px-4 py-1.5 rounded-[4px] font-sans font-bold text-xs flex items-center gap-2 transition cursor-pointer"
             title="Mở lệnh in trình duyệt hoặc xuất file PDF (Ctrl + P)"
           >
-            <Printer className="w-4 h-4 text-slate-950" />
-            <span>In PDF (Ctrl+P)</span>
+            <Printer className="w-4 h-4" />
+            <span>In PDF (<span className="font-mono">Ctrl+P</span>)</span>
           </button>
         </div>
       </div>
@@ -1325,9 +1327,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left: Complete Print Settings Panel (Dialog Sidebar) */}
         {isSidebarOpen && (
-          <div className="w-80 sm:w-96 bg-[#160731] border-r border-theme-accent/20 flex flex-col shrink-0 no-print z-10 shadow-2xl">
+          <div className="w-80 sm:w-96 bg-[#14072B] border-r border-white/12 flex flex-col shrink-0 no-print z-10">
             {/* Sidebar Scrollable Sections */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 text-xs font-mono">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 text-xs font-sans">
               {/* Quick Preset Buttons */}
               <div className="bg-[#210c47]/80 p-3 rounded-[4px] border border-theme-accent/20 space-y-2">
                 <div className="text-[#F7CAC9] font-bold text-[11px] uppercase tracking-wider flex items-center gap-1.5">
@@ -1734,23 +1736,23 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             </div>
 
             {/* Sidebar Bottom Action Controls */}
-            <div className="p-3 bg-[#190839] border-t border-theme-accent/25 flex items-center gap-2 shrink-0">
+            <div className="p-3 bg-[#190839] border-t border-white/12 flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="py-2 px-3 rounded-[4px] border border-sky-400/40 bg-sky-500/20 text-sky-200 hover:text-white hover:bg-sky-500/30 font-bold text-xs transition cursor-pointer flex items-center gap-1.5"
+                className="fluent-btn-secondary py-2 px-3 rounded-[4px] font-bold text-xs transition cursor-pointer flex items-center gap-1.5"
                 title="Tải tập tin JSON của các câu hỏi này"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>JSON</span>
+                <Download className="w-3.5 h-3.5 text-sky-300" />
+                <span className="font-mono">JSON</span>
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="flex-1 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs rounded-[4px] shadow-lg shadow-amber-950/50 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="fluent-btn-primary flex-1 py-2 font-sans font-bold text-xs rounded-[4px] flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
-                <Printer className="w-4 h-4 text-slate-950" />
-                <span>IN PDF (Ctrl+P)</span>
+                <Printer className="w-4 h-4" />
+                <span>In PDF (<span className="font-mono">Ctrl+P</span>)</span>
               </button>
             </div>
           </div>

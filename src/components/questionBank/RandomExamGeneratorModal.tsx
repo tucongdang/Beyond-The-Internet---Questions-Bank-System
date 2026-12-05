@@ -1,19 +1,11 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { notifyApp } from './QuestionBankToast';
 import { 
   Dices, 
-  X, 
   CheckCircle2, 
-  Download, 
   Printer, 
   FileSpreadsheet, 
   Layers, 
-  Clock, 
-  Award, 
-  ShieldCheck,
-  ChevronRight,
-  RefreshCw,
   FileText
 } from 'lucide-react';
 import { 
@@ -29,7 +21,7 @@ import { questionBankManager } from '../../services/questionBankManager';
 import { excelService } from '../../services/excelService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface RandomExamGeneratorModalProps {
   onClose: () => void;
@@ -40,7 +32,6 @@ export const RandomExamGeneratorModal: React.FC<RandomExamGeneratorModalProps> =
   onClose,
   onExamCreated 
 }) => {
-  useLockBodyScroll(true);
 
   const [stage, setStage] = useState<CompetitionStage>('BAN_KET_1');
   const [examTitle, setExamTitle] = useState<string>('Bộ Đề Thi Chính Thức BTI 2026');
@@ -127,48 +118,16 @@ export const RandomExamGeneratorModal: React.FC<RandomExamGeneratorModalProps> =
     window.print();
   };
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div 
-      id="random-exam-modal-overlay"
-      className="fixed inset-0 z-[9999999] bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-hidden animate-fadeIn modal-backdrop-isolated select-none"
+  return (
+    <ResponsiveModal
+      isOpen={true}
+      onClose={onClose}
+      maxWidth="4xl"
+      title="Ma Trận & Khởi Tạo Đề Thi Ngẫu Nhiên"
+      subtitle="TT 02/2025/TT-BGDĐT · Bốc thăm ngẫu nhiên không trùng lặp theo ma trận nhận thức & miền năng lực"
+      icon={<Dices className="w-4 h-4 text-[#0D0420]" />}
+      bodyClassName="space-y-6 text-xs font-sans"
     >
-      <div 
-        id="random-exam-modal-dialog"
-        className="border border-theme-accent/30 rounded-[8px] max-w-4xl w-full h-[90vh] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden bg-[#190839] text-[#F5EFF9] overscroll-contain select-text"
-      >
-        {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 bg-[#241148] border-b border-theme-accent/20 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[6px] bg-theme-accent flex items-center justify-center text-[#190839] shadow-sm font-bold shrink-0">
-              <Dices className="w-5 h-5 text-[#190839]" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2 flex-wrap">
-                <span>Ma Trận & Khởi Tạo Đề Thi Ngẫu Nhiên</span>
-                <span className="text-[10px] text-theme-accent border border-theme-accent/30 bg-[#3E1D74]/40 px-2 py-0.5 rounded-[4px] font-mono">
-                  TT 02/2025/TT-BGDĐT
-                </span>
-              </h3>
-              <p className="text-xs text-[#B6A6D8]">
-                Tự động bốc thăm ngẫu nhiên không trùng lặp theo ma trận nhận thức & miền năng lực
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-[4px] text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
-            title="Đóng cửa sổ"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-5 sm:px-6 py-5 overflow-y-auto space-y-6 flex-1 text-xs custom-scrollbar modal-scroll-isolated overscroll-contain">
           {!generatedExam ? (
             /* CONFIGURATION VIEW */
             <div className="space-y-5">
@@ -600,9 +559,6 @@ export const RandomExamGeneratorModal: React.FC<RandomExamGeneratorModalProps> =
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

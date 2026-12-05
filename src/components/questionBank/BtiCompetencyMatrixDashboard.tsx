@@ -446,23 +446,23 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
       )}
 
       {/* KPI Overview Summary Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-sans">
         
         {/* Metric 1: Coverage Rate */}
-        <div className="fluent-card p-4 rounded-[4px] bg-[#1C093B] border border-purple-500/40 space-y-1 shadow-lg">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+        <div className="fluent-card p-4 rounded-[4px] bg-[#160A2A] border border-white/12 space-y-1 shadow-lg">
+          <div className="flex items-center justify-between text-xs font-medium text-[#B6A6D8]">
             <span>Tỷ Lệ Phủ Khung</span>
             <Target className="w-4 h-4 text-amber-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-amber-300 font-mono">
+            <strong className="text-2xl font-bold text-amber-300 font-mono tabular-nums">
               {matrixStats.coveragePercentage}%
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono tabular-nums text-[#B6A6D8]">
               ({matrixStats.totalCells - matrixStats.emptyCellsCount}/24 ô)
             </span>
           </div>
-          <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-purple-500/30 mt-1">
+          <div className="w-full h-1.5 bg-[#0D0420]/80 rounded-full overflow-hidden border border-white/12 mt-1">
             <div 
               className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500"
               style={{ width: `${matrixStats.coveragePercentage}%` }}
@@ -471,54 +471,54 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
         </div>
 
         {/* Metric 2: Empty Gap Cells */}
-        <div className="fluent-card p-4 rounded-[4px] bg-rose-950/30 border border-rose-500/40 space-y-1 shadow-lg">
-          <div className="flex items-center justify-between text-xs font-mono text-rose-300">
+        <div className="fluent-card p-4 rounded-[4px] bg-rose-950/30 border border-rose-500/35 space-y-1 shadow-lg">
+          <div className="flex items-center justify-between text-xs font-medium text-rose-300">
             <span>Vùng Trắng (Chưa có câu)</span>
-            <AlertTriangle className="w-4 h-4 text-rose-400 animate-pulse" />
+            <AlertTriangle className="w-4 h-4 text-rose-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-rose-300 font-mono">
+            <strong className="text-2xl font-bold text-rose-300 font-mono tabular-nums">
               {matrixStats.emptyCellsCount}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">ô trắng</span>
+            <span className="text-[11px] text-[#B6A6D8]">ô trắng</span>
           </div>
-          <p className="text-[10.5px] text-rose-200/80 font-mono">
+          <p className="text-[11px] text-rose-200/80">
             {matrixStats.emptyCellsCount === 0 
-              ? '✓ Hoàn thành phủ 100% tất cả các ô ma trận' 
+              ? 'Hoàn thành phủ 100% tất cả các ô ma trận' 
               : 'Cần bổ sung câu hỏi bằng AI Studio'}
           </p>
         </div>
 
         {/* Metric 3: Target Reached */}
-        <div className="fluent-card p-4 rounded-[4px] bg-emerald-950/30 border border-emerald-500/40 space-y-1 shadow-lg">
-          <div className="flex items-center justify-between text-xs font-mono text-emerald-300">
-            <span>Đạt Chỉ Tiêu (≥{targetPerCell} câu)</span>
+        <div className="fluent-card p-4 rounded-[4px] bg-emerald-950/30 border border-emerald-500/35 space-y-1 shadow-lg">
+          <div className="flex items-center justify-between text-xs font-medium text-emerald-300">
+            <span>Đạt Chỉ Tiêu (≥<span className="font-mono tabular-nums">{targetPerCell}</span> câu)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-emerald-300 font-mono">
+            <strong className="text-2xl font-bold text-emerald-300 font-mono tabular-nums">
               {matrixStats.metTargetCellsCount}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">/ 24 ô</span>
+            <span className="text-[11px] font-mono tabular-nums text-[#B6A6D8]">/ 24 ô</span>
           </div>
-          <p className="text-[10.5px] text-emerald-200/80 font-mono">
+          <p className="text-[11px] text-emerald-200/80">
             Đạt chuẩn độ cân bằng đề thi BTI
           </p>
         </div>
 
         {/* Metric 4: Total Questions */}
-        <div className="fluent-card p-4 rounded-[4px] bg-[#1F083F] border border-theme-accent/40 space-y-1 shadow-lg">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+        <div className="fluent-card p-4 rounded-[4px] bg-[#160A2A] border border-theme-accent/35 space-y-1 shadow-lg">
+          <div className="flex items-center justify-between text-xs font-medium text-[#B6A6D8]">
             <span>Tổng Số Câu Trong Ngân Hàng</span>
             <Layers className="w-4 h-4 text-theme-accent" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-black text-theme-accent font-mono">
+            <strong className="text-2xl font-bold text-theme-accent font-mono tabular-nums">
               {totalQuestions}
             </strong>
-            <span className="text-[11px] font-mono text-slate-400">câu hỏi</span>
+            <span className="text-[11px] text-[#B6A6D8]">câu hỏi</span>
           </div>
-          <p className="text-[10.5px] text-purple-300/80 font-mono">
+          <p className="text-[11px] text-[#B6A6D8]">
             Sẵn sàng xuất đề thi tự động
           </p>
         </div>
@@ -526,7 +526,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
       </div>
 
       {/* View Mode Pivot Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-purple-500/30 pb-3 font-mono text-xs overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-white/12 pb-3 font-sans text-xs overflow-x-auto">
         <button
           type="button"
           onClick={() => {
@@ -735,9 +735,9 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
               <button
                 type="button"
                 onClick={handleRunAiAutoMapping}
-                className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition cursor-pointer shadow-md shrink-0"
+                className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition cursor-pointer shadow-md shrink-0"
               >
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                <Sparkles className="w-4 h-4 text-[#0D0420]" />
                 <span>AI Tự Động Ánh Xạ Toàn Bộ</span>
               </button>
             </div>
@@ -799,10 +799,10 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                   type="button"
                   disabled={selectedQuestionIds.size === 0}
                   onClick={handleApplyBatchMapping}
-                  className={`px-4 py-2 font-mono font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition ${
+                  className={`px-4 py-2 font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition ${
                     selectedQuestionIds.size > 0
                       ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-lg'
-                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                      : 'bg-[#0D0420]/70 border border-white/10 text-white/40 cursor-not-allowed'
                   }`}
                 >
                   <Check className="w-4 h-4" />

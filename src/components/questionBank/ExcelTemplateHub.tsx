@@ -641,7 +641,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             <button
               type="button"
               onClick={handleDownloadBlankTemplate}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/15 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 border border-white/15 transition cursor-pointer"
+              className="fluent-btn-secondary px-3.5 py-2 rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Tải khung mẫu trắng 7 trang tính để điền đề thi mới"
             >
               <Download className="w-3.5 h-3.5 text-white/80" />
@@ -651,7 +651,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             <button
               type="button"
               onClick={handleDownloadSampleTemplate}
-              className="px-3.5 py-2 bg-emerald-700/80 hover:bg-emerald-600 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/40 rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Tải file Excel mẫu chứa sẵn toàn bộ câu hỏi thực tế trong PDF"
             >
               <FileCheck className="w-3.5 h-3.5 text-emerald-300" />
@@ -661,10 +661,10 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             <button
               type="button"
               onClick={handleLoadSampleDirectly}
-              className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
+              className="px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Nạp ngay 45+ câu hỏi mẫu từ PDF vào trình duyệt để thử nghiệm hoặc lưu vào ngân hàng"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>Nạp Đề Mẫu PDF (1-Click)</span>
             </button>
 
@@ -675,10 +675,10 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                 soundFx.playClick();
                 setShowBulkModal(true);
               }}
-              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
+              className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer"
               title="Nhập hàng loạt câu hỏi từ file văn bản (.txt) hoặc copy-paste bảng Excel"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200" />
+              <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>Nhập Nhanh (Copy-Paste/Text)</span>
             </button>
           </div>
@@ -866,20 +866,20 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
       {activeSubTab === 'IMPORT' && (
         <div className="space-y-5">
           {/* Mode Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white/[0.02] border border-white/10 rounded-[4px]">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono text-white/50">Mục đích thao tác:</span>
-              <div className="inline-flex p-0.5 rounded bg-black/60 border border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#160A2A] border border-white/12 rounded-[6px]">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-sans text-[#B6A6D8]">Mục đích thao tác:</span>
+              <div className="inline-flex p-0.5 rounded-[4px] bg-[#0D0420] border border-white/10">
                 <button
                   type="button"
                   onClick={() => {
                     setUploadMode('IMPORT_QUESTIONS');
                     vibrateTap();
                   }}
-                  className={`px-3 py-1 rounded text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1 rounded-[4px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer ${
                     uploadMode === 'IMPORT_QUESTIONS'
-                      ? 'bg-emerald-600 text-white shadow'
-                      : 'text-white/60 hover:text-white'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-[#B6A6D8] hover:text-white'
                   }`}
                 >
                   <Upload className="w-3.5 h-3.5" />
@@ -891,14 +891,14 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     setUploadMode('LEARN_TEMPLATE');
                     vibrateTap();
                   }}
-                  className={`px-3 py-1 rounded text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1 rounded-[4px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer ${
                     uploadMode === 'LEARN_TEMPLATE'
-                      ? 'bg-purple-600 text-white shadow'
-                      : 'text-white/60 hover:text-white'
+                      ? 'bg-[#241148] text-white border border-theme-accent/40'
+                      : 'text-[#B6A6D8] hover:text-white'
                   }`}
                 >
-                  <Cpu className="w-3.5 h-3.5 text-purple-300" />
-                  <span>2. Phân Tích & Học Mẫu Đề Này (Adaptive)</span>
+                  <Cpu className="w-3.5 h-3.5 text-theme-accent" />
+                  <span>2. Phân Tích &amp; Học Mẫu Đề Này (Adaptive)</span>
                 </button>
               </div>
             </div>
@@ -910,21 +910,21 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                   setActiveSubTab('TEMPLATE_LEARNER');
                   vibrateTap();
                 }}
-                className="text-xs font-mono text-purple-300 hover:text-purple-200 flex items-center gap-1 cursor-pointer"
+                className="text-xs font-sans text-theme-accent hover:text-white flex items-center gap-1 cursor-pointer"
               >
-                <span>Xem {savedBlueprints.length} mẫu đã học</span>
+                <span>Xem <span className="font-mono tabular-nums">{savedBlueprints.length}</span> mẫu đã học</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             )}
           </div>
 
           {/* Drag & drop dropzone */}
-          <div 
+          <div
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-[4px] p-8 sm:p-12 text-center cursor-pointer transition space-y-3 ${
+            className={`border-2 border-dashed rounded-[6px] p-8 sm:p-12 text-center cursor-pointer transition space-y-3 ${
               uploadMode === 'LEARN_TEMPLATE'
-                ? 'border-purple-500/40 hover:border-purple-400 bg-purple-950/10 hover:bg-purple-950/20'
-                : 'border-white/20 hover:border-emerald-400/60 bg-black/40 hover:bg-emerald-950/10'
+                ? 'border-theme-accent/40 hover:border-theme-accent bg-[#160A2A]/70 hover:bg-[#190839]'
+                : 'border-white/20 hover:border-emerald-400/60 bg-[#0D0420] hover:bg-emerald-950/10'
             }`}
           >
             <input
@@ -935,16 +935,16 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
               className="hidden"
             />
 
-            <div className={`w-14 h-14 rounded-full border flex items-center justify-center mx-auto ${
+            <div className={`w-14 h-14 rounded-[6px] border flex items-center justify-center mx-auto ${
               uploadMode === 'LEARN_TEMPLATE'
-                ? 'bg-purple-500/10 border-purple-500/30 text-purple-400'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                ? 'bg-theme-accent/15 border-theme-accent/35 text-theme-accent'
+                : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
             }`}>
               {uploadMode === 'LEARN_TEMPLATE' ? <Cpu className="w-7 h-7" /> : <Upload className="w-7 h-7" />}
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm font-bold text-white font-mono">
+              <p className="text-sm font-bold text-white font-sans">
                 {uploadMode === 'LEARN_TEMPLATE'
                   ? (selectedFile ? selectedFile.name : 'Bấm để nạp file Excel mẫu của hệ thống thi để Agent học cấu trúc')
                   : (selectedFile ? selectedFile.name : 'Bấm để chọn hoặc kéo thả tệp Excel vào đây')}
@@ -1156,18 +1156,18 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
       {activeSubTab === 'TEMPLATE_LEARNER' && (
         <div className="space-y-5">
           {/* Header Action & Selector Bar */}
-          <div className="fluent-box p-5 rounded-[4px] border border-purple-500/30 bg-gradient-to-r from-purple-950/30 via-black/40 to-slate-950/30 space-y-4">
+          <div className="fluent-box p-5 rounded-[6px] border border-white/12 bg-[#160A2A] space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30 mb-1.5">
-                  <Cpu className="w-3.5 h-3.5 text-purple-400" />
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[11px] font-sans font-semibold bg-theme-accent/15 text-theme-accent border border-theme-accent/35 mb-1.5">
+                  <Cpu className="w-3.5 h-3.5" />
                   <span>Agent Adaptive Blueprint Engine</span>
                 </div>
-                <h3 className="text-base font-bold text-white font-mono">
-                  Phân Tích & Tái Tạo Mẫu Đề Thi Tùy Biến
+                <h3 className="text-base font-bold text-white font-sans">
+                  Phân Tích &amp; Tái Tạo Mẫu Đề Thi Tùy Biến
                 </h3>
-                <p className="text-xs text-white/60">
-                  Khi bạn nạp file Excel mẫu của bất kỳ hệ thống khảo thí nào (Azota, K12Online, OLM, Shub, Quizizz, Bộ GD&ĐT...), Agent sẽ ghi nhớ cấu trúc cột, tiêu đề và các dòng chỉ dẫn để xuất đề thi khớp 100%.
+                <p className="text-xs text-[#B6A6D8] font-sans">
+                  Khi bạn nạp file Excel mẫu của bất kỳ hệ thống khảo thí nào (Azota, K12Online, OLM, Shub, Quizizz, Bộ GD&amp;ĐT...), Agent sẽ ghi nhớ cấu trúc cột, tiêu đề và các dòng chỉ dẫn để xuất đề thi khớp 100%.
                 </p>
               </div>
 
@@ -1188,7 +1188,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                   type="button"
                   onClick={() => templateFileInputRef.current?.click()}
                   disabled={isAnalyzingTemplate}
-                  className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-bold font-mono tracking-wider flex items-center gap-1.5 shadow-md shadow-purple-950/50 transition cursor-pointer disabled:opacity-50"
+                  className="fluent-btn-primary px-3.5 py-2 rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
                   {isAnalyzingTemplate ? (
                     <>
@@ -1208,7 +1208,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             {/* List of saved blueprints if any */}
             {savedBlueprints.length > 0 && (
               <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-white/50">Mẫu đã ghi nhớ:</span>
+                <span className="text-xs font-sans text-[#B6A6D8]">Mẫu đã ghi nhớ:</span>
                 {savedBlueprints.map(bp => {
                   const isActive = activeBlueprint?.id === bp.id;
                   return (
@@ -1216,16 +1216,16 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                       key={bp.id}
                       type="button"
                       onClick={() => handleSelectActiveBlueprint(bp)}
-                      className={`px-3 py-1.5 rounded-[4px] text-xs font-mono font-bold transition flex items-center gap-2 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition flex items-center gap-2 cursor-pointer ${
                         isActive
-                          ? 'bg-purple-500/25 text-purple-200 border border-purple-400/50 shadow'
-                          : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10 border border-transparent'
+                          ? 'bg-[#241148] text-white border border-theme-accent/55'
+                          : 'bg-white/5 text-[#B6A6D8] hover:text-white hover:bg-white/10 border border-transparent'
                       }`}
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-purple-400" />
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-theme-accent" />
                       <span className="max-w-[180px] truncate">{bp.name}</span>
                       {bp.systemName && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950 text-purple-300 border border-purple-800">
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-[4px] bg-[#0D0420] text-[#E5DBF7] border border-white/15">
                           {bp.systemName}
                         </span>
                       )}
@@ -1238,9 +1238,9 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
 
           {/* Success / Warning notifications */}
           {templateSuccessMsg && (
-            <div className="p-4 bg-purple-950/40 border border-purple-500/50 rounded-[4px] text-purple-200 text-xs font-mono flex items-center justify-between gap-2.5">
+            <div className="p-4 bg-[#190839] border border-theme-accent/40 rounded-[6px] text-[#E5DBF7] text-xs font-sans flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-purple-400 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 <span>{templateSuccessMsg}</span>
               </div>
               <button
@@ -1255,20 +1255,20 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
 
           {/* If No Blueprint Saved */}
           {!activeBlueprint && (
-            <div className="fluent-box p-12 text-center rounded-[6px] border border-dashed border-white/20 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mx-auto text-purple-400">
+            <div className="fluent-box p-12 text-center rounded-[6px] border border-dashed border-white/20 bg-[#160A2A] space-y-4">
+              <div className="w-16 h-16 rounded-[6px] bg-theme-accent/15 border border-theme-accent/35 flex items-center justify-center mx-auto text-theme-accent">
                 <Cpu className="w-8 h-8" />
               </div>
               <div className="max-w-md mx-auto space-y-1">
                 <h4 className="text-base font-bold text-white font-sans">Chưa Có Mẫu Đề Nào Được Học</h4>
-                <p className="text-xs text-white/60 leading-relaxed font-sans">
+                <p className="text-xs text-[#B6A6D8] leading-relaxed font-sans">
                   Tải lên tệp Excel mẫu nhập đề của trường, sở hoặc các phần mềm thi online (Azota, K12Online, OLM, Canvas...). Trợ lý AI sẽ giải mã cấu trúc tệp ngay lập tức để đồng bộ xuất đề.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => templateFileInputRef.current?.click()}
-                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-mono font-bold uppercase tracking-wider inline-flex items-center gap-2 shadow-lg shadow-purple-950/50 cursor-pointer"
+                className="fluent-btn-primary px-5 py-2.5 rounded-[4px] text-xs font-sans font-bold inline-flex items-center gap-2 cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>Chọn File Mẫu Excel (.xlsx) Để Phân Tích</span>
@@ -1449,105 +1449,105 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                                 </td>
 
                                 <td className="p-3">
-                                  <select
-                                    value={col.mappedField}
-                                    onChange={e => handleUpdateColumnMapping(col.colIndex, e.target.value as MappedQuestionField)}
-                                    className={`w-full max-w-xs px-2.5 py-1.5 text-xs font-mono rounded-[4px] border focus:outline-none transition cursor-pointer ${
-                                      col.mappedField === 'unmapped'
-                                        ? 'bg-black/40 border-white/20 text-white/40'
-                                        : 'bg-purple-950/40 border-purple-500/50 text-purple-200 font-bold'
-                                    }`}
-                                  >
-                                    {Object.entries(MAPPED_FIELD_LABELS).map(([fieldKey, label]) => (
-                                      <option key={fieldKey} value={fieldKey} className="bg-slate-900 text-white">
-                                        {label}
-                                      </option>
-                                    ))}
-                                  </select>
-
-                                  {col.mappedField === 'custom_constant' && (
-                                    <input
-                                      type="text"
-                                      placeholder="Nhập giá trị cố định..."
-                                      value={col.constantValue || ''}
-                                      onChange={e => handleUpdateConstantValue(col.colIndex, e.target.value)}
-                                      className="mt-1.5 w-full max-w-xs px-2.5 py-1 bg-black/50 border border-white/20 rounded text-xs font-mono text-white placeholder-white/30"
-                                    />
-                                  )}
-                                </td>
-
-                                <td className="p-3 font-mono text-[11px] text-white/60 max-w-xs">
-                                  {col.sampleValues.length > 0 ? (
-                                    <div className="flex flex-col gap-0.5">
-                                      {col.sampleValues.slice(0, 2).map((s, sIdx) => (
-                                        <span key={sIdx} className="truncate text-white/70 bg-white/5 px-1.5 py-0.5 rounded border border-white/5" title={s}>
-                                          {s}
-                                        </span>
+                                    <select
+                                      value={col.mappedField}
+                                      onChange={e => handleUpdateColumnMapping(col.colIndex, e.target.value as MappedQuestionField)}
+                                      className={`w-full max-w-xs px-2.5 py-1.5 text-xs font-sans rounded-[4px] border focus:outline-none transition cursor-pointer ${
+                                        col.mappedField === 'unmapped'
+                                          ? 'bg-[#0D0420] border-white/15 text-[#B6A6D8]/60'
+                                          : 'bg-[#241148] border-theme-accent/45 text-white font-semibold'
+                                      }`}
+                                    >
+                                      {Object.entries(MAPPED_FIELD_LABELS).map(([fieldKey, label]) => (
+                                        <option key={fieldKey} value={fieldKey} className="bg-[#190839] text-white">
+                                          {label}
+                                        </option>
                                       ))}
-                                    </div>
-                                  ) : (
-                                    <span className="text-white/30 italic">Không có mẫu</span>
-                                  )}
-                                </td>
+                                    </select>
 
-                                <td className="p-3 text-center">
-                                  {col.confidence && col.confidence >= 0.9 ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800">
-                                      <Check className="w-3 h-3" />
-                                      {Math.round(col.confidence * 100)}%
-                                    </span>
-                                  ) : col.confidence && col.confidence >= 0.5 ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-800">
-                                      Dự đoán {Math.round(col.confidence * 100)}%
-                                    </span>
-                                  ) : (
-                                    <span className="text-[10px] font-mono text-white/40">
-                                      Tùy chọn
-                                    </span>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                    {col.mappedField === 'custom_constant' && (
+                                      <input
+                                        type="text"
+                                        placeholder="Nhập giá trị cố định..."
+                                        value={col.constantValue || ''}
+                                        onChange={e => handleUpdateConstantValue(col.colIndex, e.target.value)}
+                                        className="mt-1.5 w-full max-w-xs px-2.5 py-1 bg-[#0D0420] border border-white/15 rounded-[4px] text-xs font-mono text-white placeholder-white/30"
+                                      />
+                                    )}
+                                  </td>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                      <div className="text-xs text-white/50 font-mono">
-                        * Mẹo: Bạn có thể chọn lại trường dữ liệu cho bất kỳ cột nào. Thay đổi sẽ tự động được lưu.
+                                  <td className="p-3 font-mono text-[11px] text-white/60 max-w-xs">
+                                    {col.sampleValues.length > 0 ? (
+                                      <div className="flex flex-col gap-0.5">
+                                        {col.sampleValues.slice(0, 2).map((s, sIdx) => (
+                                          <span key={sIdx} className="truncate text-[#E5DBF7] bg-white/5 px-1.5 py-0.5 rounded-[4px] border border-white/10" title={s}>
+                                            {s}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <span className="text-white/30 italic font-sans">Không có mẫu</span>
+                                    )}
+                                  </td>
+
+                                  <td className="p-3 text-center">
+                                    {col.confidence && col.confidence >= 0.9 ? (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-mono tabular-nums font-bold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-[4px] border border-emerald-500/35">
+                                        <Check className="w-3 h-3" />
+                                        {Math.round(col.confidence * 100)}%
+                                      </span>
+                                    ) : col.confidence && col.confidence >= 0.5 ? (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-mono tabular-nums text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-[4px] border border-amber-500/35">
+                                        Dự đoán {Math.round(col.confidence * 100)}%
+                                      </span>
+                                    ) : (
+                                      <span className="text-[10px] font-sans text-[#B6A6D8]/60">
+                                        Tùy chọn
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setExportMode('CUSTOM_ADAPTIVE');
-                          setActiveSubTab('EXPORT');
-                          vibrateTap();
-                        }}
-                        className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-[4px] text-xs font-bold font-mono uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 cursor-pointer"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Chuyển Sang Tab Xuất Đề Khớp Mẫu</span>
-                      </button>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                        <div className="text-xs text-[#B6A6D8]/80 font-sans">
+                          * Mẹo: Bạn có thể chọn lại trường dữ liệu cho bất kỳ cột nào. Thay đổi sẽ tự động được lưu.
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExportMode('CUSTOM_ADAPTIVE');
+                            setActiveSubTab('EXPORT');
+                            vibrateTap();
+                          }}
+                          className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold font-sans flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Chuyển Sang Tab Xuất Đề Khớp Mẫu</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-        </div>
-      )}
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        )}
 
       {/* SUB-TAB 2: AI PARSE UNSTRUCTURED TEXT */}
       {activeSubTab === 'AI_PARSE' && (
         <div className="space-y-4">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+          <div className="fluent-box p-5 rounded-[6px] border border-white/12 bg-[#160A2A] space-y-3">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              Dán Đề Thi Thô / Bảng Sao Chép Để AI Bóc Tách
+              <span>Dán Đề Thi Thô / Bảng Sao Chép Để AI Bóc Tách</span>
             </h3>
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-[#B6A6D8] font-sans">
               Dán nội dung đề thi từ Word, văn bản PDF hoặc Google Form. Trợ lý AI sẽ tự động phân tách câu hỏi, các lựa chọn A/B/C/D, đáp án đúng và phân loại vào 6 Miền năng lực số của TT 02/2025.
             </p>
 
@@ -1556,24 +1556,24 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
               onChange={e => setRawText(e.target.value)}
               rows={8}
               placeholder="Ví dụ:&#10;Câu 1: Theo Nghị định 13/2023/NĐ-CP, hành vi nào bị nghiêm cấm?&#10;A. Xử lý dữ liệu cá nhân theo hợp đồng&#10;B. Xử lý dữ liệu cá nhân trái quy định pháp luật&#10;C. Xóa dữ liệu khi có yêu cầu&#10;D. Cập nhật dữ liệu chính xác&#10;Đáp án: B. Giải thích: Điều 8 NĐ 13/2023..."
-              className="w-full bg-black/50 border border-white/15 rounded-[4px] p-3 text-xs text-white font-mono placeholder-white/30 focus:border-emerald-400 focus:outline-none"
+              className="w-full bg-[#0D0420] border border-white/15 rounded-[4px] p-3 text-xs text-white font-mono placeholder-white/30 focus:border-theme-accent focus:outline-none"
             />
 
             <button
               type="button"
               onClick={handleAiParseText}
               disabled={isAiParsing || !rawText.trim()}
-              className="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold uppercase tracking-wider font-mono flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition disabled:opacity-50 cursor-pointer"
+              className="fluent-btn-primary px-4 py-2.5 rounded-[4px] text-xs font-bold font-sans flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
             >
               {isAiParsing ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>AI Đang Nhận Diện & Bóc Tách...</span>
+                  <span>AI Đang Nhận Diện &amp; Bóc Tách...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Bóc Tách & Nhập Vào Mẫu BTI 2026</span>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Bóc Tách &amp; Nhập Vào Mẫu BTI 2026</span>
                 </>
               )}
             </button>
@@ -1585,30 +1585,30 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
       {activeSubTab === 'EXPORT' && (
         <div className="space-y-6 animate-fadeIn">
           {/* Top Title Banner */}
-          <div className="fluent-card p-5 rounded-[6px] bg-gradient-to-r from-[#1C093B]/90 via-[#18072e]/90 to-[#0e1c31]/90 border border-purple-500/30 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="fluent-card p-5 rounded-[6px] bg-[#160A2A] border border-white/12 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono font-bold">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-[4px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-sans font-semibold">
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Xuất Khẩu Ngân Hàng Đề Thi Chuẩn Quốc Gia</span>
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-white font-mono tracking-tight flex items-center gap-2">
-                <Download className="w-5 h-5 text-sky-400" />
-                Xuất Ngân Hàng Câu Hỏi Ra File Excel (.xlsx)
+              <h3 className="text-lg sm:text-xl font-bold text-white font-sans tracking-tight flex items-center gap-2">
+                <Download className="w-5 h-5 text-theme-accent" />
+                <span>Xuất Ngân Hàng Câu Hỏi Ra File Excel (.xlsx)</span>
               </h3>
-              <p className="text-xs text-slate-300/80 max-w-2xl font-sans">
+              <p className="text-xs text-[#B6A6D8] max-w-2xl font-sans">
                 Lựa chọn xuất theo mẫu đa trang tính (7 Sheets) chuẩn Phần mềm thi đấu BTI 2026 hoặc xuất khớp 100% cấu trúc các nền tảng khảo thí bạn đã nạp (Azota, K12Online, OLM...).
               </p>
             </div>
 
             {/* Quick Stats Pill */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="px-3.5 py-2 rounded-[6px] bg-black/40 border border-white/10 text-right font-mono">
-                <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Ngân hàng hiện có</span>
-                <span className="text-lg font-black text-white tabular-nums">{allBankQuestions.length} câu</span>
+              <div className="px-3.5 py-2 rounded-[6px] bg-[#0D0420] border border-white/12 text-right">
+                <span className="text-[10px] text-[#B6A6D8] block uppercase tracking-wider font-sans">Ngân hàng hiện có</span>
+                <span className="text-lg font-black text-white font-mono tabular-nums">{allBankQuestions.length} câu</span>
               </div>
-              <div className="px-3.5 py-2 rounded-[6px] bg-emerald-950/40 border border-emerald-500/40 text-right font-mono">
-                <span className="text-[10px] text-emerald-300 block uppercase tracking-wider">Sẽ xuất tải về</span>
-                <span className="text-lg font-black text-emerald-400 tabular-nums">{questionsToExportCount} câu</span>
+              <div className="px-3.5 py-2 rounded-[6px] bg-emerald-950/35 border border-emerald-500/35 text-right">
+                <span className="text-[10px] text-emerald-300 block uppercase tracking-wider font-sans">Sẽ xuất tải về</span>
+                <span className="text-lg font-black text-emerald-400 font-mono tabular-nums">{questionsToExportCount} câu</span>
               </div>
             </div>
           </div>
@@ -1618,13 +1618,13 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
             {/* LEFT COLUMN: Configuration & Export Action (col-span-7) */}
             <div className="lg:col-span-7 space-y-5">
               {/* 1. Format Selection: BTI Official vs Custom Adaptive */}
-              <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#16072D]/90 border border-purple-500/30 space-y-3.5 shadow-lg">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-mono">
-                  <span className="font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-purple-400" />
+              <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#160A2A] border border-white/12 space-y-3.5">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-sans">
+                  <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-theme-accent" />
                     1. Lựa Chọn Định Dạng Mẫu Xuất
                   </span>
-                  <span className="text-[11px] text-purple-300 font-mono">Fluent UI v2 Engine</span>
+                  <span className="text-[11px] text-[#B6A6D8] font-mono">Fluent UI v2</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1637,35 +1637,35 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     }}
                     className={`p-4 rounded-[6px] border transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 relative overflow-hidden group ${
                       exportMode === 'BTI_OFFICIAL'
-                        ? 'bg-emerald-950/30 border-emerald-500/70 shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/40'
-                        : 'bg-black/30 border-white/10 hover:border-emerald-500/40 hover:bg-emerald-950/10'
+                        ? 'bg-emerald-950/25 border-emerald-500/65'
+                        : 'bg-[#0D0420] border-white/10 hover:border-emerald-500/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition ${
-                          exportMode === 'BTI_OFFICIAL' 
-                            ? 'border-emerald-400 bg-emerald-500' 
-                            : 'border-white/40'
+                        <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition ${
+                          exportMode === 'BTI_OFFICIAL'
+                            ? 'border-emerald-400 bg-emerald-500 text-slate-950'
+                            : 'border-white/35'
                         }`}>
-                          {exportMode === 'BTI_OFFICIAL' && <div className="w-1.5 h-1.5 rounded-full bg-black" />}
+                          {exportMode === 'BTI_OFFICIAL' && <Check className="w-3 h-3" />}
                         </div>
-                        <span className="text-xs font-bold text-white font-mono">Mẫu Thi Đấu BTI 2026</span>
+                        <span className="text-xs font-bold text-white font-sans">Mẫu Thi Đấu BTI 2026</span>
                       </div>
-                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      <span className="px-1.5 py-0.5 rounded-[4px] text-[10px] font-sans font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         Chuẩn BTC
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-300/80 leading-relaxed font-sans">
+                    <p className="text-[11px] text-[#B6A6D8] leading-relaxed font-sans">
                       Đa trang tính (Luật thi đấu, Khởi động, VCNV, Tăng tốc, Về đích, Câu hỏi phụ, Vòng loại BGD). Tương thích 100% phần mềm điều khiển trận đấu BTI.
                     </p>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/5">
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-emerald-300 border border-emerald-500/20">
+                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
+                      <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-[4px] bg-[#160A2A] text-emerald-300 border border-emerald-500/25">
                         7 Sheets riêng biệt
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-sky-300 border border-sky-500/20">
+                      <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-[4px] bg-[#160A2A] text-sky-300 border border-sky-500/25">
                         Tự khớp Media máy chủ
                       </span>
                     </div>
@@ -1680,35 +1680,35 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     }}
                     className={`p-4 rounded-[6px] border transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-3 relative overflow-hidden group ${
                       exportMode === 'CUSTOM_ADAPTIVE'
-                        ? 'bg-purple-950/30 border-purple-500/70 shadow-lg shadow-purple-950/30 ring-1 ring-purple-500/40'
-                        : 'bg-black/30 border-white/10 hover:border-purple-500/40 hover:bg-purple-950/10'
+                        ? 'bg-[#241148] border-theme-accent/65'
+                        : 'bg-[#0D0420] border-white/10 hover:border-theme-accent/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition ${
-                          exportMode === 'CUSTOM_ADAPTIVE' 
-                            ? 'border-purple-400 bg-purple-500' 
-                            : 'border-white/40'
+                        <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition ${
+                          exportMode === 'CUSTOM_ADAPTIVE'
+                            ? 'border-theme-accent bg-theme-accent text-[#190839]'
+                            : 'border-white/35'
                         }`}>
-                          {exportMode === 'CUSTOM_ADAPTIVE' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          {exportMode === 'CUSTOM_ADAPTIVE' && <Check className="w-3 h-3" />}
                         </div>
-                        <span className="text-xs font-bold text-white font-mono">Mẫu Tùy Biến Đã Học</span>
+                        <span className="text-xs font-bold text-white font-sans">Mẫu Tùy Biến Đã Học</span>
                       </div>
-                      <span className="px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      <span className="px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums font-bold bg-theme-accent/15 text-theme-accent border border-theme-accent/35">
                         {savedBlueprints.length} Mẫu
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-300/80 leading-relaxed font-sans">
+                    <p className="text-[11px] text-[#B6A6D8] leading-relaxed font-sans">
                       Tái tạo 100% thứ tự cột, tiêu đề và banner hướng dẫn của hệ thống khảo thí bạn đã nạp (Azota, K12Online, OLM...).
                     </p>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/5">
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-purple-300 border border-purple-500/20">
+                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
+                      <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-[4px] bg-[#160A2A] text-purple-300 border border-purple-500/25">
                         Khớp cột thông minh
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-amber-300 border border-amber-500/20">
+                      <span className="text-[10px] font-sans px-1.5 py-0.5 rounded-[4px] bg-[#160A2A] text-amber-300 border border-amber-500/25">
                         Bảo lưu banner gốc
                       </span>
                     </div>
@@ -1717,14 +1717,14 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
               </div>
 
               {/* 2. Stage Filter / Scope Selector */}
-              <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#16072D]/90 border border-purple-500/30 space-y-3.5 shadow-lg">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-mono">
-                  <span className="font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#160A2A] border border-white/12 space-y-3.5">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-sans">
+                  <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4 text-emerald-400" />
                     2. Phạm Vi Giai Đoạn Câu Hỏi Muốn Xuất
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    Đang chọn: <strong className="text-emerald-400">{questionsToExportCount} câu</strong>
+                  <span className="text-[11px] text-[#B6A6D8] font-sans">
+                    Đang chọn: <strong className="text-emerald-400 font-mono tabular-nums">{questionsToExportCount} câu</strong>
                   </span>
                 </div>
 
@@ -1750,48 +1750,48 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                         }}
                         className={`p-2.5 rounded-[4px] border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-emerald-950/40 border-emerald-500/70 shadow-sm ring-1 ring-emerald-500/30'
-                            : 'bg-black/30 border-white/10 hover:border-white/20 hover:bg-white/5'
+                            ? 'bg-emerald-950/35 border-emerald-500/65'
+                            : 'bg-[#0D0420] border-white/10 hover:border-white/25'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs font-mono">
-                          <span className={`font-bold truncate ${isSelected ? 'text-emerald-300' : 'text-slate-200'}`}>
+                        <div className="flex items-center justify-between text-xs font-sans">
+                          <span className={`font-semibold truncate ${isSelected ? 'text-emerald-300' : 'text-[#E5DBF7]'}`}>
                             {stage.label}
                           </span>
-                          <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold tabular-nums ${
-                            isSelected ? 'bg-emerald-500/30 text-emerald-200' : 'bg-white/10 text-white/60'
+                          <span className={`px-1.5 py-0.2 rounded-[4px] text-[10px] font-mono font-bold tabular-nums ${
+                            isSelected ? 'bg-emerald-500/25 text-emerald-200' : 'bg-white/10 text-[#B6A6D8]'
                           }`}>
                             {stage.count}
                           </span>
                         </div>
-                        <span className="text-[10px] text-white/50 truncate font-sans mt-0.5">{stage.desc}</span>
+                        <span className="text-[10px] text-[#B6A6D8]/70 truncate font-sans mt-0.5">{stage.desc}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* 3. Live Export Metric Summary (Image 1 Style) */}
+              {/* 3. Live Export Metric Summary */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="fluent-card p-3.5 rounded-[6px] bg-[#1C093B]/80 border border-purple-500/40 space-y-1 shadow-md">
-                  <div className="flex items-center justify-between text-xs font-mono text-purple-200">
-                    <span className="font-semibold text-slate-200">Số Câu Sẽ Xuất</span>
-                    <Layers className="w-4 h-4 text-purple-400" />
+                <div className="fluent-card p-3.5 rounded-[6px] bg-[#160A2A] border border-white/12 space-y-1">
+                  <div className="flex items-center justify-between text-xs font-sans text-[#B6A6D8]">
+                    <span className="font-semibold text-white">Số Câu Sẽ Xuất</span>
+                    <Layers className="w-4 h-4 text-theme-accent" />
                   </div>
                   <div className="flex items-baseline gap-2">
                     <strong className="text-2xl font-black text-white font-mono tracking-tight tabular-nums">
                       {questionsToExportCount}
                     </strong>
-                    <span className="text-[11px] font-mono text-slate-400">/ {allBankQuestions.length} câu</span>
+                    <span className="text-[11px] font-mono tabular-nums text-[#B6A6D8]">/ {allBankQuestions.length} câu</span>
                   </div>
-                  <p className="text-[10px] text-purple-200/80 font-mono truncate">
+                  <p className="text-[10.5px] text-[#B6A6D8]/80 font-sans truncate">
                     {exportStage === 'ALL' ? 'Toàn bộ câu hỏi hệ thống' : `Lọc theo ${exportStage}`}
                   </p>
                 </div>
 
-                <div className="fluent-card p-3.5 rounded-[6px] bg-emerald-950/25 border border-emerald-500/40 space-y-1 shadow-md">
-                  <div className="flex items-center justify-between text-xs font-mono text-emerald-300">
-                    <span className="font-semibold text-slate-200">Tên Tệp Xuất</span>
+                <div className="fluent-card p-3.5 rounded-[6px] bg-[#160A2A] border border-emerald-500/35 space-y-1">
+                  <div className="flex items-center justify-between text-xs font-sans text-emerald-300">
+                    <span className="font-semibold text-white">Tên Tệp Xuất</span>
                     <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -1799,22 +1799,22 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                       Đề thi.xlsx
                     </strong>
                   </div>
-                  <p className="text-[10px] text-emerald-200/80 font-mono truncate">
+                  <p className="text-[10.5px] text-emerald-200/80 font-sans truncate">
                     Tên cố định điều khiển BTI
                   </p>
                 </div>
 
-                <div className="fluent-card p-3.5 rounded-[6px] bg-sky-950/25 border border-sky-500/40 space-y-1 shadow-md">
-                  <div className="flex items-center justify-between text-xs font-mono text-sky-300">
-                    <span className="font-semibold text-slate-200">Quy Chuẩn Xuất</span>
+                <div className="fluent-card p-3.5 rounded-[6px] bg-[#160A2A] border border-sky-500/35 space-y-1">
+                  <div className="flex items-center justify-between text-xs font-sans text-sky-300">
+                    <span className="font-semibold text-white">Quy Chuẩn Xuất</span>
                     <Cpu className="w-4 h-4 text-sky-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <strong className="text-lg font-black text-sky-300 font-mono tracking-tight truncate">
+                    <strong className="text-lg font-bold text-sky-300 font-sans tracking-tight truncate">
                       {exportMode === 'BTI_OFFICIAL' ? '7 Sheets BTC' : (activeBlueprint?.name || 'Tùy Biến')}
                     </strong>
                   </div>
-                  <p className="text-[10px] text-sky-200/80 font-mono truncate">
+                  <p className="text-[10.5px] text-sky-200/80 font-sans truncate">
                     {exportMode === 'BTI_OFFICIAL' ? 'Đa sheet tương thích 100%' : 'Khớp cột khảo thí'}
                   </p>
                 </div>
@@ -1826,20 +1826,16 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                   type="button"
                   onClick={handleExport}
                   disabled={isExporting || (exportMode === 'CUSTOM_ADAPTIVE' && !activeBlueprint)}
-                  className={`w-full py-3.5 px-5 rounded-[6px] text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-xl transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:translate-y-[-1px] active:translate-y-[0px] ${
-                    exportMode === 'CUSTOM_ADAPTIVE'
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-950/50'
-                      : 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-950/50'
-                  }`}
+                  className="fluent-btn-primary w-full py-3.5 px-5 rounded-[6px] text-xs font-sans font-bold flex items-center justify-center gap-2.5 transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isExporting ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-white" />
-                      <span>Đang Xuất File Excel & Ánh Xạ Media...</span>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Đang Xuất File Excel &amp; Ánh Xạ Media...</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4 text-white" />
+                      <Download className="w-4 h-4" />
                       <span>
                         {exportMode === 'CUSTOM_ADAPTIVE'
                           ? `Tải File Khớp Mẫu "${activeBlueprint?.name || 'Tùy Biến'}"`
@@ -1848,8 +1844,8 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     </>
                   )}
                 </button>
-                <p className="text-center text-[10.5px] text-slate-400 font-sans">
-                  💡 Tệp Excel sau khi tải về có thể nạp trực tiếp vào phần mềm điều khiển trận đấu BTI 2026 mà không cần chỉnh sửa thủ công.
+                <p className="text-center text-[11px] text-[#B6A6D8]/80 font-sans">
+                  Tệp Excel sau khi tải về có thể nạp trực tiếp vào phần mềm điều khiển trận đấu BTI 2026 mà không cần chỉnh sửa thủ công.
                 </p>
               </div>
             </div>
@@ -1859,33 +1855,33 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
               {exportMode === 'BTI_OFFICIAL' ? (
                 <>
                   {/* Card 1: Technical Regulation & Server Media Folder Tree */}
-                  <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-emerald-950/20 border border-emerald-500/40 space-y-3.5 shadow-xl">
-                    <div className="flex items-center justify-between pb-2 border-b border-emerald-500/20">
+                  <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#160A2A] border border-emerald-500/35 space-y-3.5">
+                    <div className="flex items-center justify-between pb-2 border-b border-white/10">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span className="text-xs font-mono font-bold text-emerald-300 uppercase tracking-wide">
+                        <span className="text-xs font-sans font-bold text-emerald-300 uppercase tracking-wide">
                           Quy Định Kỹ Thuật Phần Mềm BTI 2026
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
                         Đề thi.xlsx
                       </span>
                     </div>
 
                     {/* Media Directory Tree Inspector */}
                     <div className="space-y-2">
-                      <span className="text-[11px] font-mono font-bold text-emerald-400 flex items-center gap-1.5">
-                        📁 Cây Thư Mục Media Trên Máy Chủ Trận Đấu:
+                      <span className="text-[11px] font-sans font-semibold text-emerald-300 flex items-center gap-1.5">
+                        Cây Thư Mục Media Trên Máy Chủ Trận Đấu:
                       </span>
-                      <div className="p-3 rounded-[4px] bg-black/60 border border-emerald-500/20 font-mono text-[11px] space-y-1.5">
-                        <div className="text-slate-400 flex items-center gap-1">
+                      <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/12 font-mono text-[11px] space-y-1.5">
+                        <div className="text-[#B6A6D8] flex items-center gap-1">
                           <span className="text-emerald-400">📂</span> Server_BTI_2026/
                         </div>
                         <div className="pl-4 text-slate-300 space-y-1 border-l border-white/10 ml-2">
                           <div className="flex items-center gap-1.5 text-slate-200">
                             <span className="text-amber-400">📁</span>
                             <strong className="text-white">StudentImage/</strong>
-                            <span className="text-slate-400 text-[10px]">— Ảnh đại diện thí sinh (slot 1-4)</span>
+                            <span className="text-[#B6A6D8]/70 text-[10px] font-sans">— Ảnh đại diện thí sinh (slot 1-4)</span>
                           </div>
                           <div className="text-slate-200 space-y-1">
                             <div className="flex items-center gap-1.5">
@@ -1893,10 +1889,10 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                               <strong className="text-white">Media/</strong>
                             </div>
                             <div className="pl-4 space-y-1 border-l border-white/10 ml-2 text-[10.5px]">
-                              <div><span className="text-teal-400">📁 Starting/</span> <span className="text-slate-400">— Media Khởi Động & Vòng loại BGD</span></div>
-                              <div><span className="text-teal-400">📁 Obstacle/</span> <span className="text-slate-400">— Ảnh gợi ý & Ô trung tâm VCNV</span></div>
-                              <div><span className="text-teal-400">📁 Acceleration/</span> <span className="text-slate-400">— Tăng Tốc (<code className="text-amber-300">AC1, AC2, AC3, AC4</code>)</span></div>
-                              <div><span className="text-teal-400">📁 Finish/</span> <span className="text-slate-400">— Media câu hỏi Về Đích</span></div>
+                              <div><span className="text-teal-400">📁 Starting/</span> <span className="text-[#B6A6D8]/70 font-sans">— Media Khởi Động &amp; Vòng loại BGD</span></div>
+                              <div><span className="text-teal-400">📁 Obstacle/</span> <span className="text-[#B6A6D8]/70 font-sans">— Ảnh gợi ý &amp; Ô trung tâm VCNV</span></div>
+                              <div><span className="text-teal-400">📁 Acceleration/</span> <span className="text-[#B6A6D8]/70 font-sans">— Tăng Tốc (<code className="text-amber-300 font-mono">AC1, AC2, AC3, AC4</code>)</span></div>
+                              <div><span className="text-teal-400">📁 Finish/</span> <span className="text-[#B6A6D8]/70 font-sans">— Media câu hỏi Về Đích</span></div>
                             </div>
                           </div>
                         </div>
@@ -1904,11 +1900,11 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     </div>
 
                     {/* Auto-matching Rule */}
-                    <div className="p-3 rounded-[4px] bg-black/40 border border-white/10 space-y-1.5 text-[11px] font-mono">
-                      <span className="text-sky-300 font-bold flex items-center gap-1.5">
-                        ⚙️ Cơ Chế Tự Động Khớp Dữ Liệu:
+                    <div className="p-3 rounded-[4px] bg-[#0D0420] border border-white/10 space-y-1.5 text-[11px] font-sans">
+                      <span className="text-sky-300 font-semibold flex items-center gap-1.5">
+                        Cơ Chế Tự Động Khớp Dữ Liệu:
                       </span>
-                      <p className="text-slate-300/80 leading-relaxed text-[10.5px] font-sans">
+                      <p className="text-[#B6A6D8] leading-relaxed text-[11px]">
                         • Tên tệp xuất luôn được cố định là <strong className="text-emerald-300 font-mono">Đề thi.xlsx</strong> (không đổi tên khi nạp vào phần mềm điều khiển trận đấu).<br />
                         • Trong file Excel chỉ lưu <strong className="text-white">tên file gốc</strong> (ví dụ: <code className="text-amber-300 font-mono">cnv.jpg</code>, <code className="text-amber-300 font-mono">tt1.png</code>, <code className="text-amber-300 font-mono">audio.mp3</code>), phần mềm điều khiển sẽ tự động quét và liên kết đúng thư mục phần thi tương ứng.
                       </p>
@@ -1916,33 +1912,33 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                   </div>
 
                   {/* Card 2: 7 Sheets Breakdown in Output Workbook */}
-                  <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#16072D]/90 border border-purple-500/30 space-y-3 shadow-lg">
-                    <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-mono">
-                      <span className="font-bold text-slate-200 uppercase tracking-wide flex items-center gap-1.5">
+                  <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#160A2A] border border-white/12 space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs font-sans">
+                      <span className="font-bold text-white uppercase tracking-wide flex items-center gap-1.5">
                         <FileSpreadsheet className="w-4 h-4 text-sky-400" />
                         Cấu Trúc 7 Trang Tính Trong "Đề thi.xlsx"
                       </span>
-                      <span className="text-[10px] text-emerald-400 font-bold">7/7 Sheets Chuẩn BTC</span>
+                      <span className="text-[11px] text-emerald-400 font-mono font-semibold">7/7 Sheets</span>
                     </div>
 
-                    <div className="space-y-1.5 font-mono text-xs">
+                    <div className="space-y-1.5 font-sans text-xs">
                       {[
-                        { sheet: 'Luật thi đấu BTI 2026', desc: 'Toàn bộ quy chuẩn kỹ thuật 7 trang PDF & cây thư mục Media máy chủ', color: 'text-amber-300 border-amber-500/30 bg-amber-950/20' },
-                        { sheet: 'Khởi động', desc: '12 câu/TS (48 câu riêng) + 3 lượt chung (10, 15, 20 = 45 câu chung)', color: 'text-sky-300 border-sky-500/30 bg-sky-950/20' },
-                        { sheet: 'VCNV', desc: '4 hàng ngang góc + 1 ô trung tâm + Ô Mạo Hiểm 120 điểm', color: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/20' },
-                        { sheet: 'Tăng tốc', desc: '4 câu (20s, 20s, 30s, 30s) thuộc 7 dạng + Link media AC1-AC4', color: 'text-purple-300 border-purple-500/30 bg-purple-950/20' },
-                        { sheet: 'Về đích', desc: 'Đầy đủ ngân hàng 20/30/40đ cho mỗi lượt (chọn gói 3 câu trực tiếp) + Hòa 4 người', color: 'text-rose-300 border-rose-500/30 bg-rose-950/20' },
-                        { sheet: 'Câu hỏi phụ', desc: '5 câu hỏi phụ (15s) + 1 câu hỏi tình huống phân định dự phòng', color: 'text-indigo-300 border-indigo-500/30 bg-indigo-950/20' },
-                        { sheet: 'Vòng loại Bộ GD&ĐT', desc: '28 câu trắc nghiệm & điền chuẩn TT 02/2025/TT-BGDĐT', color: 'text-teal-300 border-teal-500/30 bg-teal-950/20' },
+                        { sheet: 'Luật thi đấu BTI 2026', desc: 'Toàn bộ quy chuẩn kỹ thuật 7 trang PDF & cây thư mục Media máy chủ', color: 'text-amber-300 border-amber-500/30 bg-amber-950/15' },
+                        { sheet: 'Khởi động', desc: '12 câu/TS (48 câu riêng) + 3 lượt chung (10, 15, 20 = 45 câu chung)', color: 'text-sky-300 border-sky-500/30 bg-sky-950/15' },
+                        { sheet: 'VCNV', desc: '4 hàng ngang góc + 1 ô trung tâm + Ô Mạo Hiểm 120 điểm', color: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/15' },
+                        { sheet: 'Tăng tốc', desc: '4 câu (20s, 20s, 30s, 30s) thuộc 7 dạng + Link media AC1-AC4', color: 'text-purple-300 border-purple-500/30 bg-purple-950/15' },
+                        { sheet: 'Về đích', desc: 'Đầy đủ ngân hàng 20/30/40đ cho mỗi lượt (chọn gói 3 câu trực tiếp) + Hòa 4 người', color: 'text-rose-300 border-rose-500/30 bg-rose-950/15' },
+                        { sheet: 'Câu hỏi phụ', desc: '5 câu hỏi phụ (15s) + 1 câu hỏi tình huống phân định dự phòng', color: 'text-indigo-300 border-indigo-500/30 bg-indigo-950/15' },
+                        { sheet: 'Vòng loại Bộ GD&ĐT', desc: '28 câu trắc nghiệm & điền chuẩn TT 02/2025/TT-BGDĐT', color: 'text-teal-300 border-teal-500/30 bg-teal-950/15' },
                       ].map((item, idx) => (
                         <div key={idx} className={`p-2 rounded-[4px] border flex items-center justify-between gap-2 ${item.color}`}>
                           <div className="flex items-center gap-2">
-                            <span className="w-4 h-4 rounded-full bg-black/40 flex items-center justify-center text-[10px] font-bold">
+                            <span className="w-5 h-5 rounded-[4px] bg-[#0D0420] flex items-center justify-center text-[10px] font-mono tabular-nums font-bold">
                               {idx + 1}
                             </span>
                             <strong className="text-white text-xs">{item.sheet}</strong>
                           </div>
-                          <span className="text-[10.5px] text-slate-300/80 font-sans truncate max-w-[220px]">
+                          <span className="text-[10.5px] text-[#B6A6D8] font-sans truncate max-w-[220px]">
                             {item.desc}
                           </span>
                         </div>
@@ -1952,15 +1948,15 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                 </>
               ) : (
                 /* Adaptive Blueprint Details */
-                <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-purple-950/20 border border-purple-500/40 space-y-4 shadow-xl">
-                  <div className="flex items-center justify-between pb-2 border-b border-purple-500/20">
+                <div className="fluent-card p-4 sm:p-5 rounded-[6px] bg-[#160A2A] border border-white/12 space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-white/10">
                     <div className="flex items-center gap-2">
-                      <Cpu className="w-4 h-4 text-purple-400 shrink-0" />
-                      <span className="text-xs font-mono font-bold text-purple-200 uppercase tracking-wide">
+                      <Cpu className="w-4 h-4 text-theme-accent shrink-0" />
+                      <span className="text-xs font-sans font-bold text-white uppercase tracking-wide">
                         Khớp Mẫu Đề Thi Khảo Thí (Adaptive)
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">
+                    <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-theme-accent/15 text-theme-accent border border-theme-accent/35 font-bold">
                       {savedBlueprints.length} Mẫu
                     </span>
                   </div>
@@ -1969,10 +1965,10 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                     <div className="text-center py-6 space-y-3">
                       <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto" />
                       <div className="space-y-1">
-                        <p className="text-xs text-white font-mono font-bold">
+                        <p className="text-xs text-white font-sans font-bold">
                           Chưa có mẫu đề tùy biến nào được lưu trong hệ thống.
                         </p>
-                        <p className="text-[11px] text-slate-400 font-sans max-w-sm mx-auto">
+                        <p className="text-[11px] text-[#B6A6D8] font-sans max-w-sm mx-auto">
                           Tải lên bất kỳ file Excel nào từ Azota, K12Online, OLM để AI tự động giải mã cấu trúc cột và ghi nhớ mẫu đề.
                         </p>
                       </div>
@@ -1983,7 +1979,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                           soundFx.playClick();
                           setActiveSubTab('TEMPLATE_LEARNER');
                         }}
-                        className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-mono font-bold cursor-pointer transition shadow-md"
+                        className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-sans font-bold cursor-pointer transition"
                       >
                         Chuyển Sang Tab Học Mẫu Đề Ngay
                       </button>
@@ -1991,7 +1987,7 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                   ) : (
                     <div className="space-y-3.5">
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-mono text-purple-200 font-bold">
+                        <label className="block text-xs font-sans text-[#B6A6D8] font-semibold">
                           Chọn Mẫu Khảo Thí Đã Học:
                         </label>
                         <select
@@ -2000,10 +1996,10 @@ export const ExcelTemplateHub: React.FC<ExcelTemplateHubProps> = ({ onImportComp
                             const bp = savedBlueprints.find(b => b.id === e.target.value);
                             if (bp) handleSelectActiveBlueprint(bp);
                           }}
-                          className="w-full bg-black/60 border border-purple-500/40 rounded-[4px] px-3 py-2 text-xs text-white font-mono focus:border-purple-400 focus:outline-none"
+                          className="w-full bg-[#0D0420] border border-white/15 rounded-[4px] px-3 py-2 text-xs text-white font-sans focus:border-theme-accent focus:outline-none"
                         >
                           {savedBlueprints.map(bp => (
-                            <option key={bp.id} value={bp.id} className="bg-slate-900 text-white">
+                            <option key={bp.id} value={bp.id} className="bg-[#190839] text-white">
                               {bp.systemName ? `[${bp.systemName}] ` : ''}{bp.name}
                             </option>
                           ))}

@@ -88,9 +88,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           </button>
         </div>
 
-        {/* Right: Architecture Summary */}
+        {/* Right: Editorial Attribution */}
         <div className="text-[11px] text-[#B6A6D8]/65 text-center md:text-right">
-          Firebase Cloud Sync <span className="text-white/25 mx-1">·</span> IndexedDB Offline First
+          BTI 2026 <span className="text-white/25 mx-1">·</span> Hội đồng Đề thi &amp; Thẩm định
         </div>
       </div>
     </footer>

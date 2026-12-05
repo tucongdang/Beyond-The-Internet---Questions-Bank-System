@@ -53,6 +53,7 @@ interface DashboardOverviewHeaderProps {
   onFilterStatus?: (status: string) => void;
   onFilterRoundGroup?: (round: BtiRoundGroupKey | 'ALL') => void;
   onResetFilters?: () => void;
+  onOpenDifficultyAdvisor?: () => void;
   defaultExpanded?: boolean;
   className?: string;
 }
@@ -102,6 +103,7 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
   onFilterStatus,
   onFilterRoundGroup,
   onResetFilters,
+  onOpenDifficultyAdvisor,
   defaultExpanded = true,
   className = ''
 }) => {
@@ -967,6 +969,7 @@ export const DashboardOverviewHeader: React.FC<DashboardOverviewHeaderProps> = (
             <DifficultyTrendChart30D
               questions={questions}
               onFilterLevel={onFilterLevel}
+              onOpenDifficultyAdvisor={onOpenDifficultyAdvisor}
             />
           )}
         </div>

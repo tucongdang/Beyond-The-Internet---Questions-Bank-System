@@ -25,6 +25,7 @@ import {
 import { PRESEEDED_SCENARIOS } from '../data/interactiveScenarios';
 import { syncService } from './syncService';
 import { legalDatabaseService } from './legalDatabaseService';
+import { offlineModeService } from './offlineModeService';
 import { setCategoryColor } from '../utils/categoryColorUtils';
 
 const STORAGE_KEYS = {
@@ -1027,6 +1028,11 @@ class QuestionBankManager {
     this.questions.unshift(newQ);
     this.saveQuestions();
     this.notify();
+    if (offlineModeService.isEffectiveOffline()) {
+      offlineModeService
+        .enqueueOfflineMutation('QUESTION_UPSERT', { id: newQ.id }, `Thêm câu hỏi ${newQ.id}`)
+        .catch(() => {});
+    }
   }
 
   public updateQuestion(id: string, updates: Partial<QuestionItem>, customSummary?: string): void {
@@ -1059,6 +1065,11 @@ class QuestionBankManager {
       this.questions[idx] = updatedQ;
       this.saveQuestions();
       this.notify();
+      if (offlineModeService.isEffectiveOffline()) {
+        offlineModeService
+          .enqueueOfflineMutation('QUESTION_UPSERT', { id: updatedQ.id }, `Cập nhật câu hỏi ${updatedQ.id}`)
+          .catch(() => {});
+      }
     }
   }
 
@@ -1066,6 +1077,11 @@ class QuestionBankManager {
     this.questions = this.questions.filter(q => q.id !== id);
     this.saveQuestions();
     this.notify();
+    if (offlineModeService.isEffectiveOffline()) {
+      offlineModeService
+        .enqueueOfflineMutation('QUESTION_DELETE', { id }, `Xóa câu hỏi ${id}`)
+        .catch(() => {});
+    }
   }
 
   public batchDelete(ids: string[]): number {
@@ -1075,6 +1091,11 @@ class QuestionBankManager {
     const deletedCount = initialLen - this.questions.length;
     this.saveQuestions();
     this.notify();
+    if (deletedCount > 0 && offlineModeService.isEffectiveOffline()) {
+      offlineModeService
+        .enqueueOfflineMutation('QUESTION_BATCH_SYNC', { ids, action: 'DELETE' }, `Xóa ${deletedCount} câu hỏi`)
+        .catch(() => {});
+    }
     return deletedCount;
   }
 

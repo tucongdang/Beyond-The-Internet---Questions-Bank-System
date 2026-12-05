@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Search,
-  X,
-  Pin,
   LayoutDashboard,
   Layers,
   ShieldCheck,
@@ -25,13 +22,17 @@ import {
   Settings,
   Type,
   ArrowRight,
-  PanelLeft
+  PanelLeft,
+  SlidersHorizontal,
+  FolderPlus,
+  Tag,
+  Users
 } from 'lucide-react';
 import { DashboardActionType, MainTab, QuestionItem } from '../types';
 import { questionBankManager } from '../services/questionBankManager';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap } from '../utils/hapticUtils';
-import { useFluentDialogDrag } from '../hooks/useFluentDialogDrag';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -40,7 +41,6 @@ interface CommandPaletteModalProps {
   onSelectTab: (tab: MainTab) => void;
   onDispatchDashboardAction: (action: DashboardActionType, searchText?: string) => void;
   onOpenGeminiStudio: () => void;
-  onOpenAuthoringSuite: () => void;
   onToggleFocusMode: () => void;
   onToggleSidebar: () => void;
   onOpenSettings: () => void;
@@ -64,7 +64,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onSelectTab,
   onDispatchDashboardAction,
   onOpenGeminiStudio,
-  onOpenAuthoringSuite,
   onToggleFocusMode,
   onToggleSidebar,
   onOpenSettings,
@@ -72,22 +71,17 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } =
-    useFluentDialogDrag({ enabled: isOpen });
 
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
       setQuestions(questionBankManager.getQuestions());
-      resetPosition();
       setTimeout(() => inputRef.current?.focus(), 40);
     }
-  }, [isOpen, resetPosition]);
+  }, [isOpen]);
 
   const baseCommands: CommandItem[] = useMemo(
     () => [
@@ -102,19 +96,29 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       },
       {
         id: 'act-autopilot',
-        group: 'AI & Khảo thí',
-        title: 'AutoPilot 1-Click Master Authoring Suite',
+        group: 'Điều hướng',
+        title: 'Chuyển tới: AutoPilot Soạn Đề Trọn Gói',
         subtitle: 'Soạn đề, nhiễu, đối soát pháp lý TT 02/2025 & NĐ 13/2023',
+        shortcut: 'Alt+9',
         icon: <Zap className="w-4 h-4 text-amber-300" />,
-        execute: onOpenAuthoringSuite
+        execute: () => onSelectTab('AUTOPILOT')
       },
       {
         id: 'act-ops-suite',
-        group: 'AI & Khảo thí',
-        title: 'Bộ 7 Nghiệp Vụ Khảo Thí & Kho Đề NHCH',
+        group: 'Điều hướng',
+        title: 'Chuyển tới: Trung Tâm Nghiệp Vụ Khảo Thí',
         subtitle: 'Vòng đời, Khoảng trống ma trận, Lỗi trắc nghiệm, SHA-256, Word Studio',
+        shortcut: 'Alt+0',
         icon: <ClipboardCheck className="w-4 h-4 text-cyan-300" />,
-        execute: () => onDispatchDashboardAction('OPERATIONS_SUITE')
+        execute: () => onSelectTab('OPERATIONS')
+      },
+      {
+        id: 'act-mgmt-suite',
+        group: 'Điều hướng',
+        title: 'Chuyển tới: Quản Lý Nghiệp Vụ NHCH',
+        subtitle: 'Danh mục, Thẻ nhãn, Gắn thẻ AI, Trùng lặp, Độ khó, Tạo đề, Phân quyền RBAC',
+        icon: <SlidersHorizontal className="w-4 h-4 text-[#F7CAC9]" />,
+        execute: () => onSelectTab('MANAGEMENT')
       },
       {
         id: 'act-gemini',
@@ -128,7 +132,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'act-exam-gen',
         group: 'AI & Khảo thí',
         title: 'Sinh Đề Thi Cân Bằng Ma Trận',
-        subtitle: 'AI Mock Quiz Generator',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · AI Mock Quiz Generator',
         shortcut: 'Ctrl+G',
         icon: <Sparkles className="w-4 h-4 text-amber-300" />,
         execute: () => onDispatchDashboardAction('EXAM_GENERATOR')
@@ -137,9 +141,51 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'act-dup',
         group: 'AI & Khảo thí',
         title: 'Quét Câu Hỏi Trùng Lặp (Detect Duplicates)',
-        subtitle: 'Kiểm tra trùng lặp nội dung trong ngân hàng đề',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · Kiểm tra trùng lặp nội dung',
         icon: <ShieldCheck className="w-4 h-4 text-rose-300" />,
         execute: () => onDispatchDashboardAction('DUPLICATE_CHECKER')
+      },
+      {
+        id: 'act-smart-tag',
+        group: 'AI & Khảo thí',
+        title: 'Gắn Thẻ Tri Thức Thông Minh (Smart Tagging AI)',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · Phân tầng ma trận năng lực số',
+        icon: <Tag className="w-4 h-4 text-purple-300" />,
+        execute: () => onDispatchDashboardAction('SMART_TAGGING')
+      },
+      {
+        id: 'act-difficulty-advisor',
+        group: 'AI & Khảo thí',
+        title: 'Chuẩn Hóa Độ Khó AI (Difficulty Advisor)',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · Đề xuất bậc nhận thức TT 02/2025',
+        icon: <TrendingUp className="w-4 h-4 text-amber-300" />,
+        execute: () => onDispatchDashboardAction('DIFFICULTY_ADVISOR')
+      },
+      {
+        id: 'act-categories-mgr',
+        group: 'Hệ thống',
+        title: 'Quản Lý Danh Mục & Phân Loại AI',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · 67 danh mục chuẩn BTI 2026',
+        shortcut: 'Ctrl+Shift+M',
+        icon: <FolderPlus className="w-4 h-4 text-sky-300" />,
+        execute: () => onDispatchDashboardAction('CATEGORIES_MANAGER')
+      },
+      {
+        id: 'act-tags-mgr',
+        group: 'Hệ thống',
+        title: 'Quản Lý Thẻ Tri Thức & Nhãn',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · Tạo và phối màu nhãn lọc',
+        shortcut: 'Ctrl+Shift+T',
+        icon: <Tag className="w-4 h-4 text-purple-300" />,
+        execute: () => onDispatchDashboardAction('TAGS_MANAGER')
+      },
+      {
+        id: 'act-rbac-mgr',
+        group: 'Hệ thống',
+        title: 'Quản Lý Thành Viên & Phân Quyền (RBAC)',
+        subtitle: 'Trang Quản Lý Nghiệp Vụ · Duyệt tài khoản & phân quyền 6 miền',
+        icon: <Users className="w-4 h-4 text-emerald-300" />,
+        execute: () => onDispatchDashboardAction('USER_ROLES_MANAGER')
       },
       {
         id: 'act-import',
@@ -215,7 +261,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       {
         id: 'nav-scenarios',
         group: 'Điều hướng',
-        title: 'Chuyển tới: Kịch Tương Tác',
+        title: 'Chuyển tới: Kịch Bản Tương Tác',
         shortcut: 'Alt+5',
         icon: <Theater className="w-4 h-4" />,
         execute: () => onSelectTab('SCENARIOS')
@@ -284,7 +330,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     ],
     [
       onDispatchDashboardAction,
-      onOpenAuthoringSuite,
       onOpenGeminiStudio,
       onSelectTab,
       onToggleFocusMode,
@@ -340,12 +385,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        return;
-      }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedIndex((prev) =>
@@ -371,134 +410,28 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     return () => window.removeEventListener('keydown', handleKey, true);
   }, [isOpen, filteredCommands, selectedIndex, onClose]);
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <div
-      className={`fluent-dialog-overlay ${isAlwaysOnTop ? 'is-pinned' : ''}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
-        className={`fluent-dialog w-full max-w-2xl ${
-          isAlwaysOnTop ? 'is-pinned' : ''
-        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
-          snappedTo ? 'fluent-dialog-snapped' : ''
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Bảng Lệnh Nhanh Hệ Thống"
-      >
-        {/* Header */}
-        <div
-          ref={headerRef}
-          className="fluent-dialog-header py-3 px-4"
-        >
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <Search className="w-4 h-4 text-[#F7CAC9] shrink-0" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Gõ tên mục, lệnh AI, hoặc mã/nội dung câu hỏi..."
-              className="fluent-dialog-no-drag w-full bg-transparent text-sm text-white placeholder:text-white/40 outline-none"
-            />
-          </div>
-
-          <div className="fluent-dialog-header-actions">
-            <button
-              type="button"
-              data-role="always-on-top"
-              aria-label="Always on Top"
-              aria-pressed={isAlwaysOnTop}
-              onClick={() => {
-                vibrateTap();
-                setIsAlwaysOnTop((prev) => !prev);
-              }}
-              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
-              title="Ghim trên cùng (Always on Top)"
-            >
-              <Pin className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              data-role="close"
-              aria-label="Đóng"
-              onClick={onClose}
-              className="fluent-dialog-close-btn"
-              title="Đóng (Esc)"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="fluent-dialog-body p-2 max-h-[60vh]">
-          {filteredCommands.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#B6A6D8]/70">
-              Không tìm thấy lệnh hoặc câu hỏi phù hợp với "{query}".
-            </div>
-          ) : (
-            <div className="space-y-1">
-              {filteredCommands.map((cmd, index) => {
-                const isSelected = index === selectedIndex;
-                return (
-                  <button
-                    key={cmd.id}
-                    type="button"
-                    onMouseEnter={() => setSelectedIndex(index)}
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      onClose();
-                      cmd.execute();
-                    }}
-                    className={`w-full px-3 py-2.5 rounded-[4px] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#F7CAC9]/15 border border-[#F7CAC9]/35 text-white'
-                        : 'border border-transparent text-[#F5EFF9]/85 hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-7 h-7 rounded-[4px] bg-[#0D0420]/70 border border-white/10 flex items-center justify-center shrink-0">
-                        {cmd.icon}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold truncate">{cmd.title}</div>
-                        {cmd.subtitle && (
-                          <div className="text-[11px] text-[#B6A6D8]/75 truncate">
-                            {cmd.subtitle}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="hidden sm:inline text-[10px] text-[#B6A6D8]/55">
-                        {cmd.group}
-                      </span>
-                      {cmd.shortcut ? (
-                        <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#0D0420] border border-white/15 text-[#F7CAC9]">
-                          {cmd.shortcut}
-                        </kbd>
-                      ) : (
-                        isSelected && <ArrowRight className="w-3.5 h-3.5 text-[#F7CAC9]" />
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="fluent-dialog-footer py-2 px-4 justify-between text-[11px] text-[#B6A6D8]/65">
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="2xl"
+      zIndexClass="z-[9999999]"
+      headerClassName="py-3 px-4"
+      bodyClassName="!p-2 max-h-[60vh] font-sans"
+      icon={<Search className="w-4 h-4 text-[#F7CAC9] shrink-0" />}
+      title={
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Gõ tên mục, lệnh AI, hoặc mã/nội dung câu hỏi..."
+          aria-label="Tìm lệnh hoặc câu hỏi"
+          className="fluent-dialog-no-drag w-full bg-transparent text-sm font-normal text-white placeholder:text-white/45 outline-none font-sans"
+        />
+      }
+      footer={
+        <div className="flex items-center justify-between text-[11px] text-[#B6A6D8]/70 font-sans">
           <div className="flex items-center gap-3">
             <span>↑↓ Chọn</span>
             <span>Enter Mở</span>
@@ -506,8 +439,64 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           </div>
           <span className="font-mono tabular-nums">{activeTab}</span>
         </div>
-      </div>
-    </div>,
-    document.body
+      }
+    >
+      {filteredCommands.length === 0 ? (
+        <div className="py-10 text-center text-xs text-[#B6A6D8]/75 font-sans">
+          Không tìm thấy lệnh hoặc câu hỏi phù hợp với &ldquo;{query}&rdquo;.
+        </div>
+      ) : (
+        <div className="space-y-1">
+          {filteredCommands.map((cmd, index) => {
+            const isSelected = index === selectedIndex;
+            return (
+              <button
+                key={cmd.id}
+                type="button"
+                onMouseEnter={() => setSelectedIndex(index)}
+                onClick={() => {
+                  vibrateTap();
+                  soundFx.playClick();
+                  onClose();
+                  cmd.execute();
+                }}
+                className={`w-full min-h-[44px] px-3 py-2 rounded-[4px] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#F7CAC9]/15 border border-[#F7CAC9]/35 text-white'
+                    : 'border border-transparent text-[#F5EFF9]/85 hover:bg-white/5'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-7 h-7 rounded-[4px] bg-[#0D0420]/70 border border-white/10 flex items-center justify-center shrink-0">
+                    {cmd.icon}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold font-sans truncate">{cmd.title}</div>
+                    {cmd.subtitle && (
+                      <div className="text-[11px] text-[#B6A6D8]/75 font-sans truncate">
+                        {cmd.subtitle}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="hidden sm:inline text-[11px] font-sans text-[#B6A6D8]/60">
+                    {cmd.group}
+                  </span>
+                  {cmd.shortcut ? (
+                    <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#0D0420] border border-white/15 text-[#F7CAC9]">
+                      {cmd.shortcut}
+                    </kbd>
+                  ) : (
+                    isSelected && <ArrowRight className="w-3.5 h-3.5 text-[#F7CAC9]" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </ResponsiveModal>
   );
 };

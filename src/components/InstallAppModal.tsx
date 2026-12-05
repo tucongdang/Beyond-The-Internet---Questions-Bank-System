@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Download, Smartphone, Share2, PlusSquare, Check, X, Sparkles, Monitor } from 'lucide-react';
+import { Download, Smartphone, Share2, PlusSquare, Check, Sparkles, Monitor } from 'lucide-react';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../utils/hapticUtils';
-import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface InstallAppModalProps {
   isOpen: boolean;
@@ -12,11 +11,8 @@ interface InstallAppModalProps {
 }
 
 export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClose }) => {
-  useLockBodyScroll(isOpen);
   const { isInstallable, isInstalled, isIOS, promptInstall } = usePwaInstall();
   const [installSuccess, setInstallSuccess] = useState(false);
-
-  if (!isOpen) return null;
 
   const handleInstallClick = async () => {
     soundFx.playClick();
@@ -33,194 +29,166 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
     }
   };
 
-  const modalContent = (
-    <div
-      className="fluent-dialog-overlay z-[999999] animate-fadeIn"
-      onClick={onClose}
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="md"
+      zIndexClass="z-[999999]"
+      title="Cài Đặt Ứng Dụng PWA"
+      subtitle="Thêm vào Màn hình chính để làm việc mượt mà hơn"
+      icon={
+        <div className="w-10 h-10 rounded-[4px] bg-theme-accent text-[#190839] flex items-center justify-center font-black text-base shrink-0">
+          BTI
+        </div>
+      }
+      bodyClassName="space-y-4 font-sans"
     >
-      <div 
-        className="fluent-box border border-white/10 w-full max-w-md rounded-[4px] shadow-2xl overflow-hidden p-6 relative text-[#F5EFF9]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close Button */}
-        <button
-          onClick={() => {
-            soundFx.playClick();
-            onClose();
-          }}
-          className="absolute top-4 right-4 p-2 text-white/50 hover:text-white rounded-[4px] bg-white/10 hover:bg-white/20 transition"
-          aria-label="Đóng"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        {/* Header with App Icon */}
-        <div className="flex items-center gap-4 mb-5">
-          <div className="w-12 h-12 rounded-[4px] bg-theme-accent text-[#190839] flex items-center justify-center font-black text-xl shadow-md shrink-0 border border-white/20">
-            BTI
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight">
-                Cài Đặt Ứng Dụng
-              </h3>
-              <span className="text-[10px] px-2 py-0.5 rounded-[4px] bg-theme-accent/20 text-theme-accent font-bold border border-theme-accent/30">
-                PWA
-              </span>
-            </div>
-            <p className="text-xs text-white/60 mt-0.5">
-              Thêm vào Màn hình chính để trải nghiệm mượt mà như app gốc.
-            </p>
-          </div>
+      {/* Benefits list */}
+      <div className="space-y-2.5 text-xs text-[#E5DBF7] bg-[#190839]/80 p-4 rounded-[4px] border border-white/12">
+        <div className="flex items-center gap-2.5">
+          <Sparkles className="w-4 h-4 text-theme-accent shrink-0" />
+          <span>Mở nhanh ngay từ Màn hình chính (Home Screen)</span>
         </div>
-
-        {/* Benefits list */}
-        <div className="space-y-2.5 mb-6 text-xs text-white/80 fluent-box-nested p-4 rounded-[4px] border border-white/10">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-theme-accent shrink-0" />
-            <span>Mở nhanh ngay từ Màn hình chính (Home Screen)</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Toàn màn hình không bị thanh địa chỉ trình duyệt che khuất</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <Monitor className="w-4 h-4 text-sky-400 shrink-0" />
-            <span>Phản hồi cực nhanh và tối ưu pin khi thi đấu</span>
-          </div>
+        <div className="flex items-center gap-2.5">
+          <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>Toàn màn hình không bị thanh địa chỉ trình duyệt che khuất</span>
         </div>
-
-        {/* Action area */}
-        {isInstalled ? (
-          <div className="space-y-3">
-            <div className="p-4 fluent-box-nested border border-emerald-500/30 rounded-[4px] text-center">
-              <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold text-sm mb-1">
-                <Check className="w-5 h-5" /> Ứng dụng đã được cài đặt!
-              </div>
-              <p className="text-xs text-emerald-200/80">
-                Bạn có thể mở ứng dụng trực tiếp từ Màn hình chính của thiết bị.
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                soundFx.playClick();
-                onClose();
-              }}
-              className="fluent-btn w-full py-3 px-4 fluent-box-nested border border-white/15 hover:border-white/30 text-white font-bold rounded-[4px] text-xs uppercase tracking-wider transition cursor-pointer"
-            >
-              Đã Hiểu & Đóng
-            </button>
-          </div>
-        ) : installSuccess ? (
-          <div className="space-y-3">
-            <div className="p-4 fluent-box-nested border border-emerald-500/30 rounded-[4px] text-center animate-bounce">
-              <div className="flex items-center justify-center gap-2 text-emerald-400 font-bold text-sm">
-                <Check className="w-5 h-5" /> Cài đặt thành công!
-              </div>
-            </div>
-            <button
-              onClick={() => {
-                soundFx.playClick();
-                onClose();
-              }}
-              className="fluent-btn w-full py-3 px-4 fluent-box-nested border border-white/15 hover:border-white/30 text-white font-bold rounded-[4px] text-xs uppercase tracking-wider transition cursor-pointer"
-            >
-              Hoàn Tất
-            </button>
-          </div>
-        ) : isInstallable ? (
-          <div className="space-y-3">
-            <button
-              id="btn-confirm-pwa-install"
-              onClick={handleInstallClick}
-              className="fluent-btn w-full py-3.5 px-4 bg-gradient-to-r from-theme-accent via-[#FCEEEC] to-[#E39A96] hover:brightness-110 active:scale-[0.98] text-[#190839] font-black rounded-[4px] transition shadow-lg shadow-theme-accent/25 flex items-center justify-center gap-2 text-xs uppercase tracking-wider border border-white/40 cursor-pointer"
-            >
-              <Download className="w-4 h-4 animate-bounce" />
-              Cài Đặt Ngay (1-Click Install)
-            </button>
-            <p className="text-[11px] text-center text-white/50">
-              Nhấn &quot;Cài đặt&quot; trên hộp thoại xuất hiện để hoàn tất.
-            </p>
-            <div className="pt-2 flex items-center justify-center">
-              <button
-                onClick={() => {
-                  soundFx.playClick();
-                  onClose();
-                }}
-                className="fluent-btn w-full py-2.5 px-4 fluent-box-nested border border-white/10 hover:border-white/20 text-white/70 hover:text-white rounded-[4px] text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                Để Sau / Đóng Cửa Sổ
-              </button>
-            </div>
-          </div>
-        ) : isIOS ? (
-          /* iOS Safari Step-by-Step Instructions */
-          <div className="space-y-3">
-            <div className="fluent-box-nested p-4 rounded-[4px] border border-white/10 space-y-3">
-              <h4 className="text-xs font-bold text-theme-accent uppercase tracking-wider mb-2">
-                Hướng dẫn cài đặt trên iPhone / iPad (Safari):
-              </h4>
-              <div className="space-y-2 text-xs text-white/90">
-                <div className="flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-[2px] bg-white/10 text-center font-bold text-[11px] flex items-center justify-center shrink-0">
-                    1
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    Nhấn vào nút <Share2 className="w-4 h-4 text-sky-400 inline" /> <strong>Chia sẻ (Share)</strong> ở dưới cùng Safari.
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-[2px] bg-white/10 text-center font-bold text-[11px] flex items-center justify-center shrink-0">
-                    2
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    Cuộn xuống và chọn <PlusSquare className="w-4 h-4 text-emerald-400 inline" /> <strong>Thêm vào MH chính (Add to Home Screen)</strong>.
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="w-5 h-5 rounded-[2px] bg-white/10 text-center font-bold text-[11px] flex items-center justify-center shrink-0">
-                    3
-                  </span>
-                  <span>
-                    Nhấn <strong>Thêm (Add)</strong> ở góc trên bên phải để hoàn tất.
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                soundFx.playClick();
-                onClose();
-              }}
-              className="fluent-btn w-full py-2.5 px-4 fluent-box-nested border border-white/10 hover:border-white/20 text-white/70 hover:text-white rounded-[4px] text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              Đã Hiểu & Đóng
-            </button>
-          </div>
-        ) : (
-          /* Generic Desktop / Chrome instructions */
-          <div className="space-y-3">
-            <div className="fluent-box-nested p-4 rounded-[4px] border border-white/10 text-center">
-              <p className="text-xs text-white/80">
-                Bạn có thể cài đặt bằng cách nhấp vào biểu tượng <strong>Cài đặt</strong> <Download className="w-3.5 h-3.5 inline mx-1 text-theme-accent" /> trên thanh địa chỉ của trình duyệt Chrome / Edge, hoặc chọn <strong>Cài đặt ứng dụng</strong> trong menu trình duyệt (⋮).
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                soundFx.playClick();
-                onClose();
-              }}
-              className="fluent-btn w-full py-2.5 px-4 fluent-box-nested border border-white/10 hover:border-white/20 text-white/70 hover:text-white rounded-[4px] text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              Đóng Cửa Sổ
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-2.5">
+          <Monitor className="w-4 h-4 text-sky-400 shrink-0" />
+          <span>Phản hồi nhanh, hỗ trợ tra cứu ổn định khi ngoại tuyến</span>
+        </div>
       </div>
-    </div>
-  );
 
-  if (typeof document === 'undefined') return null;
-  return createPortal(modalContent, document.body);
+      {/* Action area */}
+      {isInstalled ? (
+        <div className="space-y-3">
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-[4px] text-center">
+            <div className="flex items-center justify-center gap-2 text-emerald-300 font-bold text-sm mb-1">
+              <Check className="w-5 h-5" /> Ứng dụng đã được cài đặt
+            </div>
+            <p className="text-xs text-emerald-200/80">
+              Bạn có thể mở ứng dụng trực tiếp từ Màn hình chính của thiết bị.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onClose();
+            }}
+            className="fluent-btn-secondary w-full py-2.5 px-4 font-bold rounded-[4px] text-xs transition cursor-pointer"
+          >
+            Đã hiểu &amp; Đóng
+          </button>
+        </div>
+      ) : installSuccess ? (
+        <div className="space-y-3">
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-[4px] text-center animate-fadeIn">
+            <div className="flex items-center justify-center gap-2 text-emerald-300 font-bold text-sm">
+              <Check className="w-5 h-5" /> Cài đặt thành công
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onClose();
+            }}
+            className="fluent-btn-secondary w-full py-2.5 px-4 font-bold rounded-[4px] text-xs transition cursor-pointer"
+          >
+            Hoàn tất
+          </button>
+        </div>
+      ) : isInstallable ? (
+        <div className="space-y-3">
+          <button
+            id="btn-confirm-pwa-install"
+            type="button"
+            onClick={handleInstallClick}
+            className="fluent-btn-primary w-full py-3 px-4 font-bold rounded-[4px] flex items-center justify-center gap-2 text-xs cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            <span>Cài đặt ngay (1 chạm)</span>
+          </button>
+          <p className="text-[11px] text-center text-[#B6A6D8]/70">
+            Nhấn &ldquo;Cài đặt&rdquo; trên hộp thoại xác nhận của trình duyệt để hoàn tất.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onClose();
+            }}
+            className="fluent-btn-secondary w-full py-2.5 px-4 rounded-[4px] text-xs font-semibold transition cursor-pointer"
+          >
+            Để sau
+          </button>
+        </div>
+      ) : isIOS ? (
+        <div className="space-y-3">
+          <div className="bg-[#190839]/80 p-4 rounded-[4px] border border-white/12 space-y-3">
+            <h4 className="text-xs font-bold text-theme-accent mb-2">
+              Hướng dẫn cài đặt trên iPhone / iPad (Safari):
+            </h4>
+            <div className="space-y-2 text-xs text-white/90">
+              <div className="flex items-center gap-3">
+                <span className="w-5 h-5 rounded-[4px] bg-white/10 text-center font-mono tabular-nums font-bold text-[11px] flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span className="flex items-center gap-1.5 flex-wrap">
+                  Nhấn nút <Share2 className="w-4 h-4 text-sky-400 inline" /> <strong>Chia sẻ (Share)</strong> ở dưới cùng Safari.
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="w-5 h-5 rounded-[4px] bg-white/10 text-center font-mono tabular-nums font-bold text-[11px] flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span className="flex items-center gap-1.5 flex-wrap">
+                  Cuộn xuống và chọn <PlusSquare className="w-4 h-4 text-emerald-400 inline" /> <strong>Thêm vào Màn hình chính</strong>.
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="w-5 h-5 rounded-[4px] bg-white/10 text-center font-mono tabular-nums font-bold text-[11px] flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <span>
+                  Nhấn <strong>Thêm (Add)</strong> ở góc trên bên phải để hoàn tất.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onClose();
+            }}
+            className="fluent-btn-secondary w-full py-2.5 px-4 rounded-[4px] text-xs font-semibold transition cursor-pointer"
+          >
+            Đã hiểu &amp; Đóng
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="bg-[#190839]/80 p-4 rounded-[4px] border border-white/12 text-center">
+            <p className="text-xs text-[#E5DBF7] leading-relaxed">
+              Bạn có thể cài đặt bằng cách nhấp biểu tượng <strong>Cài đặt</strong> <Download className="w-3.5 h-3.5 inline mx-1 text-theme-accent" /> trên thanh địa chỉ Chrome / Edge, hoặc chọn <strong>Cài đặt ứng dụng</strong> trong menu trình duyệt.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              onClose();
+            }}
+            className="fluent-btn-secondary w-full py-2.5 px-4 rounded-[4px] text-xs font-semibold transition cursor-pointer"
+          >
+            Đóng cửa sổ
+          </button>
+        </div>
+      )}
+    </ResponsiveModal>
+  );
 };

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   FileSpreadsheet,
   Printer,
@@ -9,7 +8,6 @@ import {
   FileText,
   Target,
   BarChart3,
-  X,
   Sparkles,
   ShieldCheck,
   UserCheck,
@@ -21,6 +19,7 @@ import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
 import { exportBtiMatrixToExcel } from '../../services/btiMatrixExportService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface BtiMatrixReportExportModalProps {
   isOpen: boolean;
@@ -33,8 +32,6 @@ export const BtiMatrixReportExportModal: React.FC<BtiMatrixReportExportModalProp
   onClose,
   questions
 }) => {
-  if (!isOpen) return null;
-
   const [targetPerCell, setTargetPerCell] = useState<number>(3);
   const [stageFilter, setStageFilter] = useState<string>('ALL');
   const [reporterName, setReporterName] = useState<string>('Ban Chuyên Môn BTI 2026');
@@ -259,115 +256,25 @@ export const BtiMatrixReportExportModal: React.FC<BtiMatrixReportExportModalProp
     }
   };
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn font-mono modal-backdrop-isolated select-none">
-      <div className="fluent-card w-full max-w-2xl bg-[#16072D] border border-amber-400/50 rounded-[6px] shadow-2xl p-5 space-y-5 text-slate-100 relative">
-        
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-purple-500/30 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 bg-gradient-to-br from-amber-500 to-purple-600 rounded text-white shadow-md">
-              <FileSpreadsheet className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white uppercase font-mono tracking-wider">
-                XUẤT BÁO CÁO MA TRẬN ĐỘ PHỦ BTI 2026
-              </h3>
-              <p className="text-xs text-slate-300">
-                Phục vụ báo cáo tiến độ chuẩn bị ngân hàng đề thi cho Ban Tổ Chức
-              </p>
-            </div>
-          </div>
-
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="2xl"
+      zIndexClass="z-[90]"
+      icon={
+        <div className="p-2 bg-theme-accent/15 border border-theme-accent/30 rounded-[4px] text-theme-accent">
+          <FileSpreadsheet className="w-5 h-5" />
+        </div>
+      }
+      title="Xuất Báo Cáo Ma Trận Độ Phủ BTI 2026"
+      subtitle="Phục vụ báo cáo tiến độ chuẩn bị ngân hàng đề thi cho Ban Tổ Chức"
+      footer={
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 font-sans">
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-white rounded"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Report KPI Summary Banner */}
-        <div className="grid grid-cols-3 gap-2.5 bg-[#100421] p-3 rounded-[4px] border border-purple-500/30 text-xs">
-          <div className="space-y-0.5">
-            <span className="text-slate-400 text-[10.5px]">Số câu xét xuất:</span>
-            <strong className="text-amber-300 block text-base font-bold">{filteredQuestions.length} câu</strong>
-          </div>
-          <div className="space-y-0.5">
-            <span className="text-slate-400 text-[10.5px]">Tỷ lệ phủ khung:</span>
-            <strong className="text-emerald-300 block text-base font-bold">{gridStats.coverage}%</strong>
-          </div>
-          <div className="space-y-0.5">
-            <span className="text-slate-400 text-[10.5px]">Số vùng trắng (0 câu):</span>
-            <strong className="text-rose-300 block text-base font-bold">{gridStats.emptyCount} ô</strong>
-          </div>
-        </div>
-
-        {/* Configurations Form */}
-        <div className="space-y-3 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-slate-300 block mb-1">Giai đoạn / Vòng thi BTI:</label>
-              <select
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-                className="w-full bg-[#1C093B] text-amber-300 font-bold border border-purple-500/40 rounded p-2 focus:outline-none"
-              >
-                <option value="ALL">Tất cả các vòng (Toàn bộ)</option>
-                <option value="KD">Vòng Khởi Động</option>
-                <option value="VCNV">Vòng Vượt Chướng Ngại Vật</option>
-                <option value="TT">Vòng Tăng Tốc</option>
-                <option value="VD">Vòng Về Đích</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-slate-300 block mb-1">Mục tiêu tối thiểu / Ô:</label>
-              <select
-                value={targetPerCell}
-                onChange={(e) => setTargetPerCell(Number(e.target.value))}
-                className="w-full bg-[#1C093B] text-sky-300 font-bold border border-purple-500/40 rounded p-2 focus:outline-none"
-              >
-                <option value={1}>≥ 1 câu / ô</option>
-                <option value={2}>≥ 2 câu / ô</option>
-                <option value={3}>≥ 3 câu (Khuyên dùng)</option>
-                <option value={5}>≥ 5 câu / ô</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-slate-300 block mb-1">Họ tên / Đơn vị lập báo cáo:</label>
-            <input
-              type="text"
-              value={reporterName}
-              onChange={(e) => setReporterName(e.target.value)}
-              className="w-full bg-[#1C093B] text-white border border-purple-500/40 rounded p-2 focus:outline-none"
-              placeholder="Nhập họ tên người lập báo cáo..."
-            />
-          </div>
-
-          <div>
-            <label className="text-slate-300 block mb-1">Ghi chú / Đề xuất cho Ban Tổ Chức:</label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-[#1C093B] text-slate-200 border border-purple-500/40 rounded p-2 focus:outline-none"
-              placeholder="Nhập nội dung ghi chú cho Ban Thẩm Định..."
-            />
-          </div>
-        </div>
-
-        {/* Modal Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 border-t border-purple-500/30 pt-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-[4px] transition cursor-pointer"
+            className="w-full sm:w-auto fluent-btn-secondary px-4 py-2 text-xs cursor-pointer"
           >
             Đóng
           </button>
@@ -376,7 +283,7 @@ export const BtiMatrixReportExportModal: React.FC<BtiMatrixReportExportModalProp
             type="button"
             onClick={handleExportExcel}
             disabled={isExportingExcel}
-            className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-[4px] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-md"
+            className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-[4px] flex items-center justify-center gap-1.5 transition cursor-pointer text-xs disabled:opacity-50"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>{isExportingExcel ? 'Đang tạo Excel...' : 'Xuất File Excel (.xlsx)'}</span>
@@ -385,15 +292,93 @@ export const BtiMatrixReportExportModal: React.FC<BtiMatrixReportExportModalProp
           <button
             type="button"
             onClick={handlePrintPdfReport}
-            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-[4px] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-md"
+            className="w-full sm:w-auto fluent-btn-primary px-4 py-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-amber-300" />
+            <Printer className="w-4 h-4" />
             <span>In Báo Cáo / Xuất PDF (A4)</span>
           </button>
         </div>
+      }
+    >
+      <div className="space-y-4 font-sans text-xs text-slate-100">
+        {/* Report KPI Summary Banner */}
+        <div className="grid grid-cols-3 gap-2.5 bg-[#160A2A] p-3.5 rounded-[6px] border border-white/12">
+          <div className="space-y-0.5">
+            <span className="text-[#B6A6D8] text-[11px] block">Số câu xét xuất</span>
+            <strong className="text-amber-300 block text-base font-bold font-mono tabular-nums">
+              {filteredQuestions.length} câu
+            </strong>
+          </div>
+          <div className="space-y-0.5">
+            <span className="text-[#B6A6D8] text-[11px] block">Tỷ lệ phủ khung</span>
+            <strong className="text-emerald-300 block text-base font-bold font-mono tabular-nums">
+              {gridStats.coverage}%
+            </strong>
+          </div>
+          <div className="space-y-0.5">
+            <span className="text-[#B6A6D8] text-[11px] block">Số vùng trắng (0 câu)</span>
+            <strong className="text-rose-300 block text-base font-bold font-mono tabular-nums">
+              {gridStats.emptyCount} ô
+            </strong>
+          </div>
+        </div>
 
+        {/* Configurations Form */}
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[#B6A6D8] font-medium block mb-1">Giai đoạn / Vòng thi BTI</label>
+              <select
+                value={stageFilter}
+                onChange={(e) => setStageFilter(e.target.value)}
+                className="w-full bg-[#0D0420] text-amber-200 font-semibold border border-white/15 rounded-[4px] p-2 focus:outline-none focus:border-theme-accent"
+              >
+                <option value="ALL" className="bg-[#190839]">Tất cả các vòng (Toàn bộ)</option>
+                <option value="KD" className="bg-[#190839]">Vòng Khởi Động</option>
+                <option value="VCNV" className="bg-[#190839]">Vòng Vượt Chướng Ngại Vật</option>
+                <option value="TT" className="bg-[#190839]">Vòng Tăng Tốc</option>
+                <option value="VD" className="bg-[#190839]">Vòng Về Đích</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[#B6A6D8] font-medium block mb-1">Mục tiêu tối thiểu / Ô</label>
+              <select
+                value={targetPerCell}
+                onChange={(e) => setTargetPerCell(Number(e.target.value))}
+                className="w-full bg-[#0D0420] text-sky-200 font-semibold border border-white/15 rounded-[4px] p-2 focus:outline-none focus:border-theme-accent"
+              >
+                <option value={1} className="bg-[#190839]">≥ 1 câu / ô</option>
+                <option value={2} className="bg-[#190839]">≥ 2 câu / ô</option>
+                <option value={3} className="bg-[#190839]">≥ 3 câu (Khuyên dùng)</option>
+                <option value={5} className="bg-[#190839]">≥ 5 câu / ô</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[#B6A6D8] font-medium block mb-1">Họ tên / Đơn vị lập báo cáo</label>
+            <input
+              type="text"
+              value={reporterName}
+              onChange={(e) => setReporterName(e.target.value)}
+              className="w-full bg-[#0D0420] text-white border border-white/15 rounded-[4px] p-2 focus:outline-none focus:border-theme-accent"
+              placeholder="Nhập họ tên người lập báo cáo..."
+            />
+          </div>
+
+          <div>
+            <label className="text-[#B6A6D8] font-medium block mb-1">Ghi chú / Đề xuất cho Ban Tổ Chức</label>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full bg-[#0D0420] text-slate-200 border border-white/15 rounded-[4px] p-2 focus:outline-none focus:border-theme-accent"
+              placeholder="Nhập nội dung ghi chú cho Ban Thẩm Định..."
+            />
+          </div>
+        </div>
       </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };

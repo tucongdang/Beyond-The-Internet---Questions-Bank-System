@@ -13,6 +13,7 @@ import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../utils/hapticUtils';
 import confetti from '../utils/confetti';
 import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 import { 
   Megaphone, 
   Send, 
@@ -58,6 +59,7 @@ export const AudienceShoutModal: React.FC<AudienceShoutModalProps> = ({
   const [cooldownRemaining, setCooldownRemaining] = useState(0);
   const [shouts, setShouts] = useState<AudienceShout[]>([]);
   const [feedFilter, setFeedFilter] = useState<'all' | 'mine' | 'top'>('all');
+  const [shoutToHideId, setShoutToHideId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const maxChars = shoutService.getSettings().max_chars;
@@ -191,7 +193,9 @@ export const AudienceShoutModal: React.FC<AudienceShoutModalProps> = ({
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  return createPortal(
+  return (
+    <>
+      {createPortal(
     <div className="fixed inset-0 z-[9999999] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overflow-hidden modal-backdrop-isolated select-none">
       <div 
         className="w-full max-w-lg bg-[#190839] border border-theme-accent/30 rounded-[8px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-white overscroll-contain"
@@ -571,11 +575,7 @@ export const AudienceShoutModal: React.FC<AudienceShoutModalProps> = ({
                         {isAdmin && (
                           <button
                             type="button"
-                            onClick={async () => {
-                              if (confirm(localLanguage === 'en' ? 'Hide this shout from screen?' : 'Ẩn tiếng hô này khỏi màn hình?')) {
-                                await shoutService.hideShout(shout.id);
-                              }
-                            }}
+                            onClick={() => setShoutToHideId(shout.id)}
                             className="p-1 rounded text-white/40 hover:text-rose-400 transition-colors"
                             title={localLanguage === "en" ? "Delete / Hide shout (Admin)" : "Xóa / Ẩn tiếng hô (Admin)"}
                           >
@@ -610,5 +610,23 @@ export const AudienceShoutModal: React.FC<AudienceShoutModalProps> = ({
       </div>
     </div>,
     document.body
+      )}
+      <ConfirmDialog
+        isOpen={Boolean(shoutToHideId)}
+        onClose={() => setShoutToHideId(null)}
+        onConfirm={async () => {
+          if (shoutToHideId) {
+            await shoutService.hideShout(shoutToHideId);
+          }
+          setShoutToHideId(null);
+        }}
+        language={localLanguage === 'en' ? 'en' : 'vi'}
+        title={localLanguage === 'en' ? 'Hide Audience Shout' : 'Ẩn tiếng hô khán giả'}
+        description={localLanguage === 'en' ? 'Hide this shout from the live screen?' : 'Bạn có chắc chắn muốn ẩn tiếng hô này khỏi màn hình trực tiếp?'}
+        tone="danger"
+        confirmLabel={localLanguage === 'en' ? 'Hide shout' : 'Ẩn ngay'}
+        zIndexClass="z-[10000001]"
+      />
+    </>
   );
 };

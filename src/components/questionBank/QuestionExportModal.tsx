@@ -1,26 +1,19 @@
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { 
-  X, 
   Download, 
   Printer, 
   FileText, 
-  FileCode, 
   Copy, 
   Check, 
-  FileCheck, 
-  Sliders, 
-  BookOpen, 
   ExternalLink,
+  FileCode,
   Layers,
+  Sliders,
   GraduationCap,
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  Pin
+  BookOpen,
+  ShieldCheck
 } from 'lucide-react';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
-import { useFluentDialogDrag } from '../../hooks/useFluentDialogDrag';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 import { QuestionItem } from '../../types';
 import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { soundFx } from '../../services/audioEffects';
@@ -55,15 +48,6 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
   onOpenPrintPreview,
   onToast
 }) => {
-  useLockBodyScroll(isOpen);
-  const [isAlwaysOnTop, setIsAlwaysOnTop] = useState(false);
-  const { dialogRef, headerRef, isDragging, snappedTo, resetPosition } = useFluentDialogDrag({
-    enabled: isOpen
-  });
-
-  React.useEffect(() => {
-    if (isOpen) resetPosition();
-  }, [isOpen, resetPosition]);
 
   // Active Tab: PDF vs JSON
   const [activeTab, setActiveTab] = useState<'PDF' | 'JSON'>('PDF');
@@ -116,9 +100,6 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
   const stats = useMemo(() => {
     return calculateExportStats(targetQuestions);
   }, [targetQuestions]);
-
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
 
   // Handle PDF Print / Save as PDF
   const handlePrintPdf = () => {
@@ -248,84 +229,119 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
     }
   };
 
-  return createPortal(
-    <div 
-      className={`fluent-dialog-overlay fixed inset-0 z-[9999999] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md overflow-hidden modal-backdrop-isolated select-none font-sans ${
-        isAlwaysOnTop ? 'is-pinned' : ''
-      }`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Xuất Dữ Liệu Ngân Hàng Câu Hỏi"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-          vibrateTap();
-          soundFx.playClick();
-        }
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        vibrateTap();
+        soundFx.playClick();
+        onClose();
       }}
-    >
-      <div 
-        ref={dialogRef}
-        data-pinned={isAlwaysOnTop ? 'true' : 'false'}
-        onClick={(e) => e.stopPropagation()}
-        className={`fluent-dialog w-full max-w-4xl h-[92vh] max-h-[940px] flex flex-col rounded-[6px] bg-[#190839] text-[#F5EFF9] shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden font-sans select-text ${
-          isAlwaysOnTop ? 'is-pinned' : ''
-        } ${isDragging ? 'fluent-dialog-dragging' : ''} ${
-          snappedTo ? 'fluent-dialog-snapped' : ''
-        }`}
-      >
-        {/* Modal Header */}
-        <div
-          ref={headerRef}
-          className="fluent-dialog-header px-5 py-3.5 flex items-center justify-between gap-3 shrink-0"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-[4px] bg-[#f7cac9] text-[#190839] flex items-center justify-center font-bold shrink-0">
-              <Download className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold font-sans tracking-tight text-white flex items-center gap-2 flex-wrap">
-                <span>Xuất Đề Thi &amp; Dữ Liệu Câu Hỏi</span>
-                <span className="text-xs font-normal text-[#F7CAC9]">
-                  · BTI 2026
-                </span>
-              </h2>
-              <p className="text-[11px] text-[#B6A6D8] font-sans truncate">
-                Chia sẻ ngoại tuyến, in ấn đề thi chuẩn khảo thí (PDF) hoặc sao lưu dữ liệu ngân hàng đề (JSON)
-              </p>
-            </div>
+      maxWidth="4xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Xuất Đề Thi &amp; Dữ Liệu Câu Hỏi</span>
+          <span className="text-xs font-normal text-[#F7CAC9]">· BTI 2026</span>
+        </span>
+      }
+      subtitle="Chia sẻ ngoại tuyến, in ấn đề thi chuẩn khảo thí (PDF) hoặc sao lưu dữ liệu ngân hàng đề (JSON)"
+      icon={<Download className="w-4 h-4 stroke-[2.5] text-[#0D0420]" />}
+      panelClassName="lg:h-[92vh] max-h-[940px]"
+      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+          <div className="text-xs font-sans text-[#B6A6D8] flex items-center gap-1.5">
+            <span>
+              Sẵn sàng xuất: <strong className="text-white font-mono tabular-nums">{targetQuestions.length}</strong> câu hỏi
+            </span>
           </div>
 
-          <div className="fluent-dialog-header-actions shrink-0">
-            <button
-              type="button"
-              data-role="always-on-top"
-              aria-label="Always on Top"
-              aria-pressed={isAlwaysOnTop}
-              onClick={() => {
-                vibrateTap();
-                setIsAlwaysOnTop(prev => !prev);
-              }}
-              className={`fluent-dialog-pin-btn ${isAlwaysOnTop ? 'active' : ''}`}
-              title="Ghim trên cùng (Always on Top)"
-            >
-              <Pin className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              data-role="close"
-              aria-label="Đóng"
-              onClick={() => {
-                vibrateTap();
-                onClose();
-              }}
-              className="fluent-dialog-close-btn"
-              title="Đóng (Esc)"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-2 flex-wrap ml-auto">
+            {activeTab === 'PDF' ? (
+              <>
+                {onOpenPrintPreview && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vibrateTap();
+                      soundFx.playClick();
+                      onClose();
+                      onOpenPrintPreview();
+                    }}
+                    className="fluent-btn-secondary px-3 py-1.5 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
+                    title="Mở toàn màn hình giao diện xem trước bản in khổ A4 tương tác"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Xem Trước Khổ A4</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleDownloadHtml}
+                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer"
+                  title="Tải tệp HTML độc lập để mở và in trên mọi máy tính ngoại tuyến"
+                >
+                  <Download className="w-3.5 h-3.5 text-purple-300" />
+                  <span>Tải HTML Ngoại Tuyến</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadWord}
+                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 text-sky-200 cursor-pointer"
+                  title="Tải file Microsoft Word (.doc) chuẩn để mở và biên tập trực tiếp trong Word / Docs"
+                >
+                  <FileText className="w-3.5 h-3.5 text-sky-300" />
+                  <span>Xuất File Word (.doc)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handlePrintPdf}
+                  className="fluent-btn-primary px-4 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 shadow-lg active:scale-95 cursor-pointer"
+                  title="Mở hộp thoại in của trình duyệt để in ra giấy hoặc Lưu thành file PDF"
+                >
+                  <Printer className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>IN / LƯU PDF NGAY</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleCopyJson}
+                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedJson ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-emerald-300">Đã Sao Chép!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-slate-300" />
+                      <span>Sao Chép JSON</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadJson}
+                  className="fluent-btn-primary px-4 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 shadow-lg active:scale-95 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>
+                    TẢI TỆP JSON (<span className="font-mono tabular-nums">{targetQuestions.length}</span> CÂU)
+                  </span>
+                </button>
+              </>
+            )}
           </div>
         </div>
+      }
+    >
 
         {/* Format Selector Tabs */}
         <div className="px-5 py-2 bg-[#241148] border-b border-white/10 flex items-center gap-2 shrink-0">
@@ -727,98 +743,6 @@ export const QuestionExportModal: React.FC<QuestionExportModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* Modal Bottom Actions Footer */}
-        <div className="fluent-dialog-footer px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2 text-xs font-sans text-[#B6A6D8]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>Sẵn sàng xuất: <strong className="text-white font-mono tabular-nums">{targetQuestions.length}</strong> câu hỏi</span>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap ml-auto">
-            {activeTab === 'PDF' ? (
-              <>
-                {onOpenPrintPreview && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      onClose();
-                      onOpenPrintPreview();
-                    }}
-                    className="fluent-btn-secondary px-3 py-1.5 text-xs font-mono flex items-center gap-1.5"
-                    title="Mở toàn màn hình giao diện xem trước bản in khổ A4 tương tác"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Xem Trước Khổ A4</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleDownloadHtml}
-                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5"
-                  title="Tải tệp HTML độc lập để mở và in trên mọi máy tính ngoại tuyến"
-                >
-                  <Download className="w-3.5 h-3.5 text-purple-300" />
-                  <span>Tải HTML Ngoại Tuyến</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadWord}
-                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 text-sky-200"
-                  title="Tải file Microsoft Word (.doc) chuẩn để mở và biên tập trực tiếp trong Word / Docs"
-                >
-                  <FileText className="w-3.5 h-3.5 text-sky-300" />
-                  <span>Xuất File Word (.doc)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handlePrintPdf}
-                  className="fluent-btn-primary px-4 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 shadow-lg active:scale-95"
-                  title="Mở hộp thoại in của trình duyệt để in ra giấy hoặc Lưu thành file PDF"
-                >
-                  <Printer className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>IN / LƯU PDF NGAY</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={handleCopyJson}
-                  className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5"
-                >
-                  {copiedJson ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-300">Đã Sao Chép!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-slate-300" />
-                      <span>Sao Chép JSON</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadJson}
-                  className="fluent-btn-primary px-4 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 shadow-lg active:scale-95"
-                >
-                  <Download className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>TẢI TỆP JSON ({targetQuestions.length} CÂU)</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body
+    </ResponsiveModal>
   );
 };
