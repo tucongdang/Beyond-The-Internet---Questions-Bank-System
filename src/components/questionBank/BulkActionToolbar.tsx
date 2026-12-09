@@ -89,7 +89,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
         {/* Left: Master checkbox & Selection count indicator */}
         <div className="flex items-center gap-3 flex-wrap">
           {isSelectionMode && (
-            <span className="px-2 py-0.5 rounded-[4px] bg-amber-500/15 border border-amber-500/35 text-amber-300 font-semibold flex items-center gap-1.5 text-[11px]">
+            <span className="text-amber-300 font-sans font-semibold flex items-center gap-1.5 text-[11px] whitespace-nowrap shrink-0">
               <ListChecks className="w-3.5 h-3.5" />
               <span>Chế độ chọn nhiều</span>
             </span>
@@ -102,7 +102,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
               soundFx.playClick();
               onToggleSelectAll();
             }}
-            className="flex items-center gap-2 font-semibold text-slate-200 hover:text-white transition cursor-pointer select-none"
+            className="flex items-center gap-2 font-sans font-semibold text-slate-200 hover:text-white transition cursor-pointer select-none whitespace-nowrap shrink-0"
             title={isAllSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả câu hỏi trong danh sách'}
           >
             {isAllSelected ? (
@@ -115,7 +115,9 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
               <Square className="w-4 h-4 text-slate-400 hover:text-white" />
             )}
             <span>
-              {isAllSelected ? 'Bỏ chọn tất cả' : `Chọn tất cả (${filteredCount})`}
+              {isAllSelected ? 'Bỏ chọn tất cả' : (
+                <>Chọn tất cả (<span className="font-mono tabular-nums">{filteredCount}</span>)</>
+              )}
             </span>
           </button>
 
@@ -123,12 +125,10 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
 
           {/* Selection Counter */}
           <div className="flex items-center gap-2">
-            <span className={`px-2 py-0.5 rounded-[4px] border text-[11px] font-mono tabular-nums ${
-              hasSelection
-                ? 'bg-theme-accent/15 border-theme-accent/40 text-theme-accent font-semibold'
-                : 'border-white/10 text-slate-400'
+            <span className={`text-[11.5px] font-sans whitespace-nowrap shrink-0 ${
+              hasSelection ? 'text-theme-accent font-semibold' : 'text-slate-400'
             }`}>
-              Đã chọn: <strong className="font-bold">{selectedCount}</strong> / {filteredCount} câu
+              Đã chọn: <strong className="font-mono tabular-nums font-bold">{selectedCount}</strong> <span className="font-mono tabular-nums text-white/60">/ {filteredCount}</span> câu
             </span>
 
             {hasSelection && selectedCount < filteredCount && (
@@ -165,7 +165,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                   soundFx.playClick();
                   onDeleteSelected();
                 }}
-                className="px-3 py-1.5 rounded-[4px] bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-[4px] bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/50 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Xóa vĩnh viễn các câu hỏi đã chọn trong một lần thao tác hàng loạt"
                 data-testid="bulk-delete-button"
               >
@@ -186,7 +186,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                           e.target.value = '';
                         }
                       }}
-                      className="fluent-input fluent-select px-3 py-1.5 rounded-[4px] text-xs font-semibold transition cursor-pointer appearance-none pr-8 focus:outline-none"
+                      className="fluent-input fluent-select px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer appearance-none pr-8 focus:outline-none"
                       title="Đổi trạng thái đồng thời tự động phân loại và gắn thẻ theo ma trận độ phủ cho các câu hỏi đã chọn"
                       defaultValue=""
                       data-testid="bulk-status-select"
@@ -201,15 +201,6 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     <ChevronDown className="w-3.5 h-3.5 text-theme-accent absolute right-2.5 pointer-events-none" />
                   </div>
 
-                  {/* Auto-tag indicator */}
-                  <span 
-                    className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px]"
-                    title="Hệ thống tự động phân loại miền năng lực số và gắn thẻ theo ma trận độ phủ BTI 2026 khi cập nhật trạng thái"
-                  >
-                    <Sparkles className="w-3 h-3 text-amber-300" />
-                    <span>Auto-tag Ma trận</span>
-                  </span>
-
                   {/* Quick 1-click Approval */}
                   <button
                     type="button"
@@ -218,7 +209,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                       soundFx.playClick();
                       onChangeStatus('APPROVED');
                     }}
-                    className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                    className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                     title="Duyệt nhanh tất cả câu hỏi đã chọn sang ĐÃ DUYỆT (kèm tự động gắn thẻ ma trận)"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -236,7 +227,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onInteractiveQuizPreview();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Thử nghiệm tương tác: Mô phỏng bài thi với Progress Tracker & Phản hồi tức thì"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
@@ -253,7 +244,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onCompareSelected();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="So sánh 2 câu hỏi đã chọn"
                 >
                   <Layers className="w-3.5 h-3.5 text-amber-400" />
@@ -269,7 +260,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                   soundFx.playClick();
                   onChangeCategory();
                 }}
-                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-theme-accent hover:text-white border-theme-accent/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-theme-accent hover:text-white border-theme-accent/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Thay đổi danh mục, vòng thi, miền năng lực hoặc mức độ nhận thức cho các câu hỏi đã chọn"
               >
                 <FolderEdit className="w-3.5 h-3.5 text-theme-accent" />
@@ -285,7 +276,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onBatchAutoTag();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-purple-200 hover:text-white border-purple-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-purple-200 hover:text-white border-purple-400/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Phân tích nội dung và tự động gắn thẻ (Auto-Tag) bằng AI Gemini cho các câu hỏi đã chọn"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-purple-300" />
@@ -302,7 +293,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onBatchAutoPilot();
                   }}
-                  className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Chuẩn hóa toàn diện 1-Click: Tự động phân tích phương án nhiễu, mở rộng rubric và đối soát chuẩn TT 02"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#190839]" />
@@ -319,7 +310,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onBatchDifficultySuggest();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Gợi ý & chuẩn hóa mức độ nhận thức (độ khó) bằng cách đối chiếu độ phức tạp với các câu hỏi đã thẩm định trong ngân hàng"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
@@ -336,7 +327,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onDetectDuplicates();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-rose-200 hover:text-white border-rose-400/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-rose-200 hover:text-white border-rose-400/50 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Phát hiện câu hỏi trùng lặp hoặc chồng lấn miền tri thức bằng AI"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-rose-300" />
@@ -353,7 +344,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onBatchApprove();
                   }}
-                  className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Phê duyệt hàng loạt các câu hỏi đã chọn"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#190839]" />
@@ -371,7 +362,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onBatchRevert();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/30 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-200 hover:text-white border-amber-400/30 text-xs font-sans font-medium flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Khôi phục hàng loạt các câu hỏi đã chọn về phiên bản liền trước"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-amber-300" />
@@ -387,7 +378,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                   soundFx.playClick();
                   onExportSelected();
                 }}
-                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-sky-200 hover:text-white border-sky-400/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-sky-200 hover:text-white border-sky-400/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Xuất các câu hỏi đã chọn ra tệp PDF hoặc JSON để in ấn và chia sẻ ngoại tuyến"
               >
                 <Download className="w-3.5 h-3.5 text-sky-300" />
@@ -403,7 +394,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onPrintSelected();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-300 hover:text-white border-amber-300/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-amber-300 hover:text-white border-amber-300/40 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Xem trước bản in A4 tiêu chuẩn các câu hỏi đã chọn trong hệ thống xem trước"
                 >
                   <Printer className="w-3.5 h-3.5 text-amber-400" />
@@ -419,7 +410,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                   soundFx.playClick();
                   onClearSelection();
                 }}
-                className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-slate-300 hover:text-white text-xs transition cursor-pointer flex items-center gap-1"
+                className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-slate-300 hover:text-white text-xs font-sans transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                 title="Bỏ chọn tất cả"
               >
                 <X className="w-3.5 h-3.5" />
@@ -435,7 +426,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onExitSelectionMode();
                   }}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-amber-300 hover:text-white border-amber-500/30 text-xs transition cursor-pointer font-semibold"
+                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-amber-300 hover:text-white border-amber-500/30 text-xs font-sans transition cursor-pointer font-semibold whitespace-nowrap shrink-0"
                   title="Thoát chế độ chọn nhiều"
                 >
                   <span>Thoát chọn</span>
@@ -454,7 +445,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                   soundFx.playClick();
                   onToggleSelectAll();
                 }}
-                className="px-2.5 py-1 rounded-[4px] bg-theme-accent/20 hover:bg-theme-accent/30 text-theme-accent border border-theme-accent/40 font-semibold text-xs cursor-pointer"
+                className="px-2.5 py-1 rounded-[4px] bg-theme-accent/20 hover:bg-theme-accent/30 text-theme-accent border border-theme-accent/40 font-sans font-semibold text-xs cursor-pointer whitespace-nowrap shrink-0"
               >
                 Chọn tất cả (<span className="font-mono tabular-nums">{filteredCount}</span>)
               </button>
@@ -466,7 +457,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                     soundFx.playClick();
                     onExitSelectionMode();
                   }}
-                  className="px-2.5 py-1 rounded-[4px] bg-white/10 hover:bg-white/20 text-slate-300 text-xs cursor-pointer"
+                  className="px-2.5 py-1 rounded-[4px] bg-white/10 hover:bg-white/20 text-slate-300 font-sans text-xs cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Thoát chọn
                 </button>

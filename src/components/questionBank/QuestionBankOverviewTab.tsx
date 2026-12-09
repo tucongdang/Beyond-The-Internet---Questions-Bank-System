@@ -9,7 +9,7 @@ import {
   Zap,
   Award
 } from 'lucide-react';
-import { QuestionItem, BtiRoundGroupKey } from '../../types';
+import { QuestionItem, BtiRoundGroupKey, MainTab } from '../../types';
 import { DashboardOverviewHeader } from './DashboardOverviewHeader';
 import { KnowledgeAreaDifficultyWidget } from './KnowledgeAreaDifficultyWidget';
 import { soundFx } from '../../services/audioEffects';
@@ -18,7 +18,10 @@ import { vibrateTap } from '../../utils/hapticUtils';
 interface QuestionBankOverviewTabProps {
   questions: QuestionItem[];
   stats: any;
-  onNavigateTab: (tab: 'QUESTIONS' | 'MODERATION' | 'AI_STUDIO' | 'EXCEL_HUB' | 'SCENARIOS' | 'LEGAL_DOCS' | 'MATRIX' | 'STATS' | 'PRACTICE') => void;
+  onNavigateTab: (tab: MainTab) => void;
+  onOpenMatrix?: () => void;
+  onOpenScenarios?: () => void;
+  onOpenLegalDocs?: () => void;
   onFilterRound: (round: BtiRoundGroupKey) => void;
   onFilterLevel: (level: string) => void;
   onFilterDomain?: (domain: string) => void;
@@ -30,6 +33,9 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
   questions,
   stats,
   onNavigateTab,
+  onOpenMatrix,
+  onOpenScenarios,
+  onOpenLegalDocs,
   onFilterRound,
   onFilterLevel,
   onFilterDomain,
@@ -118,153 +124,144 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
   ], [roundCounts]);
 
   return (
-    <div className="space-y-5 animate-fadeIn">
-      {/* 1. TOURNAMENT STAGE KPI BAR */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {/* Card 1: Tổng câu hỏi */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onNavigateTab('QUESTIONS');
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-[#F7CAC9]/45 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-purple-200">
-            <span className="font-semibold text-slate-200">Tổng Câu Hỏi</span>
-            <Layers className="w-4 h-4 text-[#F7CAC9]" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-white group-hover:text-[#F7CAC9] font-mono tracking-tight tabular-nums">
-              {stats.total}
-            </strong>
-            <span className="text-[11px] font-mono tabular-nums text-emerald-400">
-              ({stats.byStatus?.APPROVED || 0} đã duyệt)
-            </span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            Sẵn sàng xuất đề thi tự động
-          </p>
+    <div className="space-y-6 animate-fadeIn">
+      {/* 1. TOURNAMENT STAGE 4-KPI STRIP + INLINE RESOURCE LINKS */}
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* KPI 1: Tổng câu hỏi */}
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              onNavigateTab('QUESTIONS');
+            }}
+            className="text-left p-5 rounded-[6px] bg-[#16082E] border border-white/10 hover:border-[#F7CAC9]/45 transition-colors cursor-pointer space-y-1.5 group"
+          >
+            <div className="flex items-center justify-between text-xs text-[#B6A6D8]">
+              <span className="font-semibold text-white">Tổng Câu Hỏi</span>
+              <Layers className="w-4 h-4 text-[#F7CAC9] shrink-0" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <strong className="text-2xl font-bold text-white group-hover:text-[#F7CAC9] font-mono tracking-tight tabular-nums">
+                {stats.total}
+              </strong>
+              <span className="text-[11px] font-mono tabular-nums text-emerald-400">
+                {stats.byStatus?.APPROVED || 0} đã duyệt
+              </span>
+            </div>
+            <p className="text-[11px] text-[#B6A6D8]/75 truncate">
+              Sẵn sàng xuất đề thi tự động
+            </p>
+          </button>
+
+          {/* KPI 2: Vòng Loại Bộ GD&ĐT */}
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              onFilterRound('VONG_LOAI' as any);
+            }}
+            className="text-left p-5 rounded-[6px] bg-[#16082E] border border-white/10 hover:border-indigo-400/50 transition-colors cursor-pointer space-y-1.5 group"
+          >
+            <div className="flex items-center justify-between text-xs text-indigo-300">
+              <span className="font-semibold text-white">Vòng Loại BGD</span>
+              <Zap className="w-4 h-4 text-indigo-400 shrink-0" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <strong className="text-2xl font-bold text-white group-hover:text-indigo-300 font-mono tracking-tight tabular-nums">
+                {stats.byStage?.VONG_LOAI || 0}
+              </strong>
+              <span className="text-[11px] text-[#B6A6D8]/75">câu</span>
+            </div>
+            <p className="text-[11px] text-[#B6A6D8]/75 truncate">
+              Chuẩn 28 câu trắc nghiệm &amp; điền
+            </p>
+          </button>
+
+          {/* KPI 3: 3 Vòng Bán Kết */}
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              onFilterRound('BAN_KET' as any);
+            }}
+            className="text-left p-5 rounded-[6px] bg-[#16082E] border border-white/10 hover:border-sky-400/50 transition-colors cursor-pointer space-y-1.5 group"
+          >
+            <div className="flex items-center justify-between text-xs text-sky-300">
+              <span className="font-semibold text-white">3 Vòng Bán Kết</span>
+              <Compass className="w-4 h-4 text-sky-400 shrink-0" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <strong className="text-2xl font-bold text-white group-hover:text-sky-300 font-mono tracking-tight tabular-nums">
+                {(stats.byStage?.BAN_KET_1 || 0) + (stats.byStage?.BAN_KET_2 || 0) + (stats.byStage?.BAN_KET_3 || 0)}
+              </strong>
+              <span className="text-[11px] text-[#B6A6D8]/75">câu</span>
+            </div>
+            <p className="text-[11px] text-[#B6A6D8]/75 truncate">
+              Lượt riêng &amp; chung 3 trận
+            </p>
+          </button>
+
+          {/* KPI 4: Đêm Chung Kết */}
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              onFilterRound('CHUNG_KET' as any);
+            }}
+            className="text-left p-5 rounded-[6px] bg-[#16082E] border border-white/10 hover:border-rose-400/50 transition-colors cursor-pointer space-y-1.5 group"
+          >
+            <div className="flex items-center justify-between text-xs text-rose-300">
+              <span className="font-semibold text-white">Đêm Chung Kết</span>
+              <Award className="w-4 h-4 text-rose-400 shrink-0" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <strong className="text-2xl font-bold text-white group-hover:text-rose-300 font-mono tracking-tight tabular-nums">
+                {stats.byStage?.CHUNG_KET || 0}
+              </strong>
+              <span className="text-[11px] text-[#B6A6D8]/75">câu</span>
+            </div>
+            <p className="text-[11px] text-[#B6A6D8]/75 truncate">
+              Tăng tốc &amp; Về đích trực tiếp
+            </p>
+          </button>
         </div>
 
-        {/* Card 2: Vòng Loại Bộ GD&ĐT */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onFilterRound('VONG_LOAI' as any);
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-indigo-400/50 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-indigo-300">
-            <span className="font-semibold text-slate-200">Vòng Loại BGD</span>
-            <Zap className="w-4 h-4 text-indigo-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-white group-hover:text-indigo-300 font-mono tracking-tight tabular-nums">
-              {stats.byStage?.VONG_LOAI || 0}
-            </strong>
-            <span className="text-[11px] text-slate-400">câu</span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            Chuẩn 28 câu trắc nghiệm &amp; điền
-          </p>
-        </div>
-
-        {/* Card 3: 3 Vòng Bán Kết */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onFilterRound('BAN_KET' as any);
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-sky-400/50 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-sky-300">
-            <span className="font-semibold text-slate-200">3 Vòng Bán Kết</span>
-            <Compass className="w-4 h-4 text-sky-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-white group-hover:text-sky-300 font-mono tracking-tight tabular-nums">
-              {(stats.byStage?.BAN_KET_1 || 0) + (stats.byStage?.BAN_KET_2 || 0) + (stats.byStage?.BAN_KET_3 || 0)}
-            </strong>
-            <span className="text-[11px] text-slate-400">câu</span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            Lượt riêng &amp; chung 3 trận
-          </p>
-        </div>
-
-        {/* Card 4: Đêm Chung Kết */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onFilterRound('CHUNG_KET' as any);
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-rose-400/50 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-rose-300">
-            <span className="font-semibold text-slate-200">Đêm Chung Kết</span>
-            <Award className="w-4 h-4 text-rose-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-white group-hover:text-rose-300 font-mono tracking-tight tabular-nums">
-              {stats.byStage?.CHUNG_KET || 0}
-            </strong>
-            <span className="text-[11px] text-slate-400">câu</span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            Tăng tốc &amp; Về đích trực tiếp
-          </p>
-        </div>
-
-        {/* Card 5: Kịch Bản Tương Tác */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onNavigateTab('SCENARIOS');
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-amber-400/50 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-amber-300">
-            <span className="font-semibold text-slate-200">Kịch Bản Tình Huống</span>
-            <Theater className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-amber-300 font-mono tracking-tight tabular-nums">
-              {stats.scenariosCount || 0}
-            </strong>
-            <span className="text-[11px] text-slate-400">kịch bản</span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            4 kịch bản rẽ nhánh thực tế
-          </p>
-        </div>
-
-        {/* Card 6: Văn Bản Pháp Lý */}
-        <div 
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            onNavigateTab('LEGAL_DOCS');
-          }}
-          className="fluent-card p-4 rounded-[4px] border-white/12 hover:border-emerald-400/50 transition-colors cursor-pointer space-y-1.5 group"
-        >
-          <div className="flex items-center justify-between text-xs text-emerald-300">
-            <span className="font-semibold text-slate-200">Văn Bản Pháp Lý</span>
-            <BookOpen className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <strong className="text-2xl font-bold text-emerald-300 font-mono tracking-tight tabular-nums">
-              {stats.documentsCount || 0}
-            </strong>
-            <span className="text-[11px] text-slate-400">văn bản</span>
-          </div>
-          <p className="text-[11px] text-[#B6A6D8]/80 truncate">
-            Căn cứ TT 02 &amp; Luật 91/2025
-          </p>
+        {/* Inline Secondary Resource Links (No extra card bloat) */}
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-[#B6A6D8]/85 px-1">
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              if (onOpenScenarios) onOpenScenarios();
+              else onNavigateTab('AI_STUDIO');
+            }}
+            className="inline-flex items-center gap-1.5 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Theater className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>Kịch bản tình huống:</span>
+            <strong className="font-mono tabular-nums text-white">{stats.scenariosCount || 0}</strong>
+          </button>
+          <span className="text-white/20" aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              if (onOpenLegalDocs) onOpenLegalDocs();
+              else onNavigateTab('GOVERNANCE');
+            }}
+            className="inline-flex items-center gap-1.5 hover:text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Văn bản pháp lý TT 02 &amp; NĐ 13:</span>
+            <strong className="font-mono tabular-nums text-white">{stats.documentsCount || 0}</strong>
+          </button>
         </div>
       </div>
 
@@ -285,36 +282,29 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
       />
 
       {/* 3. PHÂN BỔ 4 PHẦN THI GAMESHOW BTI 2026 */}
-      <div className="fluent-box p-4 rounded-[4px] space-y-3.5">
+      <div className="space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-[4px] bg-theme-accent/15 text-theme-accent shrink-0">
-              <Compass className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#F5EFF9] tracking-tight">
-                Phân Bổ Câu Hỏi Theo 4 Phần Thi <span className="text-xs font-normal text-[#B6A6D8]">· Gameshow BTI 2026</span>
-              </h3>
-              <p className="text-xs text-[#B6A6D8]/80">
-                Nhấp vào từng phần thi để lọc nhanh câu hỏi tương ứng trong ngân hàng đề.
-              </p>
-            </div>
+          <div className="flex items-center gap-2">
+            <Compass className="w-4 h-4 text-theme-accent shrink-0" />
+            <h3 className="text-sm font-bold text-[#F5EFF9] tracking-tight">
+              Phân Bổ 4 Phần Thi <span className="text-xs font-normal text-[#B6A6D8]">· Nhấp để lọc nhanh</span>
+            </h3>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-[#B6A6D8]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> Đã duyệt
+              <span className="w-2 h-2 rounded-[2px] bg-emerald-400 inline-block" /> Đã duyệt
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Chờ duyệt
+              <span className="w-2 h-2 rounded-[2px] bg-amber-400 inline-block" /> Chờ duyệt
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" /> Bản nháp
+              <span className="w-2 h-2 rounded-[2px] bg-slate-400 inline-block" /> Bản nháp
             </span>
           </div>
         </div>
 
-        {/* 4 Round Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* 4 Flat Round Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {roundConfigs.map((round) => {
             const Icon = round.icon;
             const roundPct = totalGameshowQuestions > 0 
@@ -333,15 +323,12 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
                   soundFx.playClick();
                   onFilterRound(round.key);
                 }}
-                className="group relative p-3.5 rounded-[4px] bg-[#190839]/80 hover:bg-[#241148] border border-white/10 hover:border-theme-accent/60 transition-colors text-left flex flex-col justify-between cursor-pointer"
+                className="group p-4 sm:p-5 rounded-[6px] bg-[#16082E] hover:bg-[#1E0C3D] border border-white/10 hover:border-theme-accent/45 transition-colors text-left flex flex-col justify-between cursor-pointer"
               >
                 <div>
-                  {/* Top: Icon + Name + Target */}
                   <div className="flex items-center justify-between gap-1.5 mb-2">
                     <div className="flex items-center gap-2 truncate">
-                      <div className="w-6 h-6 rounded-[4px] bg-white/5 flex items-center justify-center shrink-0 border border-white/10" style={{ color: round.accentColor }}>
-                        <Icon className="w-3.5 h-3.5" />
-                      </div>
+                      <Icon className="w-4 h-4 shrink-0" style={{ color: round.accentColor }} />
                       <span className="text-[13px] font-bold text-white group-hover:text-theme-accent transition truncate">
                         {round.name}
                       </span>
@@ -351,18 +338,14 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
                     </span>
                   </div>
 
-                  {/* Middle: Count & Breakdown */}
-                  <div className="flex items-baseline justify-between mb-1.5">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-2xl font-bold text-white group-hover:text-theme-accent transition font-mono tabular-nums">
-                        {round.data.total}
-                      </span>
-                      <span className="text-[11px] text-[#B6A6D8] font-mono tabular-nums">câu ({roundPct}%)</span>
-                    </div>
+                  <div className="flex items-baseline gap-1.5 mb-1.5">
+                    <span className="text-2xl font-bold text-white group-hover:text-theme-accent transition font-mono tabular-nums">
+                      {round.data.total}
+                    </span>
+                    <span className="text-[11px] text-[#B6A6D8] font-mono tabular-nums">câu ({roundPct}%)</span>
                   </div>
 
-                  {/* Segmented Progress Bar */}
-                  <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden flex my-2">
+                  <div className="w-full bg-white/10 h-1.5 rounded-[2px] overflow-hidden flex my-2.5">
                     <div
                       className="bg-emerald-400 h-full transition-all duration-500"
                       style={{ width: `${approvedPct}%` }}
@@ -380,16 +363,14 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
                     />
                   </div>
 
-                  {/* Status Breakdown */}
-                  <div className="flex items-center justify-between text-[11px] text-[#B6A6D8] font-mono tabular-nums pt-1">
+                  <div className="flex items-center justify-between text-[11px] text-[#B6A6D8] font-mono tabular-nums pt-0.5">
                     <span className="text-emerald-400 font-semibold">{round.data.approved} duyệt</span>
                     <span className="text-amber-300">{round.data.pending} chờ</span>
                     <span className="text-slate-300">{round.data.draft} nháp</span>
                   </div>
                 </div>
 
-                {/* Bottom: Subtitle & Filter prompt */}
-                <div className="flex items-center justify-between text-[11px] text-[#B6A6D8]/80 mt-2.5 pt-2 border-t border-white/5">
+                <div className="flex items-center justify-between text-[11px] text-[#B6A6D8]/75 mt-3 pt-2.5 border-t border-white/8">
                   <span className="truncate">{round.subtitle}</span>
                   <span className="text-[11px] font-semibold text-theme-accent group-hover:translate-x-0.5 transition-transform shrink-0">
                     Lọc →
@@ -415,7 +396,10 @@ export const QuestionBankOverviewTab: React.FC<QuestionBankOverviewTabProps> = (
           }
           onNavigateTab('QUESTIONS');
         }}
-        onOpenFullMatrix={() => onNavigateTab('MATRIX')}
+        onOpenFullMatrix={() => {
+          if (onOpenMatrix) onOpenMatrix();
+          else onNavigateTab('OVERVIEW');
+        }}
       />
     </div>
   );

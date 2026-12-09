@@ -372,15 +372,15 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             <BarChart3 className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white uppercase tracking-tight font-mono">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-lg font-bold text-white uppercase tracking-tight font-sans">
                 Ma Trận Độ Phủ Khung Năng Lực BTI 2026
               </h2>
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                TT 02/2025/TT-BGDĐT
+              <span className="text-xs font-mono font-semibold text-amber-300">
+                · TT 02/2025/TT-BGDĐT
               </span>
             </div>
-            <p className="text-xs text-[#B6A6D8] mt-0.5">
+            <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
               Phân tích biểu đồ Recharts, Ma trận 6x4 Heatmap & Bảng Ánh xạ Kỹ năng cho 24 Tiêu chí Năng lực số BTI.
             </p>
           </div>
@@ -388,12 +388,12 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
 
         {/* Target Selector & Print Report */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-[#100421] px-3 py-1.5 rounded-[4px] border border-purple-500/30 text-xs font-mono">
+          <div className="flex items-center gap-2 bg-[#100421] px-3 py-1.5 rounded-[4px] border border-purple-500/30 text-xs font-sans">
             <span className="text-slate-300">Mục tiêu/Ô:</span>
             <select
               value={targetPerCell}
               onChange={(e) => setTargetPerCell(Number(e.target.value))}
-              className="bg-[#1C093B] text-amber-300 font-bold border border-amber-500/40 rounded px-2 py-0.5 focus:outline-none"
+              className="bg-[#1C093B] text-amber-300 font-mono font-bold border border-amber-500/40 rounded px-2 py-0.5 focus:outline-none"
             >
               <option value={1}>≥ 1 câu / ô</option>
               <option value={2}>≥ 2 câu / ô</option>
@@ -409,9 +409,9 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
               soundFx.playClick();
               setShowExportModal(true);
             }}
-            className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/50 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md"
+            className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/50 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md whitespace-nowrap shrink-0"
           >
-            <Download className="w-3.5 h-3.5 text-amber-300" />
+            <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <span>Xuất Báo Cáo (PDF / Excel)</span>
           </button>
 
@@ -422,9 +422,9 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
               soundFx.playClick();
               window.print();
             }}
-            className="px-3 py-1.5 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-400/40 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+            className="px-3 py-1.5 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-400/40 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">In Báo Cáo A4</span>
           </button>
         </div>
@@ -439,7 +439,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
 
       {/* Toast Banner */}
       {mappingToast && (
-        <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-[4px] text-xs font-mono text-emerald-200 flex items-center gap-2 animate-fadeIn shadow-lg">
+        <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-[4px] text-xs font-sans text-emerald-200 flex items-center gap-2 animate-fadeIn shadow-lg">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{mappingToast}</span>
         </div>
@@ -462,7 +462,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
               ({matrixStats.totalCells - matrixStats.emptyCellsCount}/24 ô)
             </span>
           </div>
-          <div className="w-full h-1.5 bg-[#0D0420]/80 rounded-full overflow-hidden border border-white/12 mt-1">
+          <div className="w-full h-1.5 bg-[#0D0420]/80 rounded-[2px] overflow-hidden border border-white/12 mt-1">
             <div 
               className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500"
               style={{ width: `${matrixStats.coveragePercentage}%` }}
@@ -534,7 +534,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             soundFx.playClick();
             setViewMode('CHARTS_VISUAL');
           }}
-          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap border ${
+          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 border ${
             viewMode === 'CHARTS_VISUAL'
               ? 'bg-amber-500/20 text-amber-200 border-amber-400/80'
               : 'bg-[#120424] text-slate-400 border-purple-500/20 hover:text-white'
@@ -551,7 +551,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             soundFx.playClick();
             setViewMode('CELL_HEATMAP');
           }}
-          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap border ${
+          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 border ${
             viewMode === 'CELL_HEATMAP'
               ? 'bg-amber-500/20 text-amber-200 border-amber-400/80'
               : 'bg-[#120424] text-slate-400 border-purple-500/20 hover:text-white'
@@ -568,7 +568,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             soundFx.playClick();
             setViewMode('SUB_COMPETENCY');
           }}
-          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap border ${
+          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 border ${
             viewMode === 'SUB_COMPETENCY'
               ? 'bg-amber-500/20 text-amber-200 border-amber-400/80'
               : 'bg-[#120424] text-slate-400 border-purple-500/20 hover:text-white'
@@ -585,7 +585,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             soundFx.playClick();
             setViewMode('QUESTION_MAPPING');
           }}
-          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap border ${
+          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 border ${
             viewMode === 'QUESTION_MAPPING'
               ? 'bg-purple-600/30 text-purple-200 border-purple-400/80'
               : 'bg-[#120424] text-slate-400 border-purple-500/20 hover:text-white'
@@ -602,7 +602,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
             soundFx.playClick();
             setViewMode('GAP_ANALYSIS');
           }}
-          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap border ${
+          className={`px-3.5 py-1.5 rounded-[4px] font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 border ${
             viewMode === 'GAP_ANALYSIS'
               ? 'bg-rose-500/20 text-rose-200 border-rose-400/80'
               : 'bg-[#120424] text-slate-400 border-purple-500/20 hover:text-white'
@@ -631,11 +631,11 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
           {/* Complementary Radar Chart: Balance Benchmark */}
           <div className="fluent-card p-4 rounded-[4px] bg-[#120424] border border-purple-500/30 space-y-3 shadow-lg">
             <div className="flex items-center justify-between border-b border-purple-500/20 pb-2">
-              <h3 className="text-xs font-bold text-sky-300 font-mono flex items-center gap-1.5 uppercase">
+              <h3 className="text-xs font-bold text-sky-300 font-sans flex items-center gap-1.5 uppercase">
                 <Target className="w-4 h-4 text-sky-400" />
-                <span>III. BIỂU ĐỒ MẠNG NHỆN CÂN BẰNG 6 MIỀN BTI 2026 (RADAR BENCHMARK)</span>
+                <span>III. Biểu Đồ Mạng Nhện Cân Bằng 6 Miền BTI 2026</span>
               </h3>
-              <span className="text-[10.5px] font-mono text-slate-400">Recharts Radar Plot</span>
+              <span className="text-[11px] font-sans text-slate-400">Biểu đồ Radar</span>
             </div>
 
             <div className="h-72 w-full pt-2">
@@ -723,7 +723,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
           <div className="fluent-card p-4 rounded-[4px] bg-[#120424] border border-purple-500/40 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-amber-300 font-mono flex items-center gap-2">
+                <h3 className="text-sm font-bold text-amber-300 font-sans flex items-center gap-2">
                   <Wand2 className="w-4 h-4 text-purple-400" />
                   <span>CÔNG CỤ ÁNH XẠ CÂU HỎI VÀO KHUNG NĂNG LỰC BTI 2026</span>
                 </h3>
@@ -735,7 +735,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
               <button
                 type="button"
                 onClick={handleRunAiAutoMapping}
-                className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition cursor-pointer shadow-md shrink-0"
+                className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition cursor-pointer shadow-md whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-[#0D0420]" />
                 <span>AI Tự Động Ánh Xạ Toàn Bộ</span>
@@ -744,11 +744,11 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
 
             {/* Target Mapping Assign Controls Bar */}
             <div className="p-3 bg-[#1C093B] border border-purple-500/30 rounded-[4px] space-y-3">
-              <span className="text-xs font-mono font-bold text-purple-300 block uppercase">
-                1. Chọn Thông Số Ánh Xạ Để Áp Dụng Cho Các Câu Đã Chọn ({selectedQuestionIds.size} câu)
+              <span className="text-xs font-sans font-bold text-purple-300 block uppercase">
+                1. Chọn Thông Số Ánh Xạ Để Áp Dụng Cho Các Câu Đã Chọn (<span className="font-mono tabular-nums">{selectedQuestionIds.size}</span> câu)
               </span>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-sans">
                 <div>
                   <label className="text-slate-300 block mb-1">Miền Năng Lực Số:</label>
                   <select
@@ -799,20 +799,20 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                   type="button"
                   disabled={selectedQuestionIds.size === 0}
                   onClick={handleApplyBatchMapping}
-                  className={`px-4 py-2 font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition ${
+                  className={`px-4 py-2 font-sans font-bold text-xs rounded-[4px] flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
                     selectedQuestionIds.size > 0
                       ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-lg'
                       : 'bg-[#0D0420]/70 border border-white/10 text-white/40 cursor-not-allowed'
                   }`}
                 >
                   <Check className="w-4 h-4" />
-                  <span>Áp Dụng Ánh Xạ ({selectedQuestionIds.size} Câu)</span>
+                  <span>Áp Dụng Ánh Xạ (<span className="font-mono tabular-nums">{selectedQuestionIds.size}</span> Câu)</span>
                 </button>
               </div>
             </div>
 
             {/* Questions Table Filter */}
-            <div className="flex items-center justify-between gap-2 pt-2 text-xs font-mono">
+            <div className="flex items-center justify-between gap-2 pt-2 text-xs font-sans">
               <div className="flex items-center gap-2">
                 <span className="text-slate-300">Lọc theo:</span>
                 <select
@@ -821,7 +821,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                   className="bg-[#1C093B] text-purple-200 border border-purple-500/30 rounded px-2.5 py-1"
                 >
                   <option value="ALL">Tất cả câu hỏi trong ngân hàng ({questions.length})</option>
-                  <option value="UNASSIGNED">⚠️ Chưa được gán Miền/Tiêu chí BTI</option>
+                  <option value="UNASSIGNED">Chưa được gán Miền/Tiêu chí BTI</option>
                   {domainKeys.map(k => (
                     <option key={k} value={k}>
                       {DIGITAL_COMPETENCY_DOMAINS[k]?.code} ({questions.filter(q => q.digital_competency_domain === k).length})
@@ -839,7 +839,7 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                     setSelectedQuestionIds(new Set(mappingQuestions.map(q => q.id)));
                   }
                 }}
-                className="text-amber-300 hover:text-white underline"
+                className="text-amber-300 hover:text-white underline whitespace-nowrap shrink-0"
               >
                 {selectedQuestionIds.size === mappingQuestions.length ? 'Bỏ chọn tất cả' : 'Chọn toàn bộ danh sách lọc'}
               </button>
@@ -874,12 +874,12 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center justify-between">
                         <span className="font-mono font-bold text-amber-300">{q.id}</span>
-                        <div className="flex items-center gap-2 font-mono text-[10.5px]">
+                        <div className="flex items-center gap-2 font-sans text-[11px]">
                           <span className="px-1.5 py-0.2 bg-purple-900/40 text-purple-200 rounded border border-purple-400/30">
-                            {q.digital_competency_domain || '⚠️ Chưa gán Miền'}
+                            {q.digital_competency_domain || 'Chưa gán Miền'}
                           </span>
                           <span className="px-1.5 py-0.2 bg-sky-900/40 text-sky-200 rounded border border-sky-400/30">
-                            Tiêu chí: {q.digital_sub_competency || 'Chưa gán'}
+                            Tiêu chí: <span className="font-mono">{q.digital_sub_competency || 'Chưa gán'}</span>
                           </span>
                         </div>
                       </div>
@@ -899,12 +899,12 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
       {viewMode === 'GAP_ANALYSIS' && (
         <div className="space-y-4">
           <div className="fluent-card p-4 rounded-[4px] bg-rose-950/20 border border-rose-500/40 space-y-3">
-            <h3 className="text-sm font-bold text-rose-200 font-mono flex items-center gap-2">
+            <h3 className="text-sm font-bold text-rose-200 font-sans flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
               <span>BÁO CÁO VÙNG TRẮNG CẦN BỔ SUNG CÂU HỎI (GAP ANALYSIS)</span>
             </h3>
-            <p className="text-xs text-slate-300">
-              Danh sách các ô giao giữa Miền Năng Lực Số và Mức Độ Nhận Thức hiện có 0 câu hoặc thấp hơn chỉ tiêu ({targetPerCell} câu).
+            <p className="text-xs text-slate-300 font-sans">
+              Danh sách các ô giao giữa Miền Năng Lực Số và Mức Độ Nhận Thức hiện có 0 câu hoặc thấp hơn chỉ tiêu (<span className="font-mono tabular-nums">{targetPerCell}</span> câu).
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
@@ -917,9 +917,9 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
 
                     return (
                       <div key={`${dKey}_${lvl}`} className="p-3 rounded bg-[#18052B] border border-rose-500/30 space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono">
-                          <span className="font-bold text-rose-300">{dom.code} - {lvl}</span>
-                          <span className="px-2 py-0.2 bg-rose-500/20 text-rose-200 rounded border border-rose-400/30">
+                        <div className="flex items-center justify-between text-xs font-sans">
+                          <span className="font-mono font-bold text-rose-300">{dom.code} - {lvl}</span>
+                          <span className="px-2 py-0.2 bg-rose-500/20 text-rose-200 rounded border border-rose-400/30 font-mono tabular-nums">
                             {count === 0 ? 'VÙNG TRẮNG 0' : `Thiếu (${count}/${targetPerCell})`}
                           </span>
                         </div>
@@ -934,9 +934,9 @@ export const BtiCompetencyMatrixDashboard: React.FC<BtiCompetencyMatrixDashboard
                               soundFx.playClick();
                               onNavigateToAIStudio({ domain: dKey, level: lvl });
                             }}
-                            className="w-full py-1.5 bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-mono font-bold text-xs rounded flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                            className="w-full py-1.5 bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-sans font-bold text-xs rounded flex items-center justify-center gap-1.5 cursor-pointer shadow-md whitespace-nowrap"
                           >
-                            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                             <span>Soạn AI Cho Ô Phù Hợp</span>
                           </button>
                         )}

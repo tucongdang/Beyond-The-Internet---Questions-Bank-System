@@ -44,11 +44,12 @@ import { ResponsiveModal } from '../ui/ResponsiveModal';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { notifyApp } from './QuestionBankToast';
 
-interface BulkQuestionImportModalProps {
+export interface BulkQuestionImportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImportSuccess?: (count: number) => void;
   initialDriveFile?: PickedDriveFile | null;
+  isEmbeddedPanel?: boolean;
 }
 
 export type InputFormatMode = 'FILE_UPLOAD' | 'JSON_PASTE' | 'CSV_TSV' | 'SIMPLE_TEXT';
@@ -91,7 +92,8 @@ export const BulkQuestionImportModal: React.FC<BulkQuestionImportModalProps> = (
   isOpen,
   onClose,
   onImportSuccess,
-  initialDriveFile
+  initialDriveFile,
+  isEmbeddedPanel = false
 }) => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -1153,130 +1155,119 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
     executeCommitImport();
   };
 
-  return (
-    <>
-      <ResponsiveModal
-        isOpen={isOpen}
-        onClose={() => {
-          vibrateTap();
-          soundFx.playClick();
-          onClose();
-        }}
-        maxWidth="6xl"
-        title={
-          <span className="flex items-center gap-2 flex-wrap">
-            <span>Nhập Hàng Loạt Câu Hỏi</span>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
-              Excel / CSV / TSV / Văn bản
-            </span>
+  if (!isOpen && !isEmbeddedPanel) return null;
+
+  const importPanelHeader = (
+    <div className="p-2 sm:px-4 bg-[#160A2A] border-b border-white/10 flex items-center justify-between gap-2 flex-wrap shrink-0">
+      <div className="flex items-center gap-2 text-xs text-[#B6A6D8]">
+        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+        <span className="font-semibold text-white/90">Bảng tính &amp; Văn bản thô</span>
+      </div>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            csvJsonImportService.downloadSampleCsv();
+          }}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-sans font-semibold border border-emerald-400/30 transition cursor-pointer"
+          title="Tải tệp mẫu CSV (.csv chuẩn UTF-8 BOM mở bằng Excel)"
+        >
+          <Download className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Mẫu CSV</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            csvJsonImportService.downloadSampleJson();
+          }}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-sans font-semibold border border-amber-400/30 transition cursor-pointer"
+          title="Tải tệp mẫu JSON Schema (.json)"
+        >
+          <Download className="w-3.5 h-3.5 text-amber-400" />
+          <span>Mẫu JSON</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            excelService.downloadStandardExcelTemplate();
+          }}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-sans font-semibold border border-sky-400/30 transition cursor-pointer"
+          title="Tải tệp mẫu Excel bảng chuẩn (.xlsx)"
+        >
+          <Download className="w-3.5 h-3.5 text-sky-400" />
+          <span>Mẫu Excel</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            excelService.downloadOfficialTemplate(true);
+          }}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-white/85 text-xs font-sans font-semibold border border-white/12 transition cursor-pointer"
+          title="Tải bộ đề thi BTI 2026 chính thức 6 sheets"
+        >
+          <Download className="w-3.5 h-3.5 text-amber-400" />
+          <span>BTI 2026 (6 Sheets)</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  const importFooterContent = (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
+      <div className="text-xs text-[#B6A6D8] font-sans flex items-center gap-1.5">
+        <span>Sẵn sàng lưu:</span>
+        <strong className="text-emerald-400 font-mono tabular-nums font-bold text-sm">{parsedList.length}</strong>
+        <span>câu hỏi</span>
+        {validationSummary.warnings > 0 && (
+          <span className="text-amber-300 text-[11px] font-mono tabular-nums">
+            ({validationSummary.warnings} cần lưu ý)
           </span>
-        }
-        subtitle="Bóc tách tức thì từ tệp bảng tính (.xlsx, .csv), bảng copy từ Google Sheets hoặc tệp văn bản .txt"
-        icon={<FileSpreadsheet className="w-4 h-4 text-emerald-300" />}
-        panelClassName="lg:h-[94vh] max-h-[94vh]"
-        bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
-        headerRight={
-          <div className="hidden md:flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                csvJsonImportService.downloadSampleCsv();
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-sans font-semibold border border-emerald-400/30 transition cursor-pointer"
-              title="Tải tệp mẫu CSV (.csv chuẩn UTF-8 BOM mở bằng Excel)"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Mẫu CSV</span>
-            </button>
+        )}
+      </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                csvJsonImportService.downloadSampleJson();
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-sans font-semibold border border-amber-400/30 transition cursor-pointer"
-              title="Tải tệp mẫu JSON Schema (.json)"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>Mẫu JSON</span>
-            </button>
+      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            vibrateTap();
+            soundFx.playClick();
+            onClose();
+          }}
+          className="fluent-btn-secondary px-4 py-2 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer"
+        >
+          Hủy bỏ
+        </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                excelService.downloadStandardExcelTemplate();
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-sans font-semibold border border-sky-400/30 transition cursor-pointer"
-              title="Tải tệp mẫu Excel bảng chuẩn (.xlsx)"
-            >
-              <Download className="w-3.5 h-3.5 text-sky-400" />
-              <span>Mẫu Excel</span>
-            </button>
+        <button
+          type="button"
+          onClick={handleCommitImport}
+          disabled={parsedList.length === 0}
+          className="px-5 py-2 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-sans text-xs shadow-lg flex items-center gap-2 transition disabled:opacity-40 cursor-pointer"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-100" />
+          <span>
+            Lưu <span className="font-mono tabular-nums">{parsedList.length}</span> Câu Hỏi Vào Ngân Hàng
+          </span>
+        </button>
+      </div>
+    </div>
+  );
 
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                excelService.downloadOfficialTemplate(true);
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-white/5 hover:bg-white/10 text-white/85 text-xs font-sans font-semibold border border-white/12 transition cursor-pointer"
-              title="Tải bộ đề thi BTI 2026 chính thức 6 sheets"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>BTI 2026 (6 Sheets)</span>
-            </button>
-          </div>
-        }
-        footer={
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-            <div className="text-xs text-[#B6A6D8] font-sans flex items-center gap-1.5">
-              <span>Sẵn sàng lưu:</span>
-              <strong className="text-emerald-400 font-mono tabular-nums font-bold text-sm">{parsedList.length}</strong>
-              <span>câu hỏi</span>
-              {validationSummary.warnings > 0 && (
-                <span className="text-amber-300 text-[11px] font-mono tabular-nums">
-                  ({validationSummary.warnings} cần lưu ý)
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  onClose();
-                }}
-                className="fluent-btn-secondary px-4 py-2 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer"
-              >
-                Hủy bỏ
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCommitImport}
-                disabled={parsedList.length === 0}
-                className="px-5 py-2 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-sans text-xs shadow-lg flex items-center gap-2 transition disabled:opacity-40 cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-100" />
-                <span>
-                  Lưu <span className="font-mono tabular-nums">{parsedList.length}</span> Câu Hỏi Vào Ngân Hàng
-                </span>
-              </button>
-            </div>
-          </div>
-        }
-      >
-        {/* ================= MODAL BODY ================= */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain modal-scroll-isolated custom-scrollbar">
+  const innerPanelContent = (
+    <div className="flex-1 min-h-0 overflow-hidden flex flex-col font-sans h-full">
+      {isEmbeddedPanel && importPanelHeader}
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain modal-scroll-isolated custom-scrollbar">
           
           {/* Format Mode Selector Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-[6px] bg-[#241148]/60 border border-theme-accent/20">
@@ -1288,13 +1279,13 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                   soundFx.playClick();
                   setInputMode('FILE_UPLOAD');
                 }}
-                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   inputMode === 'FILE_UPLOAD'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-white/70 hover:text-white'
                 }`}
               >
-                <Upload className="w-3.5 h-3.5" />
+                <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span>1. Tải Tệp Lên (.xlsx, .csv, .json)</span>
               </button>
 
@@ -1306,13 +1297,13 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                   setInputMode('JSON_PASTE');
                   if (!rawInput) setRawInput(sampleJsonText);
                 }}
-                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   inputMode === 'JSON_PASTE'
                     ? 'bg-amber-600 text-white shadow-sm'
                     : 'text-white/70 hover:text-white'
                 }`}
               >
-                <FileCode className="w-3.5 h-3.5" />
+                <FileCode className="w-3.5 h-3.5 shrink-0" />
                 <span>2. Dán Mã JSON</span>
               </button>
 
@@ -1324,13 +1315,13 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                   setInputMode('CSV_TSV');
                   if (!rawInput) setRawInput(sampleCsvText);
                 }}
-                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   inputMode === 'CSV_TSV'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-white/70 hover:text-white'
                 }`}
               >
-                <Clipboard className="w-3.5 h-3.5" />
+                <Clipboard className="w-3.5 h-3.5 shrink-0" />
                 <span>3. Dán Bảng Tính (CSV / TSV)</span>
               </button>
 
@@ -1342,13 +1333,13 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                   setInputMode('SIMPLE_TEXT');
                   if (!rawInput) setRawInput(sampleSimpleText);
                 }}
-                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-[3px] text-xs font-sans font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   inputMode === 'SIMPLE_TEXT'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'text-white/70 hover:text-white'
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" />
+                <FileText className="w-3.5 h-3.5 shrink-0" />
                 <span>4. Văn Bản Đánh Số (Câu 1, 2...)</span>
               </button>
             </div>
@@ -1358,10 +1349,10 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
               <button
                 type="button"
                 onClick={() => handleLoadSample(inputMode)}
-                className="px-3 py-1.5 rounded-[4px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-mono flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-[4px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Nạp dữ liệu mẫu ví dụ để kiểm tra khả năng bóc tách"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>Nạp Mẫu Ví Dụ</span>
               </button>
 
@@ -1369,10 +1360,10 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="px-2.5 py-1.5 rounded-[4px] bg-rose-950/30 hover:bg-rose-950/60 text-rose-300 border border-rose-500/30 text-xs font-mono flex items-center gap-1 transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-[4px] bg-rose-950/30 hover:bg-rose-950/60 text-rose-300 border border-rose-500/30 text-xs font-sans font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
                   title="Xóa toàn bộ nội dung"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>Xóa Hết</span>
                 </button>
               )}
@@ -1410,27 +1401,27 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                       className="hidden"
                     />
 
-                    <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mb-3 shadow-inner">
+                    <div className="w-12 h-12 rounded-[6px] bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mb-3 shadow-inner">
                       <FileUp className="w-6 h-6" />
                     </div>
 
                     {selectedFile ? (
                       <div className="space-y-1">
-                        <div className="font-bold text-white font-mono text-sm flex items-center justify-center gap-1.5">
+                        <div className="font-bold text-white font-sans text-sm flex items-center justify-center gap-1.5">
                           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                           <span>{selectedFile.name}</span>
                         </div>
-                        <p className="text-[11px] text-emerald-300/80 font-mono">
-                          {(selectedFile.size / 1024).toFixed(1)} KB • Đã bóc tách {parsedList.length} câu hỏi
+                        <p className="text-[11px] text-emerald-300/80 font-sans">
+                          <span className="font-mono tabular-nums">{(selectedFile.size / 1024).toFixed(1)} KB</span> · Đã bóc tách <span className="font-mono tabular-nums">{parsedList.length}</span> câu hỏi
                         </p>
-                        <p className="text-[10px] text-white/50 pt-1">
+                        <p className="text-[10.5px] text-white/50 pt-1">
                           (Bấm hoặc kéo tệp khác vào đây để thay thế)
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-1.5">
-                        <p className="text-xs font-bold text-white font-mono">
-                          Kéo thả tệp <span className="text-emerald-300">.xlsx, .csv, .json, .tsv</span> vào đây
+                        <p className="text-xs font-bold text-white font-sans">
+                          Kéo thả tệp <span className="font-mono text-emerald-300">.xlsx, .csv, .json, .tsv</span> vào đây
                         </p>
                         <p className="text-[11px] text-[#B6A6D8]">
                           hoặc bấm để chọn tệp từ máy tính của bạn
@@ -1451,14 +1442,11 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
                       type="button"
                       onClick={handlePickFromDrive}
                       disabled={isLoadingFile || driveFileLoading}
-                      className="w-full py-2.5 px-3 rounded-[5px] bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-cyan-950/40 border border-cyan-400/40 transition cursor-pointer active:scale-[0.99] disabled:opacity-50"
+                      className="w-full py-2.5 px-3 rounded-[4px] bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-white font-sans font-bold text-xs flex items-center justify-center gap-2 shadow-md border border-cyan-400/40 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       title="Mở Google Picker để chọn bảng tính đề thi (.gsheet, .xlsx, .csv)"
                     >
-                      <HardDrive className="w-4 h-4 text-cyan-200" />
-                      <span>{driveFileLoading ? 'Đang tải tệp từ Google Drive...' : 'Chọn từ Google Drive (Google Sheets / Excel)'}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-mono text-cyan-200 border border-cyan-300/30">
-                        Google Picker
-                      </span>
+                      <HardDrive className="w-4 h-4 text-cyan-200 shrink-0" />
+                      <span>{driveFileLoading ? 'Đang tải tệp từ Google Drive...' : 'Chọn từ Google Drive (Sheets / Excel)'}</span>
                     </button>
                   </div>
 
@@ -2021,7 +2009,45 @@ Trong bảng tính Excel, hàm nào dùng để đếm số ô thỏa mãn một
 
           </div>
         </div>
-      </ResponsiveModal>
+      {isEmbeddedPanel && (
+        <div className="p-3 sm:px-5 border-t border-white/10 bg-[#12072B] shrink-0">
+          {importFooterContent}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {isEmbeddedPanel ? (
+        innerPanelContent
+      ) : (
+        <ResponsiveModal
+          isOpen={isOpen}
+          onClose={() => {
+            vibrateTap();
+            soundFx.playClick();
+            onClose();
+          }}
+          maxWidth="6xl"
+          title={
+            <span className="flex items-center gap-2 flex-wrap">
+              <span>Nhập Hàng Loạt Câu Hỏi</span>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                Excel / CSV / TSV / Văn bản
+              </span>
+            </span>
+          }
+          subtitle="Bóc tách tức thì từ tệp bảng tính (.xlsx, .csv), bảng copy từ Google Sheets hoặc tệp văn bản .txt"
+          icon={<FileSpreadsheet className="w-4 h-4 text-emerald-300" />}
+          panelClassName="lg:h-[94vh] max-h-[94vh]"
+          bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+          headerRight={importPanelHeader}
+          footer={importFooterContent}
+        >
+          {innerPanelContent}
+        </ResponsiveModal>
+      )}
 
       <ConfirmDialog
         isOpen={showDuplicateConfirm}

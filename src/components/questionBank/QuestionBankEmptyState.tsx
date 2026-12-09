@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { 
   Plus, 
   Sparkles, 
@@ -222,13 +221,8 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
   };
 
   return (
-    <div className="fluent-card relative overflow-hidden border border-theme-accent/30 rounded-[8px] bg-gradient-to-b from-[#1c0b3f] via-[#160731] to-[#120526] p-6 sm:p-10 shadow-2xl text-center">
-      {/* Ambient background glow effects */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -top-10 right-10 w-48 h-48 bg-pink-500/10 rounded-full blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-10 left-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-
-      {/* Decorative cyber grid lines */}
+    <div className="fluent-card relative overflow-hidden border border-theme-accent/25 rounded-[8px] bg-[#160731] p-6 sm:p-10 shadow-xl text-center">
+      {/* Subtle architectural grid lines */}
       <div 
         className="absolute inset-0 opacity-[0.03] pointer-events-none" 
         style={{
@@ -239,19 +233,14 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
 
       <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
         {/* Friendly Character / Mascot Illustration */}
-        <motion.div 
-          className="relative mb-6 select-none cursor-pointer"
-          animate={{ y: [-4, 6, -4], rotate: [-0.5, 0.5, -0.5] }}
-          transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-          whileHover={{ scale: 1.05 }}
+        <div
+          className="relative mb-5 select-none cursor-pointer transition-transform duration-200 hover:scale-[1.03]"
           onClick={handleAddClick}
           title="Nhấn để thêm câu hỏi ngay"
         >
-          {/* Glowing pedestal circle */}
-          <div className="w-44 h-44 sm:w-48 sm:h-48 relative flex items-center justify-center">
-            {/* Ambient ring */}
-            <div className="absolute inset-2 rounded-full border border-theme-accent/25 bg-theme-accent/5" />
-            <div className="absolute inset-6 rounded-full border border-dashed border-white/15" />
+          {/* Pedestal frame */}
+          <div className="w-40 h-40 sm:w-44 sm:h-44 relative flex items-center justify-center">
+            <div className="absolute inset-2 rounded-[12px] border border-theme-accent/20 bg-theme-accent/5" />
 
             {/* Custom Friendly SVG Illustration: The BTI Quiz Companion */}
             <svg 
@@ -328,19 +317,18 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
               <ellipse cx="100" cy="165" rx="42" ry="7" fill="#000000" opacity="0.35" />
             </svg>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Dynamic Context Tag / Badge if filtered */}
+        {/* Dynamic Context Indicator if filtered */}
         {contextBadge && (
-          <div className="mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-[4px] bg-[#0D0420]/70 border border-white/12 text-xs font-sans font-medium text-[#E5DDF5]">
+          <div className="mb-2.5 inline-flex items-center gap-1.5 text-xs font-sans font-medium text-[#B6A6D8]">
             {React.createElement(contextBadge.icon, {
               className: 'w-3.5 h-3.5',
               style: { color: contextBadge.color }
             })}
-            <span className="font-sans text-white font-semibold">{contextBadge.label}</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] bg-white/10 text-[#B6A6D8] uppercase tracking-wider">
-              {contextBadge.badge}
-            </span>
+            <span className="text-[#B6A6D8]">{contextBadge.badge}</span>
+            <span className="text-white/30">·</span>
+            <span className="text-white font-semibold">{contextBadge.label}</span>
           </div>
         )}
 
@@ -360,7 +348,7 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
           <button
             type="button"
             onClick={handleAddClick}
-            className="px-5 py-2.5 rounded-[4px] bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-bold text-sm flex items-center gap-2 shadow-md transition cursor-pointer"
+            className="px-5 py-2.5 rounded-[4px] bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-bold text-sm flex items-center gap-2 shadow-md transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Thêm Câu Hỏi Mới</span>
@@ -373,7 +361,7 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
           <button
             type="button"
             onClick={handleAIClick}
-            className="px-4 py-2.5 rounded-[4px] bg-[#160A2A] hover:bg-[#241148] border border-theme-accent/40 text-theme-accent hover:text-white font-semibold text-sm flex items-center gap-2 transition cursor-pointer"
+            className="px-4 py-2.5 rounded-[4px] bg-[#160A2A] hover:bg-[#241148] border border-theme-accent/40 text-theme-accent hover:text-white font-semibold text-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-4 h-4 text-theme-accent" />
             <span>Soạn Thảo Bằng AI</span>
@@ -383,7 +371,7 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
           <button
             type="button"
             onClick={handleExcelClick}
-            className="px-4 py-2.5 rounded-[4px] bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-semibold text-sm flex items-center gap-2 transition cursor-pointer"
+            className="px-4 py-2.5 rounded-[4px] bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-semibold text-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
             <span>Nhập File Excel</span>
@@ -398,7 +386,7 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
                 soundFx.playClick();
                 onScanCamera();
               }}
-              className="px-4 py-2.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold text-sm flex items-center gap-2 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold text-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Camera className="w-4 h-4 text-amber-300" />
               <span>Quét Đề Camera (Gemini)</span>
@@ -410,7 +398,7 @@ export const QuestionBankEmptyState: React.FC<QuestionBankEmptyStateProps> = ({
             <button
               type="button"
               onClick={handleResetClick}
-              className="px-4 py-2.5 rounded-[6px] bg-white/5 hover:bg-white/10 border border-white/20 text-slate-300 hover:text-white font-medium text-sm flex items-center gap-2 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-[6px] bg-white/5 hover:bg-white/10 border border-white/20 text-slate-300 hover:text-white font-medium text-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
               title="Đặt lại toàn bộ bộ lọc và xem tất cả câu hỏi"
             >
               <RotateCcw className="w-3.5 h-3.5" />

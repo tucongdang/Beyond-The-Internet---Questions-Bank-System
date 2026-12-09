@@ -353,24 +353,19 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
   };
 
   return (
-    <div className="space-y-4 font-mono text-slate-100 animate-fadeIn">
+    <div className="space-y-4 font-sans text-slate-100 animate-fadeIn">
       {/* 1. Header Toolbar: Mode Selector, Target Threshold, Status Filter */}
       <div className="p-3.5 sm:p-4 rounded-[4px] bg-[#16072D] border border-theme-accent/30 space-y-3 shadow-md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Title & Badge */}
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-md border border-purple-400/40">
+            <div className="p-2 rounded bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-md border border-purple-400/40 shrink-0">
               <Grid className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-white uppercase tracking-tight">
-                  Ma Trận Trực Quan Độ Phủ Câu Hỏi (Coverage Heatmap)
-                </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                  Heatmap 2D InterActive
-                </span>
-              </div>
+              <h3 className="text-sm sm:text-base font-bold text-white uppercase tracking-tight">
+                Ma Trận Trực Quan Độ Phủ Câu Hỏi
+              </h3>
               <p className="text-[11.5px] text-[#B6A6D8] font-sans mt-0.5">
                 Quan sát nhanh sự phân bổ mật độ câu hỏi theo cấp độ nhận thức và chuyên đề, nhận diện ngay các lỗ hổng kiến thức.
               </p>
@@ -384,7 +379,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
               type="button"
               onClick={handleExportExcel}
               disabled={isExportingExcel}
-              className="px-3.5 py-1.5 rounded-[4px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/50 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-[4px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/50 text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
               title="Xuất toàn bộ ma trận độ phủ, chỉ số KPI và danh sách câu hỏi ra tệp Excel (.xlsx)"
             >
               <FileSpreadsheet className={`w-3.5 h-3.5 text-amber-300 ${isExportingExcel ? 'animate-spin' : ''}`} />
@@ -399,7 +394,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                   soundFx.playClick();
                   onSwitchToListView();
                 }}
-                className="px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/15 text-slate-200 hover:text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/15 text-slate-200 hover:text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Quay lại danh sách câu hỏi thông thường"
               >
                 <ArrowRight className="w-3.5 h-3.5 rotate-180" />
@@ -411,7 +406,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
 
         {/* Export Success Banner */}
         {exportToastMessage && (
-          <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-[4px] text-xs font-mono text-emerald-200 flex items-center justify-between gap-2 animate-fadeIn shadow-lg">
+          <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-[4px] text-xs font-sans text-emerald-200 flex items-center justify-between gap-2 animate-fadeIn shadow-lg">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>{exportToastMessage}</span>
@@ -442,7 +437,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                   setDimension('DOMAIN_X_LEVEL');
                   setSelectedCell(null);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   dimension === 'DOMAIN_X_LEVEL'
                     ? 'bg-theme-accent text-[#190839] shadow-sm'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
@@ -461,7 +456,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                   setDimension('CATEGORY_X_LEVEL');
                   setSelectedCell(null);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   dimension === 'CATEGORY_X_LEVEL'
                     ? 'bg-theme-accent text-[#190839] shadow-sm'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
@@ -480,7 +475,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                   setDimension('ROUND_X_LEVEL');
                   setSelectedCell(null);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   dimension === 'ROUND_X_LEVEL'
                     ? 'bg-theme-accent text-[#190839] shadow-sm'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
@@ -499,7 +494,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                   setDimension('STAGE_X_LEVEL');
                   setSelectedCell(null);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   dimension === 'STAGE_X_LEVEL'
                     ? 'bg-theme-accent text-[#190839] shadow-sm'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
@@ -567,9 +562,9 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
         <div className="p-3 rounded-[4px] bg-[#16072D] border border-theme-accent/25 flex items-center justify-between">
           <div>
             <div className="text-[10.5px] text-[#B6A6D8]">TỶ LỆ LẤP ĐẦY MA TRẬN</div>
-            <div className="text-xl font-black text-white mt-0.5">{coverageRate}%</div>
+            <div className="text-xl font-black font-mono tabular-nums text-white mt-0.5">{coverageRate}%</div>
             <div className="text-[10px] text-slate-400 font-sans">
-              {totalCells - emptyCellsCount} / {totalCells} ô có câu hỏi
+              <span className="font-mono tabular-nums">{totalCells - emptyCellsCount} / {totalCells}</span> ô có câu hỏi
             </div>
           </div>
           <div className="p-2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
@@ -580,9 +575,9 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
         <div className="p-3 rounded-[4px] bg-[#16072D] border border-emerald-500/30 flex items-center justify-between">
           <div>
             <div className="text-[10.5px] text-emerald-300">ĐẠT CHỈ TIÊU (≥ {targetThreshold})</div>
-            <div className="text-xl font-black text-emerald-200 mt-0.5">{coveredCellsCount} ô</div>
+            <div className="text-xl font-black font-mono tabular-nums text-emerald-200 mt-0.5">{coveredCellsCount} <span className="font-sans text-sm font-bold">ô</span></div>
             <div className="text-[10px] text-emerald-400/80 font-sans">
-              {targetMetRate}% số ô đạt chuẩn
+              <span className="font-mono tabular-nums">{targetMetRate}%</span> số ô đạt chuẩn
             </div>
           </div>
           <div className="p-2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
@@ -593,7 +588,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
         <div className="p-3 rounded-[4px] bg-[#16072D] border border-amber-500/30 flex items-center justify-between">
           <div>
             <div className="text-[10.5px] text-amber-300">CẦN BỔ SUNG (&lt; {targetThreshold})</div>
-            <div className="text-xl font-black text-amber-200 mt-0.5">{deficitCellsCount} ô</div>
+            <div className="text-xl font-black font-mono tabular-nums text-amber-200 mt-0.5">{deficitCellsCount} <span className="font-sans text-sm font-bold">ô</span></div>
             <div className="text-[10px] text-amber-400/80 font-sans">
               Có câu hỏi nhưng chưa đủ số lượng
             </div>
@@ -606,7 +601,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
         <div className="p-3 rounded-[4px] bg-[#16072D] border border-rose-500/30 flex items-center justify-between">
           <div>
             <div className="text-[10.5px] text-rose-300">VÙNG TRẮNG (0 CÂU)</div>
-            <div className="text-xl font-black text-rose-200 mt-0.5">{emptyCellsCount} ô</div>
+            <div className="text-xl font-black font-mono tabular-nums text-rose-200 mt-0.5">{emptyCellsCount} <span className="font-sans text-sm font-bold">ô</span></div>
             <div className="text-[10px] text-rose-400/80 font-sans">
               Lỗ hổng kiến thức cần soạn ngay
             </div>
@@ -652,7 +647,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
         </div>
 
         <div className="text-[10.5px] text-slate-400 italic">
-          💡 Nhấp vào ô bất kỳ để xem danh sách câu hỏi & thao tác bù đắp
+          Nhấp vào ô bất kỳ để xem danh sách câu hỏi &amp; thao tác bù đắp
         </div>
       </div>
 
@@ -798,7 +793,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                             )}
 
                             {/* Mini Distribution Bar (Fill to Target) */}
-                            <div className="w-16 bg-black/40 h-1 rounded-full overflow-hidden">
+                            <div className="w-16 bg-black/40 h-1 rounded-[2px] overflow-hidden">
                               <div 
                                 className={`h-full transition-all duration-300 ${
                                   count === 0 ? 'bg-rose-500' :
@@ -839,16 +834,17 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                 <Sliders className="w-5 h-5 text-amber-300" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-400/30">
-                    CHI TIẾT Ô ĐANG CHỌN
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-sans font-bold text-amber-300 uppercase tracking-wide">
+                    Chi tiết ô đang chọn
                   </span>
-                  <span className="text-xs text-slate-300 font-mono">
-                    ({activeCellData.count} câu hỏi)
+                  <span className="text-slate-400">·</span>
+                  <span className="text-slate-300 font-mono tabular-nums">
+                    {activeCellData.count} câu hỏi
                   </span>
                 </div>
-                <h4 className="text-sm sm:text-base font-bold text-white mt-1">
-                  {selectedCell.rowLabel} &bull; <span className="text-sky-300 font-mono">{selectedCell.colLabel}</span>
+                <h4 className="text-sm sm:text-base font-bold text-white mt-1 font-sans">
+                  {selectedCell.rowLabel} &bull; <span className="text-sky-300">{selectedCell.colLabel}</span>
                 </h4>
               </div>
             </div>
@@ -868,7 +864,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                       dimension === 'CATEGORY_X_LEVEL' ? selectedCell.rowKey : undefined
                     );
                   }}
-                  className="px-3 py-1.5 rounded-[4px] bg-theme-accent text-[#190839] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md hover:brightness-110 active:scale-95"
+                  className="px-3 py-1.5 rounded-[4px] bg-theme-accent text-[#190839] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md hover:brightness-110 active:scale-95 whitespace-nowrap shrink-0"
                 >
                   <ListFilter className="w-3.5 h-3.5" />
                   <span>Lọc &amp; Xem {activeCellData.count} Câu Hỏi</span>
@@ -888,7 +884,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                       category: dimension === 'CATEGORY_X_LEVEL' ? selectedCell.rowKey : undefined
                     });
                   }}
-                  className="px-3 py-1.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95"
+                  className="px-3 py-1.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 whitespace-nowrap shrink-0"
                   title="Thêm câu hỏi mới chuẩn hóa ngay vào ô này"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -909,7 +905,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                       category: dimension === 'CATEGORY_X_LEVEL' ? selectedCell.rowKey : undefined
                     });
                   }}
-                  className="px-3 py-1.5 rounded-[4px] bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
+                  className="px-3 py-1.5 rounded-[4px] bg-[#F7CAC9] hover:bg-[#F7CAC9]/90 text-[#0D0420] font-sans font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md whitespace-nowrap shrink-0"
                   title="Mở AI Studio để tạo câu hỏi tự động bù đắp ô này"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#0D0420]" />
@@ -920,7 +916,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
               <button
                 type="button"
                 onClick={() => setSelectedCell(null)}
-                className="px-2.5 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/20 text-[#E5DDF5] text-xs transition cursor-pointer font-sans"
+                className="px-2.5 py-1.5 rounded-[4px] bg-white/10 hover:bg-white/20 text-[#E5DDF5] text-xs transition cursor-pointer font-sans whitespace-nowrap shrink-0"
                 title="Đóng bảng chi tiết"
               >
                 Đóng
@@ -946,7 +942,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
                       domain: dimension === 'DOMAIN_X_LEVEL' ? (selectedCell.rowKey as DigitalCompetencyDomainKey) : undefined,
                       level: selectedCell.colKey
                     })}
-                    className="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md"
+                    className="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md whitespace-nowrap shrink-0"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                     <span>Dùng AI Tạo Ngay 3 Câu</span>
@@ -959,7 +955,7 @@ export const BtiQuestionCoverageHeatmapView: React.FC<BtiQuestionCoverageHeatmap
               <div className="text-xs text-[#B6A6D8] font-bold flex items-center justify-between">
                 <span>Danh sách câu hỏi trong ô ({activeCellData.count}):</span>
                 <span className="text-[11px] text-slate-400 font-normal">
-                  Chỉ tiêu tối thiểu: ≥ {targetThreshold} câu ({activeCellData.count >= targetThreshold ? '✓ Đã đạt' : `⚠️ Cần thêm ${targetThreshold - activeCellData.count} câu`})
+                  Chỉ tiêu tối thiểu: ≥ {targetThreshold} câu ({activeCellData.count >= targetThreshold ? 'Đã đạt' : `Cần thêm ${targetThreshold - activeCellData.count} câu`})
                 </span>
               </div>
 

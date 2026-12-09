@@ -32,7 +32,8 @@ import {
   ChevronRight,
   ChevronDown,
   Compass,
-  Zap
+  Zap,
+  AlertCircle
 } from 'lucide-react';
 import { LegalDocument, PickedDriveFile, QuestionItem } from '../../types';
 import { questionBankManager } from '../../services/questionBankManager';
@@ -660,7 +661,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                 soundFx.playClick();
                 setShowContinuousIngestModal(true);
               }}
-              className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer shrink-0"
+              className="px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[4px] text-xs font-bold font-sans flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
               title="Mở Trung tâm Nạp liên tục (Batch Drag & Drop, URL, Backup Kho Luật)"
             >
               <Layers className="w-3.5 h-3.5" />
@@ -671,7 +672,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 shadow-lg shadow-purple-950/50 transition cursor-pointer shrink-0"
+              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-[4px] text-xs font-semibold font-sans flex items-center gap-1.5 shadow-lg shadow-purple-950/50 transition cursor-pointer whitespace-nowrap shrink-0"
               title="Upload văn bản pháp lý mới (.pdf, .txt, .docx)"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -683,13 +684,13 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               label="Từ Google Drive"
               title="Chọn tài liệu căn cứ từ Google Drive (Google Picker)"
               onFilePicked={handleDriveDocPicked}
-              className="py-2 px-3 rounded-[4px] shrink-0 text-xs"
+              className="py-2 px-3 rounded-[4px] shrink-0 text-xs whitespace-nowrap"
             />
 
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-semibold font-sans transition cursor-pointer flex items-center gap-1"
+              className="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-semibold font-sans transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
               title="Nhập văn bản thủ công"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -705,31 +706,31 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
               <span>{uploadStatusText || 'Hệ thống AI đang xử lý và phân tích văn bản pháp lý...'}</span>
             </div>
-            <span className="text-[11px] font-mono text-purple-400 bg-black/40 px-2 py-0.5 rounded border border-purple-500/30">
+            <span className="text-[11px] font-mono text-purple-300">
               Multimodal Gemini OCR
             </span>
           </div>
         )}
 
         {/* Grounded Sources Indicator Bar */}
-        <div className="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <div className="flex items-center gap-2">
+        <div className="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-emerald-400 font-bold flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
               Nguồn Đang Kích Hoạt Grounding:
             </span>
-            <span className="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30 font-bold">
-              {activeSources.length} / {documents.length} Văn bản
+            <span className="text-emerald-300 font-bold">
+              <span className="font-mono tabular-nums">{activeSources.length} / {documents.length}</span> Văn bản
             </span>
             <span className="text-white/50 text-[11px] hidden sm:inline">
-              (AI chỉ trả lời và kiểm chứng dựa trên các nguồn này)
+              · AI chỉ trả lời và kiểm chứng dựa trên các nguồn này
             </span>
           </div>
 
           <button
             type="button"
             onClick={toggleAllSources}
-            className="text-[11px] text-purple-300 hover:text-white underline cursor-pointer"
+            className="text-[11px] text-purple-300 hover:text-white underline cursor-pointer whitespace-nowrap shrink-0"
           >
             {selectedSourceIds.size === documents.length ? 'Bỏ chọn bớt' : 'Chọn tất cả nguồn'}
           </button>
@@ -745,11 +746,11 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
         <div className="lg:col-span-4 space-y-3">
           {/* Header of Sources */}
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-1.5">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-purple-400" />
-              <span>Nguồn Tài Liệu ({documents.length})</span>
+              <span>Nguồn Tài Liệu (<span className="font-mono tabular-nums">{documents.length}</span>)</span>
             </h3>
-            <span className="text-[10px] font-mono text-white/50">
+            <span className="text-[10px] font-sans text-white/50">
               Tích chọn để cấp quyền AI
             </span>
           </div>
@@ -840,13 +841,13 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   </p>
 
                   {/* Bottom Meta */}
-                  <div className="flex items-center justify-between text-[10px] font-mono text-white/50 pt-1.5 border-t border-white/5">
+                  <div className="flex items-center justify-between text-[10px] font-sans text-white/50 pt-1.5 border-t border-white/5">
                     <span className="truncate max-w-[140px]">{doc.issuingAuthority}</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-emerald-400 font-semibold">{doc.keyArticles?.length || 0} điều</span>
+                      <span className="text-emerald-400 font-semibold font-mono tabular-nums">{doc.keyArticles?.length || 0} <span className="font-sans">điều</span></span>
                       {isSourceActive && (
-                        <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 rounded border border-emerald-500/30">
-                          AI ON
+                        <span className="text-[9px] font-mono text-emerald-300 font-bold">
+                          · AI ON
                         </span>
                       )}
                     </div>
@@ -871,7 +872,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   soundFx.playClick();
                   setActiveMode('AUDIO');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeMode === 'AUDIO'
                     ? 'bg-purple-600 text-white shadow-md'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -888,7 +889,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   soundFx.playClick();
                   setActiveMode('STUDY_GUIDE');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeMode === 'STUDY_GUIDE'
                     ? 'bg-purple-600 text-white shadow-md'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -905,7 +906,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   soundFx.playClick();
                   setActiveMode('INSPECTOR');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeMode === 'INSPECTOR'
                     ? 'bg-purple-600 text-white shadow-md'
                     : 'text-white/70 hover:text-white hover:bg-white/10'
@@ -926,21 +927,20 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                     setDeepResearchDetails(`Khảo cứu đối sánh ${currentDoc.documentNumber} với Thông tư 02/2025/TT-BGDĐT, chuẩn DigComp 2.2 và đề xuất các tình huống khảo thí trắc nghiệm cho cuộc thi BTI 2026.`);
                   }
                 }}
-                className={`px-3 py-1.5 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeMode === 'DEEP_RESEARCH'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
                     : 'text-emerald-300 hover:text-white hover:bg-emerald-950/40'
                 }`}
               >
-                <Compass className="w-3.5 h-3.5 text-emerald-300 animate-spin-slow" />
+                <Compass className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Deep Research Pro</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-black/30 text-emerald-200">AI</span>
               </button>
             </div>
 
             {/* Current Active Sources Count */}
-            <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-purple-300 px-2 py-1 bg-purple-950/40 rounded border border-purple-500/20">
-              <span>{activeSources.length} nguồn</span>
+            <div className="hidden sm:flex items-center gap-1 text-[11px] font-sans text-purple-300 px-2 py-1">
+              <span className="font-mono tabular-nums font-bold">{activeSources.length}</span> nguồn
             </div>
           </div>
 
@@ -952,12 +952,12 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               {/* Header Banner for Audio Overview */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-amber-300 font-mono text-xs font-bold bg-amber-950/50 px-2.5 py-0.5 rounded border border-amber-500/30 mb-1">
+                  <div className="inline-flex items-center gap-1.5 text-amber-300 font-sans text-xs font-semibold mb-1">
                     <Headphones className="w-3.5 h-3.5 text-amber-400" />
                     <span>NotebookLM Audio Overview Deep Dive</span>
                   </div>
                   <h3 className="text-base sm:text-lg font-black text-white">
-                    Podcast Đối Thoại 2 Chuyên Gia Pháp Lý & Khảo Thí
+                    Podcast Đối Thoại 2 Chuyên Gia Pháp Lý &amp; Khảo Thí
                   </h3>
                   <p className="text-xs text-white/60 mt-0.5">
                     Chương trình thảo luận chuyên sâu giữa <strong>Minh Thảo</strong> (Chuyên gia Khảo thí BTI) và <strong>Quốc Hoàng</strong> (Luật sư Công nghệ) phân tích các căn cứ pháp lý theo phong cách NotebookLM.
@@ -968,7 +968,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   type="button"
                   onClick={handleGeneratePodcast}
                   disabled={isGeneratingPodcast}
-                  className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-[4px] text-xs font-bold font-mono transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-amber-950/50 shrink-0"
+                  className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white rounded-[4px] text-xs font-bold font-sans transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-amber-950/50 whitespace-nowrap shrink-0"
                 >
                   {isGeneratingPodcast ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   <span>{isGeneratingPodcast ? 'Đang Tạo Kịch Bản...' : 'Tạo Podcast Audio'}</span>
@@ -980,10 +980,10 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* Player Control Bar */}
                   <div className="p-4 bg-gradient-to-r from-purple-950/60 to-indigo-950/60 border border-purple-500/30 rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
                     <div className="space-y-1">
-                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                        <span>🎙️ {podcast.episodeTitle}</span>
-                        <span className="text-[10px] font-mono text-amber-300 bg-amber-950/40 px-2 py-0.2 rounded border border-amber-500/30">
-                          {podcast.durationMinutes || 4} phút
+                      <h4 className="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                        <span>{podcast.episodeTitle}</span>
+                        <span className="text-[11px] font-mono tabular-nums text-amber-300">
+                          · {podcast.durationMinutes || 4} phút
                         </span>
                       </h4>
                       <p className="text-xs text-white/70 italic">
@@ -996,7 +996,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                       <button
                         type="button"
                         onClick={handleTogglePodcastAudio}
-                        className={`px-4 py-2 rounded-[4px] text-xs font-mono font-bold flex items-center gap-2 transition cursor-pointer shadow-md ${
+                        className={`px-4 py-2 rounded-[4px] text-xs font-sans font-bold flex items-center gap-2 transition cursor-pointer shadow-md whitespace-nowrap shrink-0 ${
                           isPlayingPodcast
                             ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
                             : 'bg-emerald-600 text-white hover:bg-emerald-500'
@@ -1027,7 +1027,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                           soundFx.playCorrect();
                           setTimeout(() => setCopiedPodcast(false), 2000);
                         }}
-                        className="px-2.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-mono transition cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[4px] text-xs font-sans transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                         title="Sao chép toàn bộ kịch bản"
                       >
                         {copiedPodcast ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1038,7 +1038,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                   {/* Highlights */}
                   {podcast.keyHighlights && podcast.keyHighlights.length > 0 && (
-                    <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded text-xs space-y-1 font-mono">
+                    <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded text-xs space-y-1 font-sans">
                       <span className="text-amber-400 font-bold uppercase block text-[10.5px]">
                         Điểm nhấn cốt lõi của tập Podcast:
                       </span>
@@ -1067,20 +1067,20 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                                 : 'border-sky-500/20 bg-sky-950/20 hover:border-sky-500/40'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                          <div className="flex items-center justify-between gap-2 font-sans text-[11px]">
                             <div className="flex items-center gap-1.5">
-                              <span className={`px-2 py-0.2 rounded font-bold border ${
+                              <span className={`font-bold ${
                                 isMinhThao
-                                  ? 'bg-purple-950/60 text-purple-300 border-purple-500/40'
-                                  : 'bg-sky-950/60 text-sky-300 border-sky-500/40'
+                                  ? 'text-purple-300'
+                                  : 'text-sky-300'
                               }`}>
                                 {line.speaker}
                               </span>
-                              <span className="text-white/40 text-[10px]">({line.role})</span>
+                              <span className="text-white/45 text-[10.5px]">· {line.role}</span>
                             </div>
 
                             {isCurrentLine && (
-                              <span className="text-amber-300 font-semibold text-[10px] flex items-center gap-1 font-sans">
+                              <span className="text-amber-300 font-semibold text-[10px] flex items-center gap-1 font-sans whitespace-nowrap shrink-0">
                                 <Volume2 className="w-3.5 h-3.5 text-amber-400" />
                                 Đang phát...
                               </span>
@@ -1092,7 +1092,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                           </p>
 
                           {line.emphasis && (
-                            <span className="inline-block text-[10px] font-mono text-amber-300/80 bg-black/30 px-1.5 py-0.2 rounded">
+                            <span className="inline-block text-[10.5px] font-sans text-amber-300/85 pt-0.5">
                               Trọng tâm: {line.emphasis}
                             </span>
                           )}
@@ -1120,14 +1120,14 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
             <div className="fluent-box p-5 rounded-[6px] border border-white/15 bg-[#190839] space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-emerald-300 font-mono text-xs font-bold bg-emerald-950/50 px-2.5 py-0.5 rounded border border-emerald-500/30 mb-1">
+                  <div className="inline-flex items-center gap-1.5 text-emerald-300 font-sans text-xs font-semibold mb-1">
                     <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>NotebookLM Executive Study Guide</span>
+                    <span>Cẩm Nang Pháp Lý Điều Hành · NotebookLM</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-white">
-                    Cẩm Nang Pháp Lý & Bộ Hỏi Đáp Chuyên Sâu
+                  <h3 className="text-base sm:text-lg font-bold text-white font-sans">
+                    Cẩm Nang Pháp Lý &amp; Bộ Hỏi Đáp Chuyên Sâu
                   </h3>
-                  <p className="text-xs text-white/60 mt-0.5">
+                  <p className="text-xs text-white/60 mt-0.5 font-sans">
                     Tổng hợp cô đọng bản tóm tắt điều hành, chủ thể tác động, các điều khoản trọng tâm và bộ câu hỏi thường gặp (FAQs).
                   </p>
                 </div>
@@ -1136,7 +1136,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   type="button"
                   onClick={handleGenerateStudyGuide}
                   disabled={isGeneratingStudyGuide}
-                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold font-mono transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 shrink-0"
+                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-[4px] text-xs font-bold font-sans transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 whitespace-nowrap shrink-0"
                 >
                   {isGeneratingStudyGuide ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   <span>{isGeneratingStudyGuide ? 'Đang Tổng Hợp...' : 'Tổng Hợp Cẩm Nang'}</span>
@@ -1146,15 +1146,15 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               {studyGuide ? (
                 <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1.5 custom-scrollbar">
                   {/* Executive Summary */}
-                  <div className="p-3.5 bg-black/40 rounded-[6px] border border-white/10 space-y-1.5 text-xs">
-                    <span className="font-mono text-emerald-400 font-bold uppercase tracking-wider block text-[11px]">
+                  <div className="p-3.5 bg-black/40 rounded-[6px] border border-white/10 space-y-1.5 text-xs font-sans">
+                    <span className="font-sans text-emerald-400 font-bold uppercase tracking-wider block text-[11px]">
                       1. Bản Tóm Tắt Điều Hành (Executive Summary):
                     </span>
                     <p className="text-white/80 leading-relaxed font-sans">
                       {studyGuide.executiveSummary}
                     </p>
                     {studyGuide.jurisdictionScope && (
-                      <div className="text-[11px] font-mono text-white/60 pt-1 border-t border-white/5">
+                      <div className="text-[11px] font-sans text-white/65 pt-1 border-t border-white/5">
                         <strong>Phạm vi điều chỉnh:</strong> {studyGuide.jurisdictionScope}
                       </div>
                     )}
@@ -1162,7 +1162,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                   {/* BTI Exam Relevance */}
                   {studyGuide.btiExamRelevance && (
-                    <div className="p-3 bg-purple-950/30 border border-purple-500/30 rounded text-xs space-y-1 font-mono">
+                    <div className="p-3 bg-purple-950/30 border border-purple-500/30 rounded text-xs space-y-1 font-sans">
                       <span className="text-purple-300 font-bold uppercase block text-[10.5px]">
                         2. Ý nghĩa và Mối liên kết với Cuộc thi BTI 2026:
                       </span>
@@ -1175,17 +1175,17 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* Key Entities Matrix */}
                   {studyGuide.keyEntities && studyGuide.keyEntities.length > 0 && (
                     <div className="space-y-2">
-                      <span className="font-mono text-sky-400 font-bold uppercase tracking-wider block text-[11px]">
-                        3. Ma Trận Chủ Thể Chịu Tác Động & Trách Nhiệm Pháp Lý:
+                      <span className="font-sans text-sky-400 font-bold uppercase tracking-wider block text-[11px]">
+                        3. Ma Trận Chủ Thể Chịu Tác Động &amp; Trách Nhiệm Pháp Lý:
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         {studyGuide.keyEntities.map((ent, i) => (
-                          <div key={i} className="p-3 bg-black/40 border border-white/10 rounded space-y-1 font-mono">
-                            <span className="font-bold text-white text-[11px] block">{ent.entity}</span>
-                            <div className="text-[10.5px] text-emerald-300">
+                          <div key={i} className="p-3 bg-black/40 border border-white/10 rounded space-y-1 font-sans">
+                            <span className="font-bold text-white text-xs block">{ent.entity}</span>
+                            <div className="text-[11px] text-emerald-300">
                               <span className="font-semibold">Quyền:</span> {ent.rights}
                             </div>
-                            <div className="text-[10.5px] text-amber-300">
+                            <div className="text-[11px] text-amber-300">
                               <span className="font-semibold">Nghĩa vụ:</span> {ent.obligations}
                             </div>
                           </div>
@@ -1197,17 +1197,19 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* Critical Articles */}
                   {studyGuide.criticalArticles && studyGuide.criticalArticles.length > 0 && (
                     <div className="space-y-2">
-                      <span className="font-mono text-amber-400 font-bold uppercase tracking-wider block text-[11px]">
+                      <span className="font-sans text-amber-400 font-bold uppercase tracking-wider block text-[11px]">
                         4. Các Điều Khoản Trọng Tâm Hay Gặp Trong Đề Thi BTI:
                       </span>
                       <div className="space-y-1.5">
                         {studyGuide.criticalArticles.map((art, i) => (
-                          <div key={i} className="p-2.5 bg-black/40 border border-white/10 rounded text-xs space-y-0.5 font-mono">
+                          <div key={i} className="p-2.5 bg-black/40 border border-white/10 rounded text-xs space-y-0.5 font-sans">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-bold text-amber-300">[{art.documentNumber}] {art.article}</span>
+                              <span className="font-bold text-amber-300">
+                                <span className="font-mono">[{art.documentNumber}]</span> {art.article}
+                              </span>
                             </div>
                             <p className="text-white/80 font-sans text-xs">{art.summary}</p>
-                            <div className="text-[10.5px] text-purple-300 pt-0.5">
+                            <div className="text-[11px] text-purple-300 pt-0.5">
                               <em>Gợi ý BTI:</em> {art.relevanceToBTI}
                             </div>
                           </div>
@@ -1219,8 +1221,8 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* FAQs Accordion */}
                   {studyGuide.faqs && studyGuide.faqs.length > 0 && (
                     <div className="space-y-2">
-                      <span className="font-mono text-emerald-400 font-bold uppercase tracking-wider block text-[11px]">
-                        5. Bộ Hỏi Đáp Thường Gặp (FAQs - {studyGuide.faqs.length} Câu):
+                      <span className="font-sans text-emerald-400 font-bold uppercase tracking-wider block text-[11px]">
+                        5. Bộ Hỏi Đáp Thường Gặp (FAQs - <span className="font-mono tabular-nums">{studyGuide.faqs.length}</span> Câu):
                       </span>
                       <div className="space-y-1.5">
                         {studyGuide.faqs.map((faq, i) => {
@@ -1235,7 +1237,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                                 }}
                                 className="w-full p-2.5 text-left font-bold text-white hover:bg-white/5 transition flex items-center justify-between gap-2 cursor-pointer font-sans"
                               >
-                                <span>Q{i + 1}: {faq.question}</span>
+                                <span><span className="font-mono tabular-nums">Q{i + 1}:</span> {faq.question}</span>
                                 {isOpen ? <ChevronDown className="w-4 h-4 text-emerald-400 shrink-0" /> : <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />}
                               </button>
 
@@ -1243,9 +1245,9 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                                 <div className="p-3 bg-white/5 border-t border-white/10 space-y-1 font-sans text-white/80 animate-fadeIn">
                                   <p className="leading-relaxed">{faq.answer}</p>
                                   {faq.legalReference && (
-                                    <div className="text-[10.5px] font-mono text-amber-300 pt-1 flex items-center gap-1">
-                                      <Scale className="w-3 h-3 text-amber-400" />
-                                      <span>Căn cứ: <strong>{faq.legalReference}</strong></span>
+                                    <div className="text-[11px] font-sans text-amber-300 pt-1 flex items-center gap-1">
+                                      <Scale className="w-3 h-3 text-amber-400 shrink-0" />
+                                      <span>Căn cứ: <strong className="font-mono">{faq.legalReference}</strong></span>
                                     </div>
                                   )}
                                 </div>
@@ -1259,9 +1261,9 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                   {/* Compliance Checklist */}
                   {studyGuide.complianceChecklist && studyGuide.complianceChecklist.length > 0 && (
-                    <div className="p-3 bg-black/40 border border-white/10 rounded space-y-1.5 text-xs font-mono">
+                    <div className="p-3 bg-black/40 border border-white/10 rounded space-y-1.5 text-xs font-sans">
                       <span className="text-emerald-400 font-bold uppercase block text-[11px]">
-                        6. Checklist Hành Động Tuân Thủ Cho Người Học & Nhà Trường:
+                        6. Checklist Hành Động Tuân Thủ Cho Người Học &amp; Nhà Trường:
                       </span>
                       <div className="space-y-1">
                         {studyGuide.complianceChecklist.map((item, i) => (
@@ -1296,15 +1298,17 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                 <>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-mono text-amber-400 font-bold bg-amber-950/60 px-2.5 py-0.5 rounded-[3px] border border-amber-500/30">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-sans">
+                        <span className="font-mono text-amber-400 font-bold">
                           {currentDoc.documentNumber}
                         </span>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-[3px] bg-white/10 text-white/80 border border-white/15">
+                        <span className="text-white/30">·</span>
+                        <span className="font-mono tabular-nums text-white/70">
                           v{currentDoc.version || 1}
                         </span>
+                        <span className="text-white/30">·</span>
                         <span
-                          className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-[3px] border ${
+                          className={`text-[11px] font-sans font-semibold px-2 py-0.5 rounded-[4px] border ${
                             currentDoc.validityStatus === 'REPLACED' || currentDoc.validityStatus === 'EXPIRED'
                               ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
                               : currentDoc.validityStatus === 'AMENDED'
@@ -1323,7 +1327,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                             : 'Còn hiệu lực'}
                         </span>
                       </div>
-                      <h3 className="text-base sm:text-lg font-black text-white mt-1.5">
+                      <h3 className="text-base sm:text-lg font-bold text-white mt-1.5 font-sans">
                         {currentDoc.title}
                       </h3>
                     </div>
@@ -1333,7 +1337,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                         type="button"
                         disabled={checkingValidityId === currentDoc.id}
                         onClick={() => handleCheckValidity(currentDoc)}
-                        className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                         title="Tự động tra cứu hiệu lực & văn bản sửa đổi/thay thế bằng AI Google Search"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${checkingValidityId === currentDoc.id ? 'animate-spin' : ''}`} />
@@ -1348,7 +1352,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                             soundFx.playClick();
                             onSelectForAI(currentDoc);
                           }}
-                          className="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-blue-950/40"
+                          className="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-blue-950/40 whitespace-nowrap shrink-0"
                         >
                           <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                           <span>Dùng Cho AI Soạn Đề</span>
@@ -1358,7 +1362,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                       <button
                         type="button"
                         onClick={() => handleDeleteDoc(currentDoc.id)}
-                        className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 hover:text-white rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+                        className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 hover:text-white rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                         title="Xóa văn bản này khỏi thư viện pháp lý"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1369,15 +1373,17 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                   {/* Validity & Amendment Alert Banner */}
                   {(currentDoc.replacedBy || (currentDoc.amendedBy && currentDoc.amendedBy.length > 0) || currentDoc.lastValidityCheck) && (
-                    <div className="p-3 rounded-[4px] bg-black/35 border border-white/15 space-y-1.5 text-xs">
+                    <div className="p-3 rounded-[4px] bg-black/35 border border-white/15 space-y-1.5 text-xs font-sans">
                       {currentDoc.replacedBy && (
-                        <div className="text-rose-300 font-semibold">
-                          ⚠️ Văn bản thay thế: <span className="text-white">{currentDoc.replacedBy}</span>
+                        <div className="text-rose-300 font-semibold flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>Văn bản thay thế: <span className="text-white">{currentDoc.replacedBy}</span></span>
                         </div>
                       )}
                       {currentDoc.amendedBy && currentDoc.amendedBy.length > 0 && (
-                        <div className="text-amber-300 font-semibold">
-                          📝 Văn bản sửa đổi/bổ sung: <span className="text-white">{currentDoc.amendedBy.join('; ')}</span>
+                        <div className="text-amber-300 font-semibold flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 shrink-0" />
+                          <span>Văn bản sửa đổi/bổ sung: <span className="text-white">{currentDoc.amendedBy.join('; ')}</span></span>
                         </div>
                       )}
                       {currentDoc.lastValidityCheck?.notes && (
@@ -1403,29 +1409,29 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   )}
 
                   {/* Meta Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-sans">
                     <div className="p-2.5 bg-white/5 rounded-[4px] border border-white/10">
-                      <span className="text-white/50 block text-[10px]">Cơ quan ban hành:</span>
-                      <span className="font-bold text-white text-[11px] truncate block">{currentDoc.issuingAuthority}</span>
+                      <span className="text-white/50 block text-[11px]">Cơ quan ban hành:</span>
+                      <span className="font-bold text-white text-xs truncate block">{currentDoc.issuingAuthority}</span>
                     </div>
                     <div className="p-2.5 bg-white/5 rounded-[4px] border border-white/10">
-                      <span className="text-white/50 block text-[10px]">Ngày ban hành:</span>
-                      <span className="font-bold text-amber-300 text-[11px]">{currentDoc.issuedDate || currentDoc.issueDate}</span>
+                      <span className="text-white/50 block text-[11px]">Ngày ban hành:</span>
+                      <span className="font-mono tabular-nums font-bold text-amber-300 text-xs">{currentDoc.issuedDate || currentDoc.issueDate}</span>
                     </div>
                     <div className="p-2.5 bg-white/5 rounded-[4px] border border-white/10">
-                      <span className="text-white/50 block text-[10px]">Hiệu lực:</span>
-                      <span className="font-bold text-emerald-400 text-[11px]">{currentDoc.effectiveDate || currentDoc.issuedDate}</span>
+                      <span className="text-white/50 block text-[11px]">Hiệu lực:</span>
+                      <span className="font-mono tabular-nums font-bold text-emerald-400 text-xs">{currentDoc.effectiveDate || currentDoc.issuedDate}</span>
                     </div>
                     <div className="p-2.5 bg-white/5 rounded-[4px] border border-white/10">
-                      <span className="text-white/50 block text-[10px]">Người cập nhật:</span>
-                      <span className="font-bold text-sky-400 text-[11px] truncate block">{currentDoc.uploadedBy}</span>
+                      <span className="text-white/50 block text-[11px]">Người cập nhật:</span>
+                      <span className="font-bold text-sky-400 text-xs truncate block">{currentDoc.uploadedBy}</span>
                     </div>
                   </div>
 
                   {/* Summary */}
                   <div className="p-3.5 bg-white/5 rounded-[4px] border border-white/10 space-y-1 text-xs">
-                    <span className="font-mono text-[11px] text-white/50 uppercase tracking-wider font-bold block">
-                      Tóm Tắt & Phạm Vi Điều Chỉnh:
+                    <span className="font-sans text-[11px] text-white/60 uppercase tracking-wider font-bold block">
+                      Tóm Tắt &amp; Phạm Vi Điều Chỉnh:
                     </span>
                     <p className="text-white/80 leading-relaxed font-sans">
                       {currentDoc.summary}
@@ -1435,9 +1441,9 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* Key Articles List */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider font-sans flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-emerald-400" />
-                        Các Điều Khoản & Căn Cứ Trọng Tâm ({currentDoc.keyArticles?.length || 0})
+                        Các Điều Khoản &amp; Căn Cứ Trọng Tâm (<span className="font-mono tabular-nums">{currentDoc.keyArticles?.length || 0}</span>)
                       </h4>
                     </div>
 
@@ -1461,7 +1467,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                                     soundFx.playClick();
                                     onSelectForAI(currentDoc);
                                   }}
-                                  className="px-2 py-0.5 rounded text-[10.5px] font-mono text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 transition flex items-center gap-1 cursor-pointer"
+                                  className="px-2 py-0.5 rounded text-[11px] font-sans font-semibold text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 transition flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                                   title="Chuyển sang AI Studio để hỏi về điều khoản này"
                                 >
                                   <Sparkles className="w-3 h-3 text-purple-400" />
@@ -1495,11 +1501,11 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               {/* Header Banner */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-emerald-300 font-mono text-xs font-bold bg-emerald-950/50 px-2.5 py-0.5 rounded border border-emerald-500/30 mb-1">
-                    <Compass className="w-3.5 h-3.5 text-emerald-400 animate-spin-slow" />
-                    <span>Agent Deep Research Pro Preview</span>
+                  <div className="inline-flex items-center gap-1.5 text-emerald-300 font-sans text-xs font-semibold mb-1">
+                    <Compass className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Khảo Cứu Pháp Lý Chuyên Sâu · Deep Research Pro</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-white">
+                  <h3 className="text-base sm:text-lg font-bold text-white font-sans">
                     Viện Khảo Cứu Pháp Lý &amp; Đối Sánh Chuẩn Năng Lực Số BTI 2026
                   </h3>
                   <p className="text-xs text-slate-300 font-sans mt-0.5">
@@ -1508,11 +1514,11 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                 </div>
 
                 <div className="flex items-center gap-2 self-start sm:self-center">
-                  <div className="flex items-center gap-1 p-1 bg-black/40 rounded border border-white/10 text-xs font-mono">
+                  <div className="flex items-center gap-1 p-1 bg-black/40 rounded border border-white/10 text-xs font-sans">
                     <button
                       type="button"
                       onClick={() => setDeepResearchDepth('fast')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                         deepResearchDepth === 'fast' ? 'bg-emerald-600 text-white' : 'text-white/60 hover:text-white'
                       }`}
                     >
@@ -1521,7 +1527,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                     <button
                       type="button"
                       onClick={() => setDeepResearchDepth('max')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded text-[11px] font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                         deepResearchDepth === 'max' ? 'bg-emerald-600 text-white' : 'text-white/60 hover:text-white'
                       }`}
                     >
@@ -1535,26 +1541,22 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-5 space-y-3">
                   <div className="p-3 bg-white/[0.03] border border-white/10 rounded-[4px] space-y-2 text-xs">
-                    <span className="font-mono font-bold text-amber-300 text-[11px] block">
+                    <span className="font-sans font-bold text-amber-300 text-[11px] block">
                       Văn bản mục tiêu hiện tại:
                     </span>
-                    <div className="font-bold text-white text-xs leading-snug">
+                    <div className="font-bold text-white text-xs leading-snug font-sans">
                       {currentDoc ? `${currentDoc.documentNumber} - ${currentDoc.title}` : 'Chưa chọn văn bản'}
                     </div>
                     {currentDoc?.relatedDomains && (
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {currentDoc.relatedDomains.map((dm: string) => (
-                          <span key={dm} className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                            {dm}
-                          </span>
-                        ))}
+                      <div className="flex flex-wrap gap-1.5 pt-1 text-[10.5px] font-mono text-purple-300/90">
+                        {currentDoc.relatedDomains.join(' · ')}
                       </div>
                     )}
                   </div>
 
                   {/* Research Presets */}
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono uppercase font-bold text-white/50 tracking-wider flex items-center gap-1">
+                    <label className="text-[11px] font-sans uppercase font-bold text-white/60 tracking-wider flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-emerald-400" />
                       <span>Mẫu Nghiên Cứu Pháp Quy Nhanh</span>
                     </label>
@@ -1569,13 +1571,13 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                           handleLaunchDeepResearch(topic, details);
                         }}
                         disabled={isResearching}
-                        className="w-full text-left p-2 rounded-[2px] bg-white/[0.03] hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 transition group cursor-pointer text-xs font-mono"
+                        className="w-full text-left p-2 rounded-[2px] bg-white/[0.03] hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 transition group cursor-pointer text-xs font-sans"
                       >
                         <div className="font-bold text-white group-hover:text-emerald-300 transition flex items-center justify-between">
                           <span>Đối sánh Chuẩn Châu Âu DigComp 2.2</span>
                           <Zap className="w-3 h-3 text-emerald-400 opacity-0 group-hover:opacity-100 transition" />
                         </div>
-                        <div className="text-[10px] text-white/50 line-clamp-1 mt-0.5 font-sans">
+                        <div className="text-[11px] text-white/55 line-clamp-1 mt-0.5 font-sans">
                           So sánh cấu trúc 6 miền năng lực số với tiêu chuẩn quốc tế
                         </div>
                       </button>
@@ -1590,13 +1592,13 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                           handleLaunchDeepResearch(topic, details);
                         }}
                         disabled={isResearching}
-                        className="w-full text-left p-2 rounded-[2px] bg-white/[0.03] hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 transition group cursor-pointer text-xs font-mono"
+                        className="w-full text-left p-2 rounded-[2px] bg-white/[0.03] hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 transition group cursor-pointer text-xs font-sans"
                       >
                         <div className="font-bold text-white group-hover:text-emerald-300 transition flex items-center justify-between">
                           <span>Án lệ &amp; Tình huống Thực tiễn</span>
                           <Zap className="w-3 h-3 text-emerald-400 opacity-0 group-hover:opacity-100 transition" />
                         </div>
-                        <div className="text-[10px] text-white/50 line-clamp-1 mt-0.5 font-sans">
+                        <div className="text-[11px] text-white/55 line-clamp-1 mt-0.5 font-sans">
                           Tìm kiếm vụ việc vi phạm thực tế để đưa vào câu hỏi Vận Dụng Cao
                         </div>
                       </button>
@@ -1606,7 +1608,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                   {/* Form */}
                   <div className="space-y-2">
                     <div>
-                      <label className="text-[10px] font-mono uppercase font-bold text-white/60 tracking-wider mb-1 block">
+                      <label className="text-[11px] font-sans uppercase font-bold text-white/60 tracking-wider mb-1 block">
                         Đề tài nghiên cứu:
                       </label>
                       <input
@@ -1615,12 +1617,12 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                         onChange={e => setDeepResearchTopic(e.target.value)}
                         placeholder="Nhập đề tài hoặc câu hỏi pháp quy..."
                         disabled={isResearching}
-                        className="w-full p-2 rounded-[2px] bg-black/50 border border-white/15 focus:border-emerald-400 text-xs font-mono text-white outline-none"
+                        className="w-full p-2 rounded-[2px] bg-black/50 border border-white/15 focus:border-emerald-400 text-xs font-sans text-white outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-mono uppercase font-bold text-white/60 tracking-wider mb-1 block">
+                      <label className="text-[11px] font-sans uppercase font-bold text-white/60 tracking-wider mb-1 block">
                         Chi tiết yêu cầu đối sánh:
                       </label>
                       <textarea
@@ -1629,7 +1631,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                         onChange={e => setDeepResearchDetails(e.target.value)}
                         placeholder="Yêu cầu cụ thể: Trích dẫn điều khoản, tìm dẫn chứng số liệu, đề xuất ma trận câu hỏi..."
                         disabled={isResearching}
-                        className="w-full p-2 rounded-[2px] bg-black/50 border border-white/15 focus:border-emerald-400 text-xs font-mono text-white outline-none resize-none placeholder:text-white/30"
+                        className="w-full p-2 rounded-[2px] bg-black/50 border border-white/15 focus:border-emerald-400 text-xs font-sans text-white outline-none resize-none placeholder:text-white/30"
                       />
                     </div>
 
@@ -1637,7 +1639,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                       type="button"
                       onClick={() => handleLaunchDeepResearch()}
                       disabled={isResearching}
-                      className="w-full py-2.5 px-3 rounded-[2px] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold font-mono uppercase tracking-wider transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                      className="w-full py-2.5 px-3 rounded-[2px] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold font-sans uppercase tracking-wider transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 cursor-pointer active:scale-98 whitespace-nowrap shrink-0"
                     >
                       {isResearching ? (
                         <>
@@ -1656,8 +1658,8 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                 {/* Report Panel */}
                 <div className="md:col-span-7 flex flex-col min-h-[420px] bg-black/50 border border-white/10 rounded-[4px] overflow-hidden">
-                  <div className="px-3 py-2 bg-white/[0.02] border-b border-white/10 flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold text-emerald-300 text-[11px] flex items-center gap-1.5">
+                  <div className="px-3 py-2 bg-white/[0.02] border-b border-white/10 flex items-center justify-between text-xs font-sans">
+                    <span className="font-bold text-emerald-300 text-xs flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5" />
                       Hồ Sơ Khảo Cứu Pháp Quy Chi Tiết
                     </span>
@@ -1667,7 +1669,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                         <button
                           type="button"
                           onClick={handleCopyResearch}
-                          className="p-1 px-2 rounded bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center gap-1 text-[10px] cursor-pointer"
+                          className="p-1 px-2 rounded bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-sans cursor-pointer whitespace-nowrap shrink-0"
                           title="Sao chép toàn bộ báo cáo"
                         >
                           {copiedResearch ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -1676,7 +1678,7 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
                         <button
                           type="button"
                           onClick={handleDownloadResearch}
-                          className="p-1 px-2 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1 text-[10px] cursor-pointer"
+                          className="p-1 px-2 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1 text-[11px] font-sans cursor-pointer whitespace-nowrap shrink-0"
                           title="Tải báo cáo Markdown (.md)"
                         >
                           <Download className="w-3 h-3" />
@@ -1706,12 +1708,12 @@ export const LegalDocumentLibrary: React.FC<LegalDocumentLibraryProps> = ({ onSe
 
                     {!isResearching && researchReport && (
                       <div className="space-y-3">
-                        <div className="p-3 rounded-[2px] bg-emerald-950/30 border border-emerald-500/30 text-emerald-200 text-xs font-mono flex items-center justify-between">
-                          <span className="flex items-center gap-1.5">
+                        <div className="p-3 rounded-[2px] bg-emerald-950/30 border border-emerald-500/30 text-emerald-200 text-xs font-sans flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 font-semibold">
                             <ShieldCheck className="w-4 h-4 text-emerald-400" />
                             <span>Báo Cáo Khảo Cứu Pháp Lý Chuẩn Hóa</span>
                           </span>
-                          <span className="text-[10px] text-white/40">Grounded via Deep Research Pro</span>
+                          <span className="text-[10.5px] text-white/50">Nguồn kiểm chứng Deep Research Pro</span>
                         </div>
 
                         <div className="whitespace-pre-wrap leading-relaxed select-text p-3 bg-[#05000C] border border-white/10 rounded font-sans text-xs text-white/90 shadow-inner">

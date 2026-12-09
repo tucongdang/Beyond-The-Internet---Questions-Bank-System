@@ -65,11 +65,12 @@ export function useBatterySaver() {
 
   useEffect(() => {
     let batteryManager: any = null;
+    let isMounted = true;
 
     const handleBatteryChange = () => {
-      if (!batteryManager) return;
-      const level = batteryManager.level;
-      const charging = batteryManager.charging;
+      if (!isMounted || !batteryManager) return;
+      const level = typeof batteryManager.level === 'number' ? batteryManager.level : 1;
+      const charging = Boolean(batteryManager.charging);
       setBatteryLevel(level);
 
       // Tự động phát hiện và kích hoạt chế độ siêu tiết kiệm pin nếu dưới 20% và không sạc
@@ -84,14 +85,25 @@ export function useBatterySaver() {
       }
     };
 
-    if ('getBattery' in navigator) {
-      (navigator as any).getBattery().then((battery: any) => {
-        batteryManager = battery;
-        handleBatteryChange();
+    if (
+      typeof navigator !== 'undefined' &&
+      'getBattery' in navigator &&
+      typeof (navigator as any).getBattery === 'function'
+    ) {
+      Promise.resolve((navigator as any).getBattery())
+        .then((battery: any) => {
+          if (!isMounted || !battery) return;
+          batteryManager = battery;
+          handleBatteryChange();
 
-        batteryManager.addEventListener('levelchange', handleBatteryChange);
-        batteryManager.addEventListener('chargingchange', handleBatteryChange);
-      });
+          if (typeof batteryManager.addEventListener === 'function') {
+            batteryManager.addEventListener('levelchange', handleBatteryChange);
+            batteryManager.addEventListener('chargingchange', handleBatteryChange);
+          }
+        })
+        .catch(() => {
+          // Ignore unsupported or restricted Battery Status API environments
+        });
     }
 
     const handleCustomEvent = (e: Event) => {
@@ -109,9 +121,10 @@ export function useBatterySaver() {
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
+      isMounted = false;
       window.removeEventListener(EVENT_NAME, handleCustomEvent);
       window.removeEventListener('storage', handleStorageChange);
-      if (batteryManager) {
+      if (batteryManager && typeof batteryManager.removeEventListener === 'function') {
         batteryManager.removeEventListener('levelchange', handleBatteryChange);
         batteryManager.removeEventListener('chargingchange', handleBatteryChange);
       }

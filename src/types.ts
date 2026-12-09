@@ -1053,22 +1053,24 @@ export interface PickedDriveFile {
 export type MainTab =
   | 'OVERVIEW'
   | 'QUESTIONS'
-  | 'MODERATION'
   | 'AI_STUDIO'
-  | 'AUTOPILOT'
-  | 'OPERATIONS'
-  | 'MANAGEMENT'
-  | 'EXCEL_HUB'
-  | 'SCENARIOS'
-  | 'LEGAL_DOCS'
-  | 'MATRIX'
-  | 'STATS'
-  | 'PRACTICE';
+  | 'PACKAGING'
+  | 'GOVERNANCE';
+
+export type OverviewSubTab = 'SUMMARY' | 'MATRIX' | 'HEATMAP' | 'STATS' | 'DIFFICULTY';
+export type QuestionsWorkspaceView = 'REPOSITORY' | 'MODERATION' | 'QUALITY';
+export type QuestionsQualitySubTab = 'DUPLICATES' | 'PSYCHOMETRICS' | 'LINTER' | 'GAP_ANALYSIS';
+export type AnalyticsSubTab = 'MATRIX' | 'HEATMAP' | 'STATS';
+export type AiStudioSubTab = 'GENERATOR' | 'AUTOPILOT' | 'SCENARIOS' | 'EXCEL_IMPORT' | 'CHAT' | 'TOOLS';
+export type PackagingSubTab = 'EXAM_GENERATOR' | 'EXPORT_PRINT' | 'SEAL_VAULT' | 'LIFECYCLE_RESERVE' | 'PRACTICE';
+export type GovernanceSubTab = 'CATEGORIES' | 'TAGS' | 'SMART_TAGGING' | 'USERS_RBAC' | 'LEGAL_DOCS';
+export type SettingsModalTab = 'APPEARANCE' | 'CONNECTIONS' | 'BATTERY' | 'SYSTEM';
 
 export type DashboardActionType =
   | 'NEW_QUESTION'
   | 'OPERATIONS_SUITE'
   | 'MANAGEMENT_SUITE'
+  | 'MODERATION_VIEW'
   | 'USER_ROLES_MANAGER'
   | 'SMART_TAGGING'
   | 'DIFFICULTY_ADVISOR'
@@ -1081,4 +1083,3 @@ export type DashboardActionType =
   | 'CATEGORIES_MANAGER'
   | 'SHORTCUTS_MODAL'
   | 'FOCUS_SEARCH';
-

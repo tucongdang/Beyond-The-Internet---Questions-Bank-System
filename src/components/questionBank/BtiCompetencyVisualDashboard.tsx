@@ -44,6 +44,7 @@ import {
   DigitalCompetencyDomainKey,
   CognitiveLevel
 } from '../../types';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 import {
   DIGITAL_COMPETENCY_DOMAINS,
   COGNITIVE_LEVELS,
@@ -381,8 +382,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
               <h2 className="text-base sm:text-lg font-bold text-white font-sans tracking-tight">
                 Bảng Điều Khiển Trực Quan Ma Trận Độ Phủ
               </h2>
-              <span className="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-[4px] bg-amber-500/15 text-amber-300 border border-amber-400/30">
-                TT 02/2025/TT-BGDĐT
+              <span className="text-xs font-mono font-semibold text-amber-300">
+                · TT 02/2025/TT-BGDĐT
               </span>
             </div>
             <p className="text-xs text-[#B6A6D8] mt-0.5 font-sans">
@@ -393,8 +394,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
 
         {/* Global Controls: Target Selector & Shortcuts */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-2 bg-[#100421] px-3 py-1.5 rounded-[4px] border border-purple-500/30 text-xs font-mono">
-            <Target className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex items-center gap-2 bg-[#100421] px-3 py-1.5 rounded-[4px] border border-purple-500/30 text-xs font-sans">
+            <Target className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="text-slate-300">Chỉ tiêu / Kỹ năng:</span>
             <select
               value={targetPerSkill}
@@ -402,7 +403,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                 vibrateTap();
                 setTargetPerSkill(Number(e.target.value));
               }}
-              className="bg-[#1C093B] text-amber-300 font-bold border border-amber-500/40 rounded px-2 py-0.5 focus:outline-none cursor-pointer"
+              className="bg-[#1C093B] text-amber-300 font-mono font-bold border border-amber-500/40 rounded px-2 py-0.5 focus:outline-none cursor-pointer"
             >
               <option value={1}>≥ 1 câu (Cơ bản)</option>
               <option value={2}>≥ 2 câu / kỹ năng</option>
@@ -419,10 +420,10 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                 soundFx.playClick();
                 onNavigateToFullMatrix();
               }}
-              className="px-3 py-1.5 bg-[#241148] hover:bg-[#341866] text-amber-300 border border-amber-400/40 rounded-[4px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3 py-1.5 bg-[#241148] hover:bg-[#341866] text-amber-300 border border-amber-400/40 rounded-[4px] text-xs font-sans font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Ma Trận 6x4 Lưới</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           )}
         </div>
@@ -444,7 +445,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
               ({kpis.coveredSkills}/24 kỹ năng)
             </span>
           </div>
-          <div className="w-full h-1.5 bg-[#0D0420]/70 rounded-full overflow-hidden border border-white/12">
+          <div className="w-full h-1.5 bg-[#0D0420]/70 rounded-[2px] overflow-hidden border border-white/12">
             <div
               className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500"
               style={{ width: `${kpis.coverageRate}%` }}
@@ -523,7 +524,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
               I. Cơ Cấu Độ Phủ Theo Biểu Đồ Tròn
             </h3>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-sans text-slate-400">
             Bấm vào lát cắt hoặc nhãn để lọc kỹ năng
           </span>
         </div>
@@ -533,8 +534,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
           {/* Pie Chart 1: Domain Share (6 Miền) */}
           <div className="p-3.5 bg-[#120424] border border-purple-500/30 rounded-[4px] space-y-2 flex flex-col justify-between shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-sky-300">1. Tỷ Trọng 6 Miền Năng Lực</span>
-              <span className="text-[10.5px] font-mono text-slate-400">{totalQuestions} câu</span>
+              <span className="text-xs font-sans font-bold text-sky-300">1. Tỷ Trọng 6 Miền Năng Lực</span>
+              <span className="text-[11px] font-mono tabular-nums text-slate-400">{totalQuestions} câu</span>
             </div>
 
             <div className="h-56 w-full relative flex items-center justify-center">
@@ -580,8 +581,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
 
               {/* Center donut metric */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="text-lg font-mono font-black text-amber-300">{totalQuestions}</span>
-                <span className="text-[9.5px] font-mono text-slate-300 uppercase">Câu hỏi</span>
+                <span className="text-lg font-mono tabular-nums font-black text-amber-300">{totalQuestions}</span>
+                <span className="text-[10px] font-sans text-slate-300 uppercase">Câu hỏi</span>
               </div>
             </div>
 
@@ -596,16 +597,16 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                     soundFx.playClick();
                     setSelectedDomainFilter(prev => prev === d.domainKey ? 'ALL' : d.domainKey as DigitalCompetencyDomainKey);
                   }}
-                  className={`px-1.5 py-1 rounded text-left transition flex items-center gap-1 cursor-pointer truncate border ${
+                  className={`px-1.5 py-1 rounded text-left transition flex items-center gap-1 cursor-pointer truncate border whitespace-nowrap ${
                     selectedDomainFilter === d.domainKey
                       ? 'bg-amber-500/30 border-amber-400 text-white font-bold'
                       : 'bg-black/30 border-white/10 text-slate-300 hover:text-white'
                   }`}
                   title={`${d.code}: ${d.name} (${d.value} câu)`}
                 >
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                  <span className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: d.color }} />
                   <span className="truncate">{d.code}</span>
-                  <span className="font-bold ml-auto">{d.value}</span>
+                  <span className="font-bold tabular-nums ml-auto">{d.value}</span>
                 </button>
               ))}
             </div>
@@ -614,8 +615,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
           {/* Pie Chart 2: Cognitive Levels Distribution */}
           <div className="p-3.5 bg-[#120424] border border-purple-500/30 rounded-[4px] space-y-2 flex flex-col justify-between shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-emerald-300">2. Cơ Cấu 4 Mức Độ Nhận Thức</span>
-              <span className="text-[10.5px] font-mono text-slate-400">Chuẩn 40-30-20-10</span>
+              <span className="text-xs font-sans font-bold text-emerald-300">2. Cơ Cấu 4 Mức Độ Nhận Thức</span>
+              <span className="text-[10.5px] font-sans text-slate-400">Chuẩn <span className="font-mono tabular-nums">40-30-20-10</span></span>
             </div>
 
             <div className="h-56 w-full relative flex items-center justify-center">
@@ -647,15 +648,15 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
             </div>
 
             {/* Cognitive Level breakdown cards */}
-            <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10.5px] font-mono">
+            <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10.5px] font-sans">
               {cognitivePieData.map(l => (
                 <div key={l.level} className="p-1.5 rounded bg-black/30 border border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-1 truncate">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: l.color }} />
+                    <span className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: l.color }} />
                     <span className="text-slate-200 truncate">{l.name}</span>
                   </div>
-                  <div className="font-bold text-white shrink-0 ml-1">
-                    {l.value} <span className="text-[9px] text-slate-400 font-normal">({l.benchmarkPct})</span>
+                  <div className="font-mono tabular-nums font-bold text-white shrink-0 ml-1">
+                    {l.value} <span className="text-[9.5px] text-slate-400 font-normal">({l.benchmarkPct})</span>
                   </div>
                 </div>
               ))}
@@ -665,8 +666,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
           {/* Pie Chart 3: Skill Coverage Achievement Donut */}
           <div className="p-3.5 bg-[#120424] border border-purple-500/30 rounded-[4px] space-y-2 flex flex-col justify-between shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-amber-300">3. Trạng Thái Đạt Chuẩn 24 Kỹ Năng</span>
-              <span className="text-[10.5px] font-mono text-slate-400">Target ≥ {targetPerSkill}</span>
+              <span className="text-xs font-sans font-bold text-amber-300">3. Trạng Thái Đạt Chuẩn 24 Kỹ Năng</span>
+              <span className="text-[10.5px] font-mono tabular-nums text-slate-400">Target ≥ {targetPerSkill}</span>
             </div>
 
             <div className="h-56 w-full relative flex items-center justify-center">
@@ -695,19 +696,19 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
               </ResponsiveContainer>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="text-lg font-mono font-black text-emerald-300">{kpis.metSkills}/24</span>
-                <span className="text-[9.5px] font-mono text-slate-300 uppercase">Đạt chuẩn</span>
+                <span className="text-lg font-mono tabular-nums font-black text-emerald-300">{kpis.metSkills}/24</span>
+                <span className="text-[10px] font-sans text-slate-300 uppercase">Đạt chuẩn</span>
               </div>
             </div>
 
-            <div className="space-y-1 pt-1 text-[11px] font-mono">
+            <div className="space-y-1 pt-1 text-[11px] font-sans">
               {coverageStatusPieData.map(s => (
                 <div key={s.name} className="flex items-center justify-between px-2 py-1 rounded bg-black/30 border border-white/10">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+                    <span className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: s.color }} />
                     <span className="text-slate-300 text-[10.5px]">{s.name}</span>
                   </div>
-                  <strong className="text-white font-bold">{s.value} kỹ năng</strong>
+                  <strong className="text-white font-semibold"><span className="font-mono tabular-nums">{s.value}</span> kỹ năng</strong>
                 </div>
               ))}
             </div>
@@ -721,20 +722,20 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-500/20 pb-2">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-amber-400" />
-            <h3 className="text-xs font-bold font-mono text-amber-300 uppercase tracking-wide">
+            <h3 className="text-xs font-bold font-sans text-amber-300 uppercase tracking-wide">
               II. BIỂU ĐỒ CỘT ĐỘ PHỦ KỸ NĂNG &amp; MA TRẬN BTI
             </h3>
           </div>
 
           {/* Sub-view toggle buttons for Bar Chart */}
-          <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-mono">
+          <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-sans">
             <button
               type="button"
               onClick={() => {
                 vibrateTap();
                 setBarChartType('SUB_COMPETENCY');
               }}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                 barChartType === 'SUB_COMPETENCY'
                   ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                   : 'bg-[#120424] text-slate-300 border-white/10 hover:text-white'
@@ -750,7 +751,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                 vibrateTap();
                 setBarChartType('DOMAIN_LEVEL_STACKED');
               }}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                 barChartType === 'DOMAIN_LEVEL_STACKED'
                   ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                   : 'bg-[#120424] text-slate-300 border-white/10 hover:text-white'
@@ -766,21 +767,21 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                 vibrateTap();
                 setBarChartType('GAP_DEFICIT');
               }}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                 barChartType === 'GAP_DEFICIT'
                   ? 'bg-rose-600 text-white border-rose-400 shadow-sm'
                   : 'bg-rose-950/40 text-rose-300 border-rose-500/30 hover:bg-rose-900/60'
               }`}
             >
               <Flame className="w-3 h-3 text-rose-400" />
-              <span>Khoảng Trống Thiếu Hụt ({gapDeficitBarData.length})</span>
+              <span>Khoảng Trống Thiếu Hụt (<span className="font-mono tabular-nums">{gapDeficitBarData.length}</span>)</span>
             </button>
           </div>
         </div>
 
         {/* Bar Chart Filter Controls Toolbar (Only for Sub-Competency View) */}
         {barChartType === 'SUB_COMPETENCY' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[#120424] border border-purple-500/25 rounded-[4px] text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[#120424] border border-purple-500/25 rounded-[4px] text-xs font-sans">
             {/* Domain Filter Pills */}
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-slate-400 text-[11px] flex items-center gap-1">
@@ -794,7 +795,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                   vibrateTap();
                   setSelectedDomainFilter('ALL');
                 }}
-                className={`px-2 py-0.5 rounded text-[10.5px] font-bold border transition cursor-pointer ${
+                className={`px-2 py-0.5 rounded text-[10.5px] font-bold border transition cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedDomainFilter === 'ALL'
                     ? 'bg-amber-500 text-slate-950 border-amber-400'
                     : 'bg-black/30 text-slate-300 border-white/10 hover:text-white'
@@ -814,14 +815,14 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                       vibrateTap();
                       setSelectedDomainFilter(isSelected ? 'ALL' : dKey);
                     }}
-                    className={`px-2 py-0.5 rounded text-[10.5px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+                    className={`px-2 py-0.5 rounded text-[10.5px] font-bold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                         : 'bg-black/30 text-slate-300 border-white/10 hover:text-white'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: domainColors[dKey] }} />
-                    <span>{dom.code}</span>
+                    <span className="w-1.5 h-1.5 rounded-[1px]" style={{ backgroundColor: domainColors[dKey] }} />
+                    <span className="font-mono">{dom.code}</span>
                   </button>
                 );
               })}
@@ -855,7 +856,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                     vibrateTap();
                     setChartOrientation('HORIZONTAL');
                   }}
-                  className={`px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+                  className={`px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                     chartOrientation === 'HORIZONTAL'
                       ? 'bg-amber-500 text-slate-950'
                       : 'bg-[#1C093B] text-slate-400 hover:text-white'
@@ -870,7 +871,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                     vibrateTap();
                     setChartOrientation('VERTICAL');
                   }}
-                  className={`px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+                  className={`px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                     chartOrientation === 'VERTICAL'
                       ? 'bg-amber-500 text-slate-950'
                       : 'bg-[#1C093B] text-slate-400 hover:text-white'
@@ -887,27 +888,27 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         {/* 4.1 VIEW A: 24 SUB-COMPETENCY BAR CHART */}
         {barChartType === 'SUB_COMPETENCY' && (
           <div className="p-4 bg-[#120424] border border-purple-500/30 rounded-[4px] space-y-3 shadow-lg">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
               <div className="flex items-center gap-2">
                 <strong className="text-amber-300 font-bold">
                   {selectedDomainFilter === 'ALL'
                     ? `Toàn Bộ 24 Kỹ Năng Thành Phần (Chuẩn BTI 2026)`
                     : `Các Kỹ Năng Thành Phần của ${DIGITAL_COMPETENCY_DOMAINS[selectedDomainFilter]?.code}: ${DIGITAL_COMPETENCY_DOMAINS[selectedDomainFilter]?.name}`}
                 </strong>
-                <span className="px-1.5 py-0.2 bg-black/40 text-slate-300 rounded text-[10.5px]">
-                  {filteredSortedSubStats.length} kỹ năng
+                <span className="font-mono tabular-nums text-slate-300 text-[11px]">
+                  · {filteredSortedSubStats.length} kỹ năng
                 </span>
               </div>
 
               {/* Color legend guide */}
-              <div className="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+              <div className="flex items-center gap-3 text-[11px] font-sans text-slate-400">
                 <span className="flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" />
-                  <span className="text-emerald-300">Đạt chuẩn (≥{targetPerSkill})</span>
+                  <span className="text-emerald-300">Đạt chuẩn (≥<span className="font-mono">{targetPerSkill}</span>)</span>
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
-                  <span className="text-amber-300">Cần thêm (&lt;{targetPerSkill})</span>
+                  <span className="text-amber-300">Cần thêm (&lt;<span className="font-mono">{targetPerSkill}</span>)</span>
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" />
@@ -1010,8 +1011,8 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
               </ResponsiveContainer>
             </div>
 
-            <p className="text-[11px] text-slate-400 font-mono text-center pt-1 border-t border-purple-500/20">
-              💡 Mẹo: Nhấp vào bất kỳ cột nào trên biểu đồ để xem chi tiết kỹ năng, phân bố mức độ và lọc câu hỏi ngay lập tức.
+            <p className="text-[11px] text-slate-400 font-sans text-center pt-1 border-t border-purple-500/20">
+              Mẹo: Nhấp vào bất kỳ cột nào trên biểu đồ để xem chi tiết kỹ năng, phân bố mức độ và lọc câu hỏi ngay lập tức.
             </p>
           </div>
         )}
@@ -1019,11 +1020,11 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         {/* 4.2 VIEW B: DOMAIN x LEVEL STACKED BAR CHART */}
         {barChartType === 'DOMAIN_LEVEL_STACKED' && (
           <div className="p-4 bg-[#120424] border border-purple-500/30 rounded-[4px] space-y-3 shadow-lg">
-            <div className="flex items-center justify-between text-xs font-mono">
+            <div className="flex items-center justify-between text-xs font-sans">
               <strong className="text-sky-300 font-bold">
                 Phân Phối Xếp Chồng 6 Miền Năng Lực &amp; 4 Mức Độ Nhận Thức
               </strong>
-              <span className="text-slate-400 text-[11px]">Recharts Stacked Bar</span>
+              <span className="text-slate-400 text-[11px]">Biểu đồ cột xếp chồng</span>
             </div>
 
             <div className="h-80 w-full pt-2">
@@ -1049,15 +1050,15 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         {/* 4.3 VIEW C: GAP DEFICIT BAR CHART */}
         {barChartType === 'GAP_DEFICIT' && (
           <div className="p-4 bg-rose-950/20 border border-rose-500/40 rounded-[4px] space-y-3 shadow-lg">
-            <div className="flex items-center justify-between text-xs font-mono">
+            <div className="flex items-center justify-between text-xs font-sans">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-400" />
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                 <strong className="text-rose-200 font-bold">
                   Bảng Xếp Hạng Kỹ Năng Thiếu Hụt (Cần Bổ Sung Thêm Câu Hỏi)
                 </strong>
               </div>
-              <span className="text-[11px] text-rose-300 font-bold">
-                {gapDeficitBarData.length} kỹ năng chưa đạt chỉ tiêu (≥{targetPerSkill} câu)
+              <span className="text-[11px] text-rose-300 font-semibold">
+                <span className="font-mono tabular-nums">{gapDeficitBarData.length}</span> kỹ năng chưa đạt chỉ tiêu (≥<span className="font-mono tabular-nums">{targetPerSkill}</span> câu)
               </span>
             </div>
 
@@ -1108,7 +1109,7 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="p-6 text-center text-emerald-300 font-mono space-y-1">
+              <div className="p-6 text-center text-emerald-300 font-sans space-y-1">
                 <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-400" />
                 <p className="font-bold">Tuyệt vời! Không có kỹ năng nào bị thiếu hụt.</p>
                 <p className="text-xs text-slate-300">Tất cả 24 kỹ năng thành phần đều đã đạt mức chỉ tiêu ≥{targetPerSkill} câu.</p>
@@ -1118,95 +1119,37 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
         )}
       </div>
 
-      {/* 5. SKILL DETAIL POPUP MODAL (When clicking any bar or pie slice) */}
-      {selectedSkillModal && (
-        <div className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn modal-backdrop-isolated select-none">
-          <div className="bg-[#1C093B] border border-amber-400/50 rounded-[4px] max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 text-slate-100">
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-purple-500/30 pb-3">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-3.5 h-3.5 rounded-full shrink-0"
-                  style={{ backgroundColor: selectedSkillModal.domainColor }}
-                />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-amber-300 text-sm">
-                      Kỹ năng {selectedSkillModal.code}
-                    </span>
-                    <span className="px-1.5 py-0.2 rounded text-[10.5px] font-mono font-bold bg-purple-900/60 text-purple-200 border border-purple-400/40">
-                      {selectedSkillModal.domainCode}
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-bold text-white mt-0.5">
-                    {selectedSkillModal.name}
-                  </h4>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSelectedSkillModal(null)}
-                className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Description */}
-            <p className="text-xs text-[#B6A6D8] font-sans italic bg-[#100421] p-2.5 rounded border border-purple-500/20">
-              "{selectedSkillModal.description}"
-            </p>
-
-            {/* Coverage Status Indicator */}
-            <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
-              <div className="p-2 bg-black/30 rounded border border-white/10">
-                <div className="text-slate-400 text-[10.5px]">Số câu hiện có</div>
-                <strong className="text-lg text-amber-300 font-bold">{selectedSkillModal.count}</strong>
-              </div>
-              <div className="p-2 bg-black/30 rounded border border-white/10">
-                <div className="text-slate-400 text-[10.5px]">Chỉ tiêu chuẩn</div>
-                <strong className="text-lg text-slate-200 font-bold">≥ {selectedSkillModal.target}</strong>
-              </div>
-              <div className={`p-2 rounded border ${
-                selectedSkillModal.isMet 
-                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' 
-                  : selectedSkillModal.isZero
-                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
-                  : 'bg-amber-950/40 border-amber-500/40 text-amber-300'
-              }`}>
-                <div className="text-[10.5px]">Tình trạng</div>
-                <strong className="text-xs font-bold">
-                  {selectedSkillModal.isMet ? 'Đạt chuẩn ✓' : selectedSkillModal.isZero ? '0 câu (Trắng)' : `Thiếu ${selectedSkillModal.deficit} câu`}
-                </strong>
-              </div>
-            </div>
-
-            {/* Level breakdown pills */}
-            <div className="space-y-1.5">
-              <span className="text-xs font-mono text-slate-300 font-bold">Phân rã theo 4 Mức độ nhận thức:</span>
-              <div className="grid grid-cols-4 gap-1.5 text-center text-xs font-mono">
-                <div className="p-1.5 rounded bg-sky-950/40 border border-sky-500/30">
-                  <div className="text-[10px] text-sky-300">Nhận biết</div>
-                  <strong className="text-white">{selectedSkillModal.byLevel.NHAN_BIET}</strong>
-                </div>
-                <div className="p-1.5 rounded bg-emerald-950/40 border border-emerald-500/30">
-                  <div className="text-[10px] text-emerald-300">Thông hiểu</div>
-                  <strong className="text-white">{selectedSkillModal.byLevel.THONG_HIEU}</strong>
-                </div>
-                <div className="p-1.5 rounded bg-amber-950/40 border border-amber-500/30">
-                  <div className="text-[10px] text-amber-300">Vận dụng</div>
-                  <strong className="text-white">{selectedSkillModal.byLevel.VAN_DUNG}</strong>
-                </div>
-                <div className="p-1.5 rounded bg-rose-950/40 border border-rose-500/30">
-                  <div className="text-[10px] text-rose-300">VD Cao</div>
-                  <strong className="text-white">{selectedSkillModal.byLevel.VAN_DUNG_CAO}</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons: Filter in Bank or Add Question */}
-            <div className="flex items-center gap-2 pt-2 border-t border-purple-500/30">
+      {/* 5. SKILL DETAIL POPUP MODAL (Standardized onto ResponsiveModal) */}
+      <ResponsiveModal
+        isOpen={Boolean(selectedSkillModal)}
+        onClose={() => setSelectedSkillModal(null)}
+        maxWidth="lg"
+        zIndexClass="z-[9999]"
+        title={
+          selectedSkillModal ? (
+            <span className="flex items-center gap-2 flex-wrap">
+              <span className="font-mono tabular-nums text-amber-300">
+                Kỹ năng {selectedSkillModal.code}
+              </span>
+              <span className="text-xs font-normal text-[#B6A6D8]">
+                · {selectedSkillModal.domainCode}
+              </span>
+            </span>
+          ) : undefined
+        }
+        subtitle={selectedSkillModal?.name}
+        icon={
+          selectedSkillModal ? (
+            <div
+              className="w-3.5 h-3.5 rounded-[2px] shrink-0"
+              style={{ backgroundColor: selectedSkillModal.domainColor }}
+            />
+          ) : undefined
+        }
+        bodyClassName="space-y-4 font-sans"
+        footer={
+          selectedSkillModal && (onFilterQuestionsBySkill || onOpenAddQuestionForSkill) ? (
+            <div className="flex items-center gap-2 w-full">
               {onFilterQuestionsBySkill && (
                 <button
                   type="button"
@@ -1216,10 +1159,10 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                     onFilterQuestionsBySkill(selectedSkillModal.domainKey, selectedSkillModal.code);
                     setSelectedSkillModal(null);
                   }}
-                  className="flex-1 py-2 bg-[#241148] hover:bg-[#341866] text-sky-300 border border-sky-400/40 rounded text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="flex-1 py-2 px-3 bg-[#241148] hover:bg-[#341866] text-sky-200 border border-sky-400/35 rounded-[4px] text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
-                  <Search className="w-3.5 h-3.5" />
-                  <span>Lọc trong Ngân Hàng</span>
+                  <Search className="w-3.5 h-3.5 shrink-0" />
+                  <span>Lọc trong Ngân hàng</span>
                 </button>
               )}
 
@@ -1232,16 +1175,71 @@ export const BtiCompetencyVisualDashboard: React.FC<BtiCompetencyVisualDashboard
                     onOpenAddQuestionForSkill(selectedSkillModal.domainKey, selectedSkillModal.code);
                     setSelectedSkillModal(null);
                   }}
-                  className="flex-1 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-md"
+                  className="fluent-btn-primary flex-1 py-2 px-3 rounded-[4px] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Soạn Câu Hỏi Mới</span>
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                  <span>Soạn câu hỏi mới</span>
                 </button>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          ) : undefined
+        }
+      >
+        {selectedSkillModal && (
+          <>
+            <p className="text-xs text-[#B6A6D8] bg-[#0D0420] p-3 rounded-[4px] border border-white/10 leading-relaxed">
+              {selectedSkillModal.description}
+            </p>
+
+            {/* Coverage Status Indicator */}
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="p-2.5 bg-[#0D0420]/80 rounded-[4px] border border-white/10">
+                <div className="text-white/55 text-[11px]">Số câu hiện có</div>
+                <strong className="text-lg font-mono tabular-nums text-amber-300 font-bold">{selectedSkillModal.count}</strong>
+              </div>
+              <div className="p-2.5 bg-[#0D0420]/80 rounded-[4px] border border-white/10">
+                <div className="text-white/55 text-[11px]">Chỉ tiêu chuẩn</div>
+                <strong className="text-lg font-mono tabular-nums text-white font-bold">≥ {selectedSkillModal.target}</strong>
+              </div>
+              <div className={`p-2.5 rounded-[4px] border ${
+                selectedSkillModal.isMet 
+                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' 
+                  : selectedSkillModal.isZero
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
+                  : 'bg-amber-950/40 border-amber-500/40 text-amber-300'
+              }`}>
+                <div className="text-[11px]">Tình trạng</div>
+                <strong className="text-xs font-bold">
+                  {selectedSkillModal.isMet ? 'Đạt chuẩn ✓' : selectedSkillModal.isZero ? '0 câu (Trắng)' : `Thiếu ${selectedSkillModal.deficit} câu`}
+                </strong>
+              </div>
+            </div>
+
+            {/* Level breakdown */}
+            <div className="space-y-1.5">
+              <span className="text-xs text-white/80 font-semibold block">Phân rã theo 4 mức độ nhận thức</span>
+              <div className="grid grid-cols-4 gap-1.5 text-center text-xs">
+                <div className="p-2 rounded-[4px] bg-sky-950/35 border border-sky-500/25">
+                  <div className="text-[11px] text-sky-300">Nhận biết</div>
+                  <strong className="font-mono tabular-nums text-white">{selectedSkillModal.byLevel.NHAN_BIET}</strong>
+                </div>
+                <div className="p-2 rounded-[4px] bg-emerald-950/35 border border-emerald-500/25">
+                  <div className="text-[11px] text-emerald-300">Thông hiểu</div>
+                  <strong className="font-mono tabular-nums text-white">{selectedSkillModal.byLevel.THONG_HIEU}</strong>
+                </div>
+                <div className="p-2 rounded-[4px] bg-amber-950/35 border border-amber-500/25">
+                  <div className="text-[11px] text-amber-300">Vận dụng</div>
+                  <strong className="font-mono tabular-nums text-white">{selectedSkillModal.byLevel.VAN_DUNG}</strong>
+                </div>
+                <div className="p-2 rounded-[4px] bg-rose-950/35 border border-rose-500/25">
+                  <div className="text-[11px] text-rose-300">VD Cao</div>
+                  <strong className="font-mono tabular-nums text-white">{selectedSkillModal.byLevel.VAN_DUNG_CAO}</strong>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </ResponsiveModal>
 
     </div>
   );

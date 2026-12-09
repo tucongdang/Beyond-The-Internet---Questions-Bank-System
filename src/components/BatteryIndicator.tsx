@@ -15,7 +15,6 @@ import {
   getAutoBatterySaverEnabled,
   setBatterySaverMode
 } from '../utils/batterySaverUtils';
-import { BatterySaverModal } from './BatterySaverModal';
 import { vibrateTap } from '../utils/hapticUtils';
 
 interface BatteryManager extends EventTarget {
@@ -57,7 +56,6 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
   const { localLanguage } = useLanguage();
 
   const { isBatterySaver } = useBatterySaver();
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [batteryState, setBatteryState] = useState<BatteryState>({
     supported: false,
@@ -72,19 +70,25 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
     let isMounted = true;
 
     const updateBatteryInfo = (bm: BatteryManager) => {
-      if (!isMounted) return;
+      if (!isMounted || !bm) return;
+      const level = typeof bm.level === 'number' ? bm.level : 1;
+      const charging = Boolean(bm.charging);
       setBatteryState({
         supported: true,
-        charging: bm.charging,
-        level: bm.level,
-        chargingTime: bm.chargingTime,
-        dischargingTime: bm.dischargingTime
+        charging,
+        level,
+        chargingTime: typeof bm.chargingTime === 'number' ? bm.chargingTime : 0,
+        dischargingTime: typeof bm.dischargingTime === 'number' ? bm.dischargingTime : Infinity
       });
 
       // Auto-enable battery saver if battery drops below 20% and not charging
-      if (bm.level <= 0.20 && !bm.charging && getAutoBatterySaverEnabled()) {
+      if (level <= 0.20 && !charging && getAutoBatterySaverEnabled()) {
         setBatterySaverMode(true);
       }
+    };
+
+    const handleChange = () => {
+      if (batteryManager) updateBatteryInfo(batteryManager);
     };
 
     if (
@@ -92,19 +96,18 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
       'getBattery' in navigator &&
       typeof (navigator as any).getBattery === 'function'
     ) {
-      (navigator as any)
-        .getBattery()
+      Promise.resolve((navigator as any).getBattery())
         .then((bm: BatteryManager) => {
-          if (!isMounted) return;
+          if (!isMounted || !bm) return;
           batteryManager = bm;
           updateBatteryInfo(bm);
 
-          const handleChange = () => updateBatteryInfo(bm);
-
-          bm.addEventListener('chargingchange', handleChange);
-          bm.addEventListener('levelchange', handleChange);
-          bm.addEventListener('chargingtimechange', handleChange);
-          bm.addEventListener('dischargingtimechange', handleChange);
+          if (typeof bm.addEventListener === 'function') {
+            bm.addEventListener('chargingchange', handleChange);
+            bm.addEventListener('levelchange', handleChange);
+            bm.addEventListener('chargingtimechange', handleChange);
+            bm.addEventListener('dischargingtimechange', handleChange);
+          }
         })
         .catch(() => {
           if (isMounted) {
@@ -115,13 +118,11 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
 
     return () => {
       isMounted = false;
-      if (batteryManager) {
-        const bm = batteryManager;
-        const handleChange = () => updateBatteryInfo(bm);
-        bm.removeEventListener('chargingchange', handleChange);
-        bm.removeEventListener('levelchange', handleChange);
-        bm.removeEventListener('chargingtimechange', handleChange);
-        bm.removeEventListener('dischargingtimechange', handleChange);
+      if (batteryManager && typeof batteryManager.removeEventListener === 'function') {
+        batteryManager.removeEventListener('chargingchange', handleChange);
+        batteryManager.removeEventListener('levelchange', handleChange);
+        batteryManager.removeEventListener('chargingtimechange', handleChange);
+        batteryManager.removeEventListener('dischargingtimechange', handleChange);
       }
     };
   }, []);
@@ -130,8 +131,8 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
     vibrateTap();
     if (onOpenBatterySaverModal) {
       onOpenBatterySaverModal();
-    } else {
-      setIsModalOpen(true);
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('bti-open-settings', { detail: { tab: 'BATTERY' } }));
     }
   };
 
@@ -294,16 +295,6 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
         >
           <div className="flex items-center gap-1 relative">
             <BatteryIcon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${visuals.iconColor}`} />
-            {isBatterySaver ? (
-              <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-              </span>
-            ) : isCharging ? (
-              <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-400" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-            ) : null}
           </div>
 
           <div className="flex flex-col items-start leading-none">
@@ -319,16 +310,11 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
                 <span>Pin</span>
               )}
             </span>
-            <span className={`text-xs font-mono font-bold tracking-tight ${visuals.textColor}`}>
+            <span className={`text-xs font-mono font-bold tracking-tight tabular-nums ${visuals.textColor}`}>
               {percent}%
             </span>
           </div>
         </button>
-      )}
-
-      {/* Render BatterySaverModal internally if state managed locally */}
-      {!onOpenBatterySaverModal && (
-        <BatterySaverModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       )}
     </>
   );

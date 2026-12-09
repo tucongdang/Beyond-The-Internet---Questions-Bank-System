@@ -126,7 +126,7 @@ const SetupScreen: React.FC<{
               soundFx.playClick();
               setConfig(prev => ({ ...prev, domains: [...ALL_DOMAINS] })); 
             }}
-            className="text-xs text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/60 px-2.5 py-1 rounded-[4px] border border-purple-500/30 transition cursor-pointer"
+            className="text-xs text-purple-300 hover:text-white bg-purple-950/40 hover:bg-purple-900/60 px-2.5 py-1 rounded-[4px] border border-purple-500/30 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             Chọn tất cả
           </button>
@@ -286,7 +286,7 @@ const SetupScreen: React.FC<{
             soundFx.playClick(); 
             onStart(); 
           }}
-          className="fluent-btn-primary w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-lg"
+          className="fluent-btn-primary w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-lg whitespace-nowrap shrink-0"
         >
           <PlayCircle className="w-5 h-5 text-[#190839]" />
           <span>Bắt Đầu Làm Bài Thi Thử</span>
@@ -358,7 +358,7 @@ const ExamScreen: React.FC<{
         <button
           type="button"
           onClick={() => { vibrateTap(); setConfirmAction('ABANDON'); }}
-          className="fluent-btn-secondary px-3 py-1.5 text-xs font-sans text-rose-300 hover:text-white border-rose-500/30 hover:bg-rose-600/30 cursor-pointer flex items-center gap-1.5"
+          className="fluent-btn-secondary px-3 py-1.5 text-xs font-sans text-rose-300 hover:text-white border-rose-500/30 hover:bg-rose-600/30 cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <X className="w-3.5 h-3.5" />
           <span>Hủy Bài</span>
@@ -468,7 +468,7 @@ const ExamScreen: React.FC<{
             soundFx.playClick();
             setCurrentIndex(i => i - 1); 
           }}
-          className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+          className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Câu Trước</span>
@@ -513,7 +513,7 @@ const ExamScreen: React.FC<{
               soundFx.playClick();
               setCurrentIndex(i => i + 1); 
             }}
-            className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="fluent-btn-secondary px-4 py-2 text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Câu Sau</span>
             <ChevronRight className="w-4 h-4" />
@@ -525,7 +525,7 @@ const ExamScreen: React.FC<{
               vibrateTap(); 
               setConfirmAction('SUBMIT'); 
             }}
-            className="fluent-btn-primary px-4 py-2 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer shadow-md"
+            className="fluent-btn-primary px-4 py-2 text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer shadow-md whitespace-nowrap shrink-0"
           >
             <ListChecks className="w-4 h-4 text-[#190839]" />
             <span>Nộp Bài</span>
@@ -680,9 +680,9 @@ const ResultsScreen: React.FC<{
                       {dc}/{dt} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-white/10 rounded-[2px] overflow-hidden">
                     <div 
-                      className={`h-full rounded-full transition-all duration-700 ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                      className={`h-full rounded-[2px] transition-all duration-700 ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
                       style={{ width: `${pct}%` }} 
                     />
                   </div>
@@ -712,9 +712,9 @@ const ResultsScreen: React.FC<{
                       {cc}/{ct} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-white/10 rounded-[2px] overflow-hidden">
                     <div 
-                      className={`h-full rounded-full transition-all duration-700 ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                      className={`h-full rounded-[2px] transition-all duration-700 ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'}`}
                       style={{ width: `${pct}%` }} 
                     />
                   </div>
@@ -730,7 +730,7 @@ const ResultsScreen: React.FC<{
         <button
           type="button"
           onClick={() => { vibrateSuccess(); onRetry(); }}
-          className="fluent-btn-primary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="fluent-btn-primary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-4 h-4 text-[#190839]" />
           <span>Luyện Tập Lại</span>
@@ -739,7 +739,7 @@ const ResultsScreen: React.FC<{
         <button
           type="button"
           onClick={() => { vibrateTap(); setShowReview(v => !v); }}
-          className="fluent-btn-secondary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          className="fluent-btn-secondary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
         >
           <BookOpen className="w-4 h-4 text-amber-300" />
           <span>{showReview ? 'Ẩn Đáp Án Chi Tiết' : 'Xem Lại Đáp Án'}</span>
@@ -749,7 +749,7 @@ const ResultsScreen: React.FC<{
           <button
             type="button"
             onClick={() => { vibrateTap(); onClose(); }}
-            className="fluent-btn-secondary px-3.5 py-2.5 text-xs cursor-pointer"
+            className="fluent-btn-secondary px-3.5 py-2.5 text-xs cursor-pointer whitespace-nowrap shrink-0"
             title="Đóng chế độ thi thử"
           >
             <X className="w-4 h-4" />

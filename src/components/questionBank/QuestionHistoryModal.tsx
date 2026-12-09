@@ -37,9 +37,7 @@ import { vibrateSuccess, vibrateWarning, vibrateTap } from '../../utils/hapticUt
 import { QuestionHistoryPdfReportModal } from './QuestionHistoryPdfReportModal';
 import { ResponsiveModal } from '../ui/ResponsiveModal';
 
-interface QuestionHistoryModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+export interface QuestionHistoryPanelProps {
   question: QuestionItem | null;
   onRevertSuccess?: (updatedQuestion: QuestionItem) => void;
 }
@@ -73,9 +71,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   { id: 'media_obstacle', label: 'Đa phương tiện & Dữ liệu VCNV', desc: 'Hình ảnh đính kèm và cấu hình ô chữ', icon: '🖼️' }
 ];
 
-export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
-  isOpen,
-  onClose,
+export const QuestionHistoryPanel: React.FC<QuestionHistoryPanelProps> = ({
   question,
   onRevertSuccess
 }) => {
@@ -142,7 +138,7 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
     return versions.find(v => v.id === targetRevertVersionId) || versions[1];
   }, [versions, targetRevertVersionId, selectedSnapshots, currentVersion]);
 
-  if (!isOpen || !question) return null;
+  if (!question) return null;
 
   // Toggle version selection in bulk list
   const handleToggleVersionCheck = (vId: string, e: React.MouseEvent) => {
@@ -302,118 +298,86 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
   }
 
   return (
-    <>
-      <ResponsiveModal
-        isOpen={isOpen}
-        onClose={onClose}
-        maxWidth="6xl"
-        title={
-          <span className="flex items-center gap-2 flex-wrap">
-            <span>Lịch Sử Phiên Bản &amp; Khôi Phục Hàng Loạt</span>
-            <span className="px-2 py-0.5 rounded-[4px] bg-theme-accent/15 border border-theme-accent/35 text-theme-accent text-xs font-mono font-bold">
-              {question.id}
+    <div className="flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans">
+      {/* Sub-navigation bar for History / Compare / Audit / PDF */}
+      <div className="px-4 py-2 bg-[#160A2A] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="inline-flex rounded-[4px] bg-[#0D0420] p-0.5 border border-white/12 font-sans text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              setActiveTab('versions');
+            }}
+            className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === 'versions'
+                ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
+                : 'text-[#B6A6D8] hover:text-white'
+            }`}
+          >
+            <GitBranch className="w-3.5 h-3.5" />
+            <span>
+              Lịch sử (<span className="font-mono tabular-nums">{versions.length}</span>)
             </span>
-            <span className="text-xs text-[#B6A6D8] font-mono tabular-nums font-normal">
-              ({versions.length} mốc)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              if (selectedVersionIds.length === 0 && versions.length > 1) {
+                setSelectedVersionIds([versions[0].id, versions[1].id]);
+              }
+              setActiveTab('compare');
+            }}
+            className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === 'compare'
+                ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
+                : 'text-[#B6A6D8] hover:text-white'
+            }`}
+          >
+            <Columns3 className="w-3.5 h-3.5" />
+            <span>
+              So sánh (<span className="font-mono tabular-nums">{selectedVersionIds.length || (versions.length > 1 ? 2 : 1)}</span>)
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              vibrateTap();
+              setActiveTab('audit');
+            }}
+            className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === 'audit'
+                ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
+                : 'text-[#B6A6D8] hover:text-white'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>
+              Nhật ký (<span className="font-mono tabular-nums">{logs.length}</span>)
+            </span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 ml-auto">
+          <span className="hidden lg:inline text-[11px] text-[#B6A6D8] font-sans">
+            Khôi phục có chọn lọc tự động lưu vết phiên bản mới
           </span>
-        }
-        subtitle={question.question_text}
-        icon={<History className="w-4 h-4 text-sky-300" />}
-        panelClassName="lg:h-[92vh]"
-        bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
-        headerRight={
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex rounded-[4px] bg-[#0D0420] p-0.5 border border-white/12 font-sans text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  setActiveTab('versions');
-                }}
-                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'versions'
-                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
-                    : 'text-[#B6A6D8] hover:text-white'
-                }`}
-              >
-                <GitBranch className="w-3.5 h-3.5" />
-                <span>
-                  Lịch sử (<span className="font-mono tabular-nums">{versions.length}</span>)
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  if (selectedVersionIds.length === 0 && versions.length > 1) {
-                    setSelectedVersionIds([versions[0].id, versions[1].id]);
-                  }
-                  setActiveTab('compare');
-                }}
-                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'compare'
-                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
-                    : 'text-[#B6A6D8] hover:text-white'
-                }`}
-              >
-                <Columns3 className="w-3.5 h-3.5" />
-                <span>
-                  So sánh (<span className="font-mono tabular-nums">{selectedVersionIds.length || (versions.length > 1 ? 2 : 1)}</span>)
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  setActiveTab('audit');
-                }}
-                className={`px-2.5 py-1 rounded-[3px] font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'audit'
-                    ? 'bg-theme-accent text-[#0D0420] shadow-sm font-bold'
-                    : 'text-[#B6A6D8] hover:text-white'
-                }`}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>
-                  Nhật ký (<span className="font-mono tabular-nums">{logs.length}</span>)
-                </span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              id="btn-history-modal-export-pdf"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setShowPdfReportModal(true);
-              }}
-              className="px-3 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 font-sans text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-              title="Xuất phiếu thẩm định và lịch sử phiên bản dạng báo cáo PDF"
-            >
-              <Printer className="w-3.5 h-3.5 text-rose-300" />
-              <span className="hidden sm:inline">Xuất PDF</span>
-            </button>
-          </div>
-        }
-        footer={
-          <div className="flex items-center justify-between gap-3 w-full">
-            <div className="flex items-center gap-2 text-[#B6A6D8] text-xs font-sans">
-              <Sparkles className="w-3.5 h-3.5 text-theme-accent shrink-0" />
-              <span>Khôi phục có chọn lọc sẽ tự động tạo một phiên bản lưu vết mới.</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="fluent-btn-secondary px-4 py-1.5 rounded-[4px] text-xs font-sans font-bold transition cursor-pointer shrink-0"
-            >
-              Đóng
-            </button>
-          </div>
-        }
-      >
+          <button
+            type="button"
+            id="btn-history-modal-export-pdf"
+            onClick={() => {
+              vibrateTap();
+              soundFx.playClick();
+              setShowPdfReportModal(true);
+            }}
+            className="px-3 py-1 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/35 font-sans text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
+            title="Xuất phiếu thẩm định và lịch sử phiên bản dạng báo cáo PDF"
+          >
+            <Printer className="w-3.5 h-3.5 text-rose-300" />
+            <span>Xuất PDF</span>
+          </button>
+        </div>
+      </div>
 
         {/* BULK SELECTION ACTION BAR (Appears when 1 or more historical versions are selected) */}
         {selectedVersionIds.length > 0 && activeTab === 'versions' && (
@@ -1018,8 +982,6 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
           )}
         </div>
 
-      </ResponsiveModal>
-
       {/* REVERT CONFIRMATION MODAL */}
       <ResponsiveModal
         isOpen={Boolean(showRevertConfirm && versionToRevert)}
@@ -1095,6 +1057,6 @@ export const QuestionHistoryModal: React.FC<QuestionHistoryModalProps> = ({
         onClose={() => setShowPdfReportModal(false)}
         question={question}
       />
-    </>
+    </div>
   );
 };

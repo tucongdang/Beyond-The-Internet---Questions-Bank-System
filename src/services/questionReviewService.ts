@@ -50,6 +50,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
   label: string;
   description: string;
   colorScheme: 'slate' | 'amber' | 'emerald' | 'rose' | 'red';
+  colorClass: string;
   badgeClass: string;
   activeBtnClass: string;
 }> = [
@@ -58,6 +59,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
     label: 'Đang soạn',
     description: 'Câu hỏi mới hoặc đang hoàn thiện nội dung, chưa sẵn sàng thi',
     colorScheme: 'slate',
+    colorClass: 'text-slate-300',
     badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/35',
     activeBtnClass: 'bg-slate-700/80 text-white border-slate-400 shadow-sm ring-1 ring-slate-400/50'
   },
@@ -66,6 +68,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
     label: 'Chờ duyệt',
     description: 'Đã hoàn tất biên soạn, chuyển Hội đồng Khảo thí thẩm định',
     colorScheme: 'amber',
+    colorClass: 'text-amber-300',
     badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
     activeBtnClass: 'bg-amber-600/30 text-amber-200 border-amber-400 shadow-sm ring-1 ring-amber-400/50'
   },
@@ -74,6 +77,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
     label: 'Đã duyệt',
     description: 'Đã thẩm định đạt chuẩn năng lực số BTI 2026 & TT 02/2025',
     colorScheme: 'emerald',
+    colorClass: 'text-emerald-300',
     badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
     activeBtnClass: 'bg-emerald-600/30 text-emerald-200 border-emerald-400 shadow-sm ring-1 ring-emerald-400/50'
   },
@@ -82,6 +86,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
     label: 'Cần sửa',
     description: 'Cần chỉnh sửa đáp án, ngữ pháp, dữ kiện hoặc căn cứ pháp lý',
     colorScheme: 'rose',
+    colorClass: 'text-rose-300',
     badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
     activeBtnClass: 'bg-rose-600/30 text-rose-200 border-rose-400 shadow-sm ring-1 ring-rose-400/50'
   },
@@ -90,6 +95,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
     label: 'Từ chối',
     description: 'Không phù hợp tiêu chí hoặc trùng lặp với câu hỏi khác',
     colorScheme: 'red',
+    colorClass: 'text-red-300',
     badgeClass: 'bg-red-500/15 text-red-300 border-red-500/35',
     activeBtnClass: 'bg-red-600/30 text-red-200 border-red-400 shadow-sm ring-1 ring-red-400/50'
   }
@@ -113,6 +119,7 @@ export function getStatusInfo(status?: ApprovalStatus) {
     label: status === 'APPROVED' ? 'Đã duyệt' : status === 'REJECTED' ? 'Cần sửa / Từ chối' : 'Đang soạn',
     description: '',
     colorScheme: 'slate' as const,
+    colorClass: status === 'APPROVED' ? 'text-emerald-300' : status === 'REJECTED' ? 'text-red-300' : 'text-slate-300',
     badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/35',
     activeBtnClass: 'bg-slate-700/80 text-white border-slate-400'
   };

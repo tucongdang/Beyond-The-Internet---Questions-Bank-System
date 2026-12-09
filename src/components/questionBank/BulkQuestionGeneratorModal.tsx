@@ -27,16 +27,18 @@ import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
 import { ResponsiveModal } from '../ui/ResponsiveModal';
 
-interface BulkQuestionGeneratorModalProps {
+export interface BulkQuestionGeneratorModalProps {
   isOpen: boolean;
   onClose: () => void;
   onQuestionsAdded?: (questions: QuestionItem[]) => void;
+  isEmbeddedPanel?: boolean;
 }
 
 export const BulkQuestionGeneratorModal: React.FC<BulkQuestionGeneratorModalProps> = ({
   isOpen,
   onClose,
-  onQuestionsAdded
+  onQuestionsAdded,
+  isEmbeddedPanel = false
 }) => {
   // Form Configurations
   const [topic, setTopic] = useState<string>('Bảo mật tài khoản, xác thực 2 lớp (2FA) và phòng chống tấn công lừa đảo trực tuyến');
@@ -210,36 +212,12 @@ export const BulkQuestionGeneratorModal: React.FC<BulkQuestionGeneratorModalProp
     setEditingQuestion(null);
   };
 
-  return (
-    <>
-      <ResponsiveModal
-        isOpen={isOpen}
-        onClose={onClose}
-        maxWidth="6xl"
-        zIndexClass="z-[90]"
-        closeOnBackdrop={!isGenerating}
-        closeOnEscape={!isGenerating && !editingQuestion}
-        hideCloseButton={isGenerating}
-        panelClassName="lg:h-[90vh]"
-        icon={
-          <div className="w-8 h-8 rounded-[4px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
-            <Terminal className="w-4 h-4" />
-          </div>
-        }
-        title={
-          <span className="flex items-center gap-2 flex-wrap">
-            <span>Sinh Câu Hỏi Hàng Loạt · Agent Antigravity</span>
-            <span className="text-[10.5px] font-mono bg-sky-500/15 text-sky-300 border border-sky-400/30 px-1.5 py-0.5 rounded-[4px]">
-              BTI 2026 Sandbox
-            </span>
-          </span>
-        }
-        subtitle="Sinh bộ đề tự động kèm kiểm thử giải thuật và phương án trắc nghiệm trong Remote Sandbox"
-        bodyClassName="!p-0 flex-1 overflow-hidden flex flex-col font-sans"
-      >
-        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden bg-[#0D0420] text-[#F5EFF9]">
-          {/* Left Column: Generator Parameters */}
-          <div className="w-full md:w-5/12 p-4 border-b md:border-b-0 md:border-r border-white/10 flex flex-col gap-3.5 overflow-y-auto custom-scrollbar shrink-0 bg-[#14072B]/60">
+  if (!isOpen && !isEmbeddedPanel) return null;
+
+  const generatorBody = (
+    <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden bg-[#0D0420] text-[#F5EFF9] h-full">
+      {/* Left Column: Generator Parameters */}
+      <div className="w-full md:w-5/12 p-4 border-b md:border-b-0 md:border-r border-white/10 flex flex-col gap-3.5 overflow-y-auto custom-scrollbar shrink-0 bg-[#14072B]/60">
             {/* Presets Row */}
             <div className="space-y-1.5">
               <label className="text-[11px] font-sans font-semibold text-sky-300 flex items-center gap-1.5">
@@ -624,8 +602,42 @@ export const BulkQuestionGeneratorModal: React.FC<BulkQuestionGeneratorModalProp
               )}
             </div>
           </div>
-        </div>
-      </ResponsiveModal>
+    </div>
+  );
+
+  return (
+    <>
+      {isEmbeddedPanel ? (
+        generatorBody
+      ) : (
+        <ResponsiveModal
+          isOpen={isOpen}
+          onClose={onClose}
+          maxWidth="6xl"
+          zIndexClass="z-[90]"
+          closeOnBackdrop={!isGenerating}
+          closeOnEscape={!isGenerating && !editingQuestion}
+          hideCloseButton={isGenerating}
+          panelClassName="lg:h-[90vh]"
+          icon={
+            <div className="w-8 h-8 rounded-[4px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+              <Terminal className="w-4 h-4" />
+            </div>
+          }
+          title={
+            <span className="flex items-center gap-2 flex-wrap">
+              <span>Sinh Câu Hỏi Hàng Loạt · Agent Antigravity</span>
+              <span className="text-[10.5px] font-mono bg-sky-500/15 text-sky-300 border border-sky-400/30 px-1.5 py-0.5 rounded-[4px]">
+                BTI 2026 Sandbox
+              </span>
+            </span>
+          }
+          subtitle="Sinh bộ đề tự động kèm kiểm thử giải thuật và phương án trắc nghiệm trong Remote Sandbox"
+          bodyClassName="!p-0 flex-1 overflow-hidden flex flex-col font-sans"
+        >
+          {generatorBody}
+        </ResponsiveModal>
+      )}
 
       {/* Nested Quick Edit Modal */}
       <ResponsiveModal

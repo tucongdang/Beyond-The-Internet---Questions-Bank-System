@@ -220,7 +220,7 @@ Tags: #${mq.tags.join(' #')}`;
                 soundFx.playClick();
                 setPrompt(p.text);
               }}
-              className="px-2.5 py-1 rounded-[4px] bg-[#190839] hover:bg-[#241148] text-[#F5EFF9] border border-white/12 hover:border-[#F7CAC9]/40 text-xs font-medium transition cursor-pointer font-sans"
+              className="px-2.5 py-1 rounded-[4px] bg-[#190839] hover:bg-[#241148] text-[#F5EFF9] border border-white/12 hover:border-[#F7CAC9]/40 text-xs font-medium transition cursor-pointer font-sans whitespace-nowrap shrink-0"
             >
               {p.label}
             </button>
@@ -280,7 +280,7 @@ Tags: #${mq.tags.join(' #')}`;
               type="button"
               disabled={loading}
               onClick={handleRunAutoPilot}
-              className="w-full py-2 px-4 fluent-btn-primary font-bold font-sans text-xs rounded-[4px] flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="w-full py-2 px-4 fluent-btn-primary font-bold font-sans text-xs rounded-[4px] flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <Zap className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               <span>{loading ? 'Đang xử lý trọn gói...' : 'Sinh Trọn Gói 1-Click'}</span>
@@ -358,7 +358,7 @@ Tags: #${mq.tags.join(' #')}`;
               <button
                 type="button"
                 onClick={handleCopyMarkdown}
-                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Đã sao chép' : 'Sao chép đề thi'}</span>
@@ -367,7 +367,7 @@ Tags: #${mq.tags.join(' #')}`;
               <button
                 type="button"
                 onClick={() => handleSaveToBank(false)}
-                className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer"
+                className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
               >
                 Thêm Câu Gốc
               </button>
@@ -375,7 +375,7 @@ Tags: #${mq.tags.join(' #')}`;
               <button
                 type="button"
                 onClick={() => handleSaveToBank(true)}
-                className="fluent-btn-primary px-4 py-1.5 rounded-[4px] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="fluent-btn-primary px-4 py-1.5 rounded-[4px] text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Lưu Trọn Gói (Gốc + {result.variants?.length || 0} Biến Thể)</span>
@@ -389,7 +389,7 @@ Tags: #${mq.tags.join(' #')}`;
                     soundFx.playClick();
                     onNavigateToQuestions();
                   }}
-                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold text-[#F7CAC9] border-[#F7CAC9]/35 flex items-center gap-1.5 cursor-pointer"
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold text-[#F7CAC9] border-[#F7CAC9]/35 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>Mở Kho Câu Hỏi</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -407,7 +407,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('QUESTION');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'QUESTION'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'
@@ -423,7 +423,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('LEGAL');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'LEGAL'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'
@@ -439,7 +439,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('PSYCHOMETRICS');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'PSYCHOMETRICS'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'
@@ -455,7 +455,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('VARIANTS');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'VARIANTS'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'
@@ -473,7 +473,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('FORMATS');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'FORMATS'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'
@@ -489,7 +489,7 @@ Tags: #${mq.tags.join(' #')}`;
                   vibrateTap();
                   setActiveResultTab('VOICE');
                 }}
-                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-[4px] font-semibold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeResultTab === 'VOICE'
                     ? 'bg-theme-accent text-[#190839]'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/[0.05]'

@@ -975,15 +975,15 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
                 </div>
               </div>
 
-              {/* Animated Progress Bar */}
-              <div className="w-full bg-black/40 h-1.5 rounded-full overflow-hidden border border-white/5">
+              {/* Progress Bar */}
+              <div className="w-full bg-black/40 h-1.5 rounded-[2px] overflow-hidden border border-white/5">
                 <div 
-                  className="bg-gradient-to-r from-theme-accent via-amber-400 to-emerald-400 h-full transition-all duration-300 rounded-full"
+                  className="bg-gradient-to-r from-theme-accent via-amber-400 to-emerald-400 h-full transition-all duration-300"
                   style={{ width: `${((currentIndex + 1) / activeQuestionList.length) * 100}%` }}
                 />
               </div>
 
-              {/* Interactive Bubble Navigator Grid */}
+              {/* Interactive Navigator Grid */}
               <div className="flex items-center gap-1.5 overflow-x-auto py-1 custom-scrollbar">
                 {activeQuestionList.map((q, idx) => {
                   const ans = userAnswers[q.id];
@@ -1006,14 +1006,14 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
                       key={q.id}
                       type="button"
                       onClick={() => handleJumpToQuestion(idx)}
-                      className={`min-w-[28px] h-7 px-1.5 rounded text-[11px] font-mono border transition flex items-center justify-center relative cursor-pointer ${bgStyle} ${
-                        isCurrent ? 'ring-2 ring-theme-accent scale-105 font-black text-white shadow-md' : ''
+                      className={`min-w-[28px] h-7 px-1.5 rounded-[4px] text-[11px] font-mono tabular-nums border transition flex items-center justify-center relative cursor-pointer shrink-0 ${bgStyle} ${
+                        isCurrent ? 'ring-2 ring-theme-accent font-black text-white' : ''
                       }`}
                       title={`Câu ${idx + 1}: ${q.id}`}
                     >
                       {idx + 1}
                       {isFlagged && (
-                        <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-purple-500 ring-1 ring-black" />
+                        <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-[1px] bg-purple-400" />
                       )}
                     </button>
                   );
@@ -1348,10 +1348,10 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
                       <div key={domKey} className="p-2 rounded bg-black/30 space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-200">{domInfo?.name || domKey}</span>
-                          <span className="font-bold text-amber-300">{info.correct}/{info.total} ({pct}%)</span>
+                          <span className="font-mono tabular-nums font-bold text-amber-300">{info.correct}/{info.total} ({pct}%)</span>
                         </div>
-                        <div className="w-full bg-black/50 h-1 rounded-full overflow-hidden">
-                          <div className="bg-theme-accent h-full rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="w-full bg-black/50 h-1 rounded-[2px] overflow-hidden">
+                          <div className="bg-theme-accent h-full" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -1362,20 +1362,20 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
               {/* Cognitive Level Breakdown */}
               <div className="p-4 rounded-[6px] bg-[#1A0B36] border border-theme-accent/25 space-y-3">
                 <span className="font-bold text-theme-accent block">
-                  KẾT QUẢ THEO CẤP ĐỘ NHẬN THỨC (BLOOM):
+                  Kết quả theo cấp độ nhận thức
                 </span>
                 <div className="space-y-2">
                   {Object.entries(resultsStats.levelBreakdown).map(([lvlKey, info]) => {
                     const lvlInfo = COGNITIVE_LEVELS[lvlKey as CognitiveLevel];
                     const pct = info.total > 0 ? Math.round((info.correct / info.total) * 100) : 0;
                     return (
-                      <div key={lvlKey} className="p-2 rounded bg-black/30 space-y-1">
+                      <div key={lvlKey} className="p-2 rounded-[4px] bg-black/30 space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-200">{lvlInfo?.name || lvlKey}</span>
-                          <span className="font-bold text-emerald-300">{info.correct}/{info.total} ({pct}%)</span>
+                          <span className="font-mono tabular-nums font-bold text-emerald-300">{info.correct}/{info.total} ({pct}%)</span>
                         </div>
-                        <div className="w-full bg-black/50 h-1 rounded-full overflow-hidden">
-                          <div className="bg-emerald-400 h-full rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="w-full bg-black/50 h-1 rounded-[2px] overflow-hidden">
+                          <div className="bg-emerald-400 h-full" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -1387,17 +1387,17 @@ export const InteractiveQuizPreviewModal: React.FC<InteractiveQuizPreviewModalPr
             {/* Question Breakdown List */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="font-mono font-bold text-xs text-white">
-                  CHI TIẾT TỪNG CÂU HỎI ({resultsStats.total} CÂU)
+                <span className="font-bold text-xs text-white">
+                  Chi tiết từng câu hỏi (<span className="font-mono tabular-nums">{resultsStats.total}</span> câu)
                 </span>
 
-                <div className="flex items-center gap-1 text-xs font-mono">
+                <div className="flex items-center gap-1 text-xs font-sans">
                   {(['ALL', 'CORRECT', 'INCORRECT', 'FLAGGED'] as const).map(tab => (
                     <button
                       key={tab}
                       type="button"
                       onClick={() => setResultsFilter(tab)}
-                      className={`px-2.5 py-1 rounded transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-[4px] transition cursor-pointer whitespace-nowrap shrink-0 ${
                         resultsFilter === tab
                           ? 'bg-theme-accent text-slate-950 font-bold'
                           : 'bg-white/5 text-slate-300 hover:bg-white/10'

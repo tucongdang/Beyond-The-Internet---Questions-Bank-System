@@ -215,24 +215,22 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
             <Target className="w-4 h-4 text-slate-950" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-xs uppercase tracking-wide text-amber-300 flex items-center gap-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-sans font-bold text-xs uppercase tracking-wide text-amber-300 flex items-center gap-1.5">
                 <span>Ma Trận Độ Phủ Khung Năng Lực BTI 2026</span>
-              </span>
-              <span className="px-1.5 py-0.2 text-[10px] font-bold font-mono rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                TT 02/2025
+                <span className="text-[11px] font-mono font-semibold text-[#B6A6D8] normal-case">· TT 02/2025</span>
               </span>
             </div>
-            <p className="text-[10.5px] text-[#B6A6D8] font-mono">
+            <p className="text-[11px] text-[#B6A6D8] font-sans">
               Lọc theo 6 Miền Năng Lực Số, 4 Mức Độ Nhận Thức &amp; Kỹ năng còn thiếu trong ma trận
             </p>
           </div>
         </div>
 
         {/* Quick KPI badges & Mini Heatmap Toggle */}
-        <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
+        <div className="flex items-center gap-2 flex-wrap text-xs font-sans">
           <span 
-            className={`px-2 py-0.5 rounded-[4px] border font-bold flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-[4px] border font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 ${
               matrixStats.coveragePercent >= 80 
                 ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' 
                 : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
@@ -240,7 +238,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
             title="Tỷ lệ phủ kín ma trận (ô có ít nhất 1 câu)"
           >
             <span>Độ phủ:</span>
-            <strong className="text-white">{matrixStats.coveragePercent}%</strong>
+            <strong className="text-white font-mono tabular-nums">{matrixStats.coveragePercent}%</strong>
           </span>
 
           {matrixStats.emptyCellsCount > 0 && (
@@ -251,15 +249,15 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                 soundFx.playClick();
                 onMatrixStatusChange('GAP_EMPTY');
               }}
-              className={`px-2 py-0.5 rounded-[4px] border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+              className={`px-2 py-0.5 rounded-[4px] border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0 ${
                 filterMatrixStatus === 'GAP_EMPTY'
                   ? 'bg-rose-600 text-white border-rose-400 shadow-sm'
                   : 'bg-rose-950/60 hover:bg-rose-900/80 border-rose-500/40 text-rose-300'
               }`}
               title="Xem danh sách các ô ma trận chưa có câu hỏi (0 câu)"
             >
-              <AlertTriangle className="w-3 h-3 text-rose-400" />
-              <span>{matrixStats.emptyCellsCount} ô trắng</span>
+              <AlertTriangle className="w-3 h-3 text-rose-400 shrink-0" />
+              <span><span className="font-mono tabular-nums">{matrixStats.emptyCellsCount}</span> ô trắng</span>
             </button>
           )}
 
@@ -272,15 +270,15 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                 onMatrixStatusChange('UNASSIGNED');
                 onDomainChange('UNASSIGNED');
               }}
-              className={`px-2 py-0.5 rounded-[4px] border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+              className={`px-2 py-0.5 rounded-[4px] border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap shrink-0 ${
                 filterMatrixStatus === 'UNASSIGNED' || filterDomain === 'UNASSIGNED'
                   ? 'bg-purple-600 text-white border-purple-400 shadow-sm'
                   : 'bg-purple-950/60 hover:bg-purple-900/80 border-purple-500/40 text-purple-300'
               }`}
               title="Lọc các câu hỏi chưa được gán Miền Năng Lực Số"
             >
-              <HelpCircle className="w-3 h-3 text-purple-400" />
-              <span>{matrixStats.unassignedCount} chưa gán</span>
+              <HelpCircle className="w-3 h-3 text-purple-400 shrink-0" />
+              <span><span className="font-mono tabular-nums">{matrixStats.unassignedCount}</span> chưa gán</span>
             </button>
           )}
 
@@ -292,25 +290,25 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               soundFx.playClick();
               setIsMiniGridOpen(prev => !prev);
             }}
-            className={`px-2.5 py-1 rounded-[4px] border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition ${
+            className={`px-2.5 py-1 rounded-[4px] border text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0 ${
               isMiniGridOpen
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md font-bold'
                 : 'bg-[#241148] hover:bg-white/10 text-amber-300 border-amber-400/40'
             }`}
             title="Bật/Tắt Lưới Ma Trận 6x4 Thu Nhỏ để lọc nhanh theo từng ô"
           >
-            <Grid3X3 className="w-3.5 h-3.5" />
+            <Grid3X3 className="w-3.5 h-3.5 shrink-0" />
             <span>Lưới 6x4 Nhanh</span>
-            {isMiniGridOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            {isMiniGridOpen ? <ChevronUp className="w-3 h-3 shrink-0" /> : <ChevronDown className="w-3 h-3 shrink-0" />}
           </button>
         </div>
       </div>
 
       {/* Coverage Status Quick Filter Buttons (Tất cả / Kỹ năng còn thiếu / Đã đạt chuẩn / Chưa gán) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-slate-400 text-[11px] flex items-center gap-1">
-            <Filter className="w-3 h-3 text-amber-400" />
+            <Filter className="w-3 h-3 text-amber-400 shrink-0" />
             <span>Trạng thái độ phủ:</span>
           </span>
 
@@ -321,13 +319,13 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               soundFx.playClick();
               onMatrixStatusChange('ALL');
             }}
-            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-bold border transition cursor-pointer ${
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap shrink-0 ${
               filterMatrixStatus === 'ALL' && filterDomain !== 'UNASSIGNED'
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                 : 'bg-[#241148] text-slate-300 border-white/10 hover:bg-white/5 hover:text-white'
             }`}
           >
-            Tất cả ({questions.length})
+            Tất cả (<span className="font-mono tabular-nums">{questions.length}</span>)
           </button>
 
           <button
@@ -337,17 +335,17 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               soundFx.playClick();
               onMatrixStatusChange('GAP_DEFICIT');
             }}
-            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
               filterMatrixStatus === 'GAP_DEFICIT'
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                 : 'bg-amber-950/40 text-amber-300 border-amber-500/40 hover:bg-amber-900/60'
             }`}
             title="Lọc các câu hỏi thuộc ô/kỹ năng còn thiếu (dưới 3 câu/ô) để bổ sung"
           >
-            <Flame className="w-3 h-3 text-amber-400" />
+            <Flame className="w-3 h-3 text-amber-400 shrink-0" />
             <span>Kỹ năng thiếu (&lt;3 câu)</span>
-            <span className="px-1 py-0.1 bg-black/40 rounded text-[9.5px]">
-              {matrixStats.deficitCellsCount} ô
+            <span className="font-mono tabular-nums text-[10px] opacity-80">
+              · {matrixStats.deficitCellsCount} ô
             </span>
           </button>
 
@@ -358,17 +356,17 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               soundFx.playClick();
               onMatrixStatusChange('MET_TARGET');
             }}
-            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
               filterMatrixStatus === 'MET_TARGET'
                 ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
                 : 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30 hover:bg-emerald-900/60'
             }`}
             title="Lọc các câu hỏi thuộc ô đã đạt chuẩn chỉ tiêu (≥ 3 câu/ô)"
           >
-            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
             <span>Đã đạt chuẩn (≥3 câu)</span>
-            <span className="px-1 py-0.1 bg-black/40 rounded text-[9.5px]">
-              {matrixStats.metTargetCellsCount} ô
+            <span className="font-mono tabular-nums text-[10px] opacity-80">
+              · {matrixStats.metTargetCellsCount} ô
             </span>
           </button>
 
@@ -380,15 +378,15 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               onMatrixStatusChange('UNASSIGNED');
               onDomainChange('UNASSIGNED');
             }}
-            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-[4px] text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
               filterMatrixStatus === 'UNASSIGNED' || filterDomain === 'UNASSIGNED'
                 ? 'bg-purple-600 text-white border-purple-400 shadow-sm'
                 : 'bg-purple-950/40 text-purple-300 border-purple-500/30 hover:bg-purple-900/60'
             }`}
             title="Lọc các câu hỏi chưa được gán nhãn Khung BTI để phân loại"
           >
-            <HelpCircle className="w-3 h-3 text-purple-400" />
-            <span>Chưa gắn Khung BTI ({matrixStats.unassignedCount})</span>
+            <HelpCircle className="w-3 h-3 text-purple-400 shrink-0" />
+            <span>Chưa gắn Khung BTI (<span className="font-mono tabular-nums">{matrixStats.unassignedCount}</span>)</span>
           </button>
         </div>
 
@@ -397,9 +395,9 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
           <button
             type="button"
             onClick={handleResetMatrixFilters}
-            className="text-[11px] text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-900/80 px-2 py-0.5 rounded border border-rose-500/40 font-bold flex items-center gap-1 cursor-pointer transition ml-auto"
+            className="text-[11px] text-rose-300 hover:text-white bg-rose-950/60 hover:bg-rose-900/80 px-2 py-0.5 rounded border border-rose-500/40 font-semibold flex items-center gap-1 cursor-pointer transition ml-auto whitespace-nowrap shrink-0"
           >
-            <X className="w-3 h-3" />
+            <X className="w-3 h-3 shrink-0" />
             <span>Đặt lại bộ lọc năng lực</span>
           </button>
         )}
@@ -407,7 +405,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
 
       {/* 6 Digital Competency Domain Quick Select Pills (Miền I -> Miền VI) */}
       <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-mono scrollbar-thin">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-sans scrollbar-thin">
           <button
             type="button"
             onClick={() => {
@@ -416,13 +414,13 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               onDomainChange('ALL');
               onSubCompetencyChange('ALL');
             }}
-            className={`px-2.5 py-1 rounded-[4px] text-xs font-bold border transition cursor-pointer shrink-0 ${
+            className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold border transition cursor-pointer whitespace-nowrap shrink-0 ${
               filterDomain === 'ALL'
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                 : 'bg-[#241148] text-slate-300 border-white/10 hover:bg-white/5 hover:text-white'
             }`}
           >
-            Tất cả 6 Miền ({questions.length - matrixStats.unassignedCount})
+            Tất cả 6 Miền (<span className="font-mono tabular-nums">{questions.length - matrixStats.unassignedCount}</span>)
           </button>
 
           {domainKeys.map(dKey => {
@@ -446,7 +444,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                     onSubCompetencyChange('ALL');
                   }
                 }}
-                className={`px-2.5 py-1 rounded-[4px] text-xs font-bold border transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold border transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   isSelected
                     ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm ring-1 ring-amber-300'
                     : 'bg-[#1e0a3d] text-slate-200 border-purple-500/30 hover:bg-purple-900/40'
@@ -454,7 +452,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                 title={dom.description}
               >
                 <span
-                  className="w-2 h-2 rounded-full inline-block shrink-0"
+                  className="w-2 h-2 rounded-[2px] inline-block shrink-0"
                   style={{ backgroundColor: dom.color }}
                 />
                 <span className="font-mono">{dom.code}:</span>
@@ -467,7 +465,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                   {count}
                 </span>
                 {hasEmptyCell && !isSelected && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" title="Miền này có ô trống cần bổ sung!" />
+                  <span className="w-1.5 h-1.5 rounded-[2px] bg-rose-400 shrink-0" title="Miền này có ô trống cần bổ sung!" />
                 )}
               </button>
             );
@@ -477,8 +475,8 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
         {/* 24 Sub-Competency Filter Pills (shown when a specific domain is selected) */}
         {currentSubCompetencies.length > 0 && (
           <div className="p-2 bg-[#100421] border border-purple-500/30 rounded-[4px] space-y-1.5 animate-fadeIn">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span className="text-amber-300 font-bold">
+            <div className="flex items-center justify-between text-[11px] font-sans text-slate-400">
+              <span className="text-amber-300 font-semibold">
                 Tiêu chí thành phần của {DIGITAL_COMPETENCY_DOMAINS[filterDomain as DigitalCompetencyDomainKey]?.name}:
               </span>
               {filterSubCompetency !== 'ALL' && (
@@ -488,7 +486,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                     vibrateTap();
                     onSubCompetencyChange('ALL');
                   }}
-                  className="text-rose-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                  className="text-rose-300 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <X className="w-3 h-3" />
                   <span>Xóa lọc tiêu chí</span>
@@ -496,7 +494,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto text-xs font-mono">
+            <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto text-xs font-sans">
               <button
                 type="button"
                 onClick={() => {
@@ -504,7 +502,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                   soundFx.playClick();
                   onSubCompetencyChange('ALL');
                 }}
-                className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap shrink-0 ${
                   filterSubCompetency === 'ALL'
                     ? 'bg-purple-600 text-white border-purple-400'
                     : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12 hover:bg-white/5 hover:text-white'
@@ -527,7 +525,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                       soundFx.playClick();
                       onSubCompetencyChange(isSelected ? 'ALL' : sub.code);
                     }}
-                    className={`px-2 py-0.5 rounded text-[11px] border transition cursor-pointer flex items-center gap-1 ${
+                    className={`px-2 py-0.5 rounded text-[11px] border transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-amber-500 text-slate-950 font-bold border-amber-300 shadow-sm'
                         : isDeficit
@@ -536,9 +534,9 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                     }`}
                     title={sub.description}
                   >
-                    <span className="font-bold">{sub.code}</span>
-                    <span className="text-[10.5px] truncate max-w-[130px]">{sub.name}</span>
-                    <span className={`px-1 py-0.1 rounded text-[9.5px] font-bold ${
+                    <span className="font-mono font-bold">{sub.code}</span>
+                    <span className="text-[11px] truncate max-w-[130px]">{sub.name}</span>
+                    <span className={`px-1 py-0.1 rounded text-[9.5px] font-mono tabular-nums font-bold ${
                       isSelected ? 'bg-black/30 text-slate-950' : 'bg-black/40 text-slate-300'
                     }`}>
                       {count}
@@ -556,13 +554,13 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
         <div className="p-3 bg-[#100421] border border-amber-500/40 rounded-[4px] space-y-3 animate-fadeIn">
           <div className="flex items-center justify-between gap-2 border-b border-purple-500/30 pb-2">
             <div className="flex items-center gap-2">
-              <Grid3X3 className="w-4 h-4 text-amber-400" />
-              <strong className="text-xs font-mono text-amber-300">
+              <Grid3X3 className="w-4 h-4 text-amber-400 shrink-0" />
+              <strong className="text-xs font-sans text-amber-300">
                 Lưới 6 Miền × 4 Mức Độ Nhận Thức (Bấm ô để lọc câu hỏi tức thì)
               </strong>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <div className="flex items-center gap-2 text-[11px] font-sans text-slate-400">
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-sm bg-rose-600/70 border border-rose-400 inline-block" />
                 <span>0 câu (Thiếu)</span>
@@ -579,7 +577,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-center border-collapse text-xs font-mono">
+            <table className="w-full text-center border-collapse text-xs font-sans">
               <thead>
                 <tr className="bg-[#180933] text-slate-300 border-b border-purple-500/30 text-[11px]">
                   <th className="p-1.5 text-left w-2/5">Miền Năng Lực (TT 02/2025)</th>
@@ -592,7 +590,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                           soundFx.playClick();
                           onLevelChange(filterLevel === lvl ? 'ALL' : lvl);
                         }}
-                        className={`px-2 py-0.5 rounded transition hover:text-white ${
+                        className={`px-2 py-0.5 rounded transition hover:text-white whitespace-nowrap ${
                           filterLevel === lvl ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'
                         }`}
                         title={`Bấm để lọc toàn bộ câu hỏi mức ${COGNITIVE_LEVELS[lvl].name}`}
@@ -711,7 +709,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
 
       {/* Action Banner for Empty Cells Filter ('GAP_EMPTY') */}
       {filterMatrixStatus === 'GAP_EMPTY' && (
-        <div className="p-3 bg-rose-950/40 border border-rose-500/50 rounded-[4px] space-y-2 text-xs font-mono animate-fadeIn">
+        <div className="p-3 bg-rose-950/40 border border-rose-500/50 rounded-[4px] space-y-2 text-xs font-sans animate-fadeIn">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
@@ -732,7 +730,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
               >
                 <div className="space-y-0.5 truncate">
                   <div className="flex items-center gap-1.5 text-amber-300 font-bold truncate">
-                    <span>{slot.domainCode}:</span>
+                    <span className="font-mono">{slot.domainCode}:</span>
                     <span className="truncate text-slate-200 text-[11px]">{slot.domainName}</span>
                   </div>
                   <div className="text-[10.5px] text-rose-300">
@@ -748,7 +746,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
                       soundFx.playClick();
                       onOpenAddQuestionForSlot(slot.domainKey, slot.level);
                     }}
-                    className="px-2 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10.5px] font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-sm"
+                    className="px-2 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10.5px] font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap cursor-pointer shadow-sm"
                     title={`Soạn ngay câu hỏi cho ${slot.domainCode} mức ${COGNITIVE_LEVELS[slot.level]?.name}`}
                   >
                     <Plus className="w-3 h-3" />
@@ -763,7 +761,7 @@ export const BtiCompetencyMatrixFilterBar: React.FC<BtiCompetencyMatrixFilterBar
 
       {/* Active Matrix Filter Summary Alert */}
       {isMatrixFilterActive && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-400/30 rounded-[4px] text-[11px] font-mono text-amber-200">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-400/30 rounded-[4px] text-[11px] font-sans text-amber-200">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-bold text-amber-300">Đang lọc ma trận:</span>
             {filterDomain !== 'ALL' && (

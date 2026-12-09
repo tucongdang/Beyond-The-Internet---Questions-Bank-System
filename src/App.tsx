@@ -5,23 +5,34 @@ import { vibrateTap } from './utils/hapticUtils';
 import { Navbar } from './components/Navbar';
 import { WorkspaceSidebar } from './components/WorkspaceSidebar';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { FirebaseConfigModal } from './components/FirebaseConfigModal';
-import { ApiKeyConfigModal } from './components/ApiKeyConfigModal';
 import { OfflineBanner } from './components/OfflineBanner';
 import { InstallAppModal } from './components/InstallAppModal';
 import { FluentTooltip } from './components/FluentTooltip';
 import { getWorkspaceHighContrast } from './utils/themeManager';
 import { applyBatterySaverClasses, getBatterySaverMode, useBatterySaver } from './utils/batterySaverUtils';
 import { QuestionBankDashboard } from './components/questionBank/QuestionBankDashboard';
+import { GeminiStudioTabKey } from './components/questionBank/AIQuestionStudio';
 import { WorkspaceSettingsModal } from './components/WorkspaceSettingsModal';
-import { FontSettingsModal } from './components/FontSettingsModal';
-import { GeminiAiStudioModal, GeminiStudioTabKey } from './components/gemini/GeminiAiStudioModal';
 import { AppFooter } from './components/AppFooter';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalTrustModal } from './components/LegalTrustModal';
 import { PolicyTab } from './components/PolicyPage';
 import { PasswordGate } from './components/PasswordGate';
-import { AdminUser, AppUser, DashboardActionType, MainTab, TECHNICAL_ROLES } from './types';
+import {
+  AdminUser,
+  AiStudioSubTab,
+  AnalyticsSubTab,
+  AppUser,
+  DashboardActionType,
+  GovernanceSubTab,
+  MainTab,
+  OverviewSubTab,
+  PackagingSubTab,
+  QuestionsQualitySubTab,
+  QuestionsWorkspaceView,
+  SettingsModalTab,
+  TECHNICAL_ROLES
+} from './types';
 import { questionBankManager } from './services/questionBankManager';
 import { GlobalAppToastContainer } from './components/questionBank/QuestionBankToast';
 
@@ -68,8 +79,223 @@ export default function App() {
     }
   };
 
-  // Unified Workspace Navigation & Shell State
-  const [activeTab, setActiveTab] = useState<MainTab>('OVERVIEW');
+  // Unified 5-Stage Workflow Navigation & Shell State
+  const [activeTab, setActiveTab] = useState<MainTab>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('bti_qb_active_tab');
+      const validTabs: MainTab[] = [
+        'OVERVIEW',
+        'QUESTIONS',
+        'AI_STUDIO',
+        'PACKAGING',
+        'GOVERNANCE'
+      ];
+      if (saved && (validTabs as string[]).includes(saved)) return saved as MainTab;
+      if (saved === 'MODERATION') return 'QUESTIONS';
+      if (saved === 'ANALYTICS' || saved === 'MATRIX' || saved === 'STATS') return 'OVERVIEW';
+      if (saved === 'AUTOPILOT' || saved === 'SCENARIOS' || saved === 'EXCEL_HUB') return 'AI_STUDIO';
+      if (saved === 'PRACTICE') return 'PACKAGING';
+      if (saved === 'LEGAL_DOCS') return 'GOVERNANCE';
+      if (saved === 'ADMIN_OPS' || saved === 'OPERATIONS' || saved === 'MANAGEMENT') {
+        const prevSec =
+          sessionStorage.getItem('bti_qb_admin_ops_section') ||
+          sessionStorage.getItem('bti_qb_ops_tab') ||
+          sessionStorage.getItem('bti_qb_mgmt_section');
+        if (prevSec === 'DIFFICULTY') return 'OVERVIEW';
+        if (
+          prevSec === 'DUPLICATES' ||
+          prevSec === 'PSYCHOMETRICS' ||
+          prevSec === 'LINTER' ||
+          prevSec === 'GAP_ANALYSIS'
+        ) {
+          return 'QUESTIONS';
+        }
+        if (
+          prevSec === 'EXAM_GENERATOR' ||
+          prevSec === 'LIFECYCLE' ||
+          prevSec === 'VARIANTS' ||
+          prevSec === 'SEAL_VAULT' ||
+          prevSec === 'WORD_STUDIO'
+        ) {
+          return 'PACKAGING';
+        }
+        return 'GOVERNANCE';
+      }
+      if (saved === 'RESOURCES') {
+        const prevRes = sessionStorage.getItem('bti_qb_resources_subtab');
+        if (prevRes === 'PRACTICE') return 'PACKAGING';
+        if (prevRes === 'SCENARIOS' || prevRes === 'EXCEL_HUB') return 'AI_STUDIO';
+        return 'GOVERNANCE';
+      }
+    }
+    return 'OVERVIEW';
+  });
+
+  const [overviewSubTab, setOverviewSubTab] = useState<OverviewSubTab>(() => {
+    if (typeof window !== 'undefined') {
+      const legacyTab = sessionStorage.getItem('bti_qb_active_tab');
+      const prevOpsSec = sessionStorage.getItem('bti_qb_admin_ops_section');
+      if (
+        (legacyTab === 'ADMIN_OPS' || legacyTab === 'OPERATIONS' || legacyTab === 'MANAGEMENT') &&
+        prevOpsSec === 'DIFFICULTY'
+      ) {
+        return 'DIFFICULTY';
+      }
+      if (legacyTab === 'STATS') return 'STATS';
+      if (legacyTab === 'MATRIX' || legacyTab === 'ANALYTICS') {
+        const legacyAnalytics = sessionStorage.getItem('bti_qb_analytics_subtab') as AnalyticsSubTab | null;
+        if (legacyAnalytics === 'HEATMAP' || legacyAnalytics === 'STATS' || legacyAnalytics === 'MATRIX') {
+          return legacyAnalytics;
+        }
+        return 'MATRIX';
+      }
+      const saved = sessionStorage.getItem('bti_qb_overview_subtab') as OverviewSubTab | null;
+      if (
+        saved === 'SUMMARY' ||
+        saved === 'MATRIX' ||
+        saved === 'HEATMAP' ||
+        saved === 'STATS' ||
+        saved === 'DIFFICULTY'
+      ) {
+        return saved;
+      }
+    }
+    return 'SUMMARY';
+  });
+  const [overviewTriggerNonce, setOverviewTriggerNonce] = useState<number>(0);
+
+  const [questionsView, setQuestionsView] = useState<QuestionsWorkspaceView>(() => {
+    if (typeof window !== 'undefined') {
+      const legacyTab = sessionStorage.getItem('bti_qb_active_tab');
+      if (legacyTab === 'MODERATION') return 'MODERATION';
+      const prevOpsSec = sessionStorage.getItem('bti_qb_admin_ops_section');
+      if (
+        (legacyTab === 'ADMIN_OPS' || legacyTab === 'OPERATIONS' || legacyTab === 'MANAGEMENT') &&
+        (prevOpsSec === 'DUPLICATES' ||
+          prevOpsSec === 'PSYCHOMETRICS' ||
+          prevOpsSec === 'LINTER' ||
+          prevOpsSec === 'GAP_ANALYSIS')
+      ) {
+        return 'QUALITY';
+      }
+      const saved = sessionStorage.getItem('bti_qb_questions_view') as QuestionsWorkspaceView | null;
+      if (saved === 'REPOSITORY' || saved === 'MODERATION' || saved === 'QUALITY') return saved;
+    }
+    return 'REPOSITORY';
+  });
+
+  const [questionsQualitySubTab, setQuestionsQualitySubTab] = useState<QuestionsQualitySubTab>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('bti_qb_questions_quality_sub') as QuestionsQualitySubTab | null;
+      if (
+        saved === 'DUPLICATES' ||
+        saved === 'PSYCHOMETRICS' ||
+        saved === 'LINTER' ||
+        saved === 'GAP_ANALYSIS'
+      ) {
+        return saved;
+      }
+      const prevOpsSec = sessionStorage.getItem('bti_qb_admin_ops_section');
+      if (
+        prevOpsSec === 'DUPLICATES' ||
+        prevOpsSec === 'PSYCHOMETRICS' ||
+        prevOpsSec === 'LINTER' ||
+        prevOpsSec === 'GAP_ANALYSIS'
+      ) {
+        return prevOpsSec;
+      }
+    }
+    return 'DUPLICATES';
+  });
+  const [questionsQualityNonce, setQuestionsQualityNonce] = useState<number>(0);
+
+  const [aiStudioSubTab, setAiStudioSubTab] = useState<AiStudioSubTab>(() => {
+    if (typeof window !== 'undefined') {
+      const legacyTab = sessionStorage.getItem('bti_qb_active_tab');
+      if (legacyTab === 'AUTOPILOT') return 'AUTOPILOT';
+      if (legacyTab === 'SCENARIOS') return 'SCENARIOS';
+      if (legacyTab === 'EXCEL_HUB') return 'EXCEL_IMPORT';
+      if (legacyTab === 'RESOURCES') {
+        const prevRes = sessionStorage.getItem('bti_qb_resources_subtab');
+        if (prevRes === 'SCENARIOS') return 'SCENARIOS';
+        if (prevRes === 'EXCEL_HUB') return 'EXCEL_IMPORT';
+      }
+      const saved = sessionStorage.getItem('bti_qb_ai_subtab') as AiStudioSubTab | null;
+      if (
+        saved === 'GENERATOR' ||
+        saved === 'AUTOPILOT' ||
+        saved === 'SCENARIOS' ||
+        saved === 'EXCEL_IMPORT' ||
+        saved === 'CHAT' ||
+        saved === 'TOOLS'
+      ) {
+        return saved;
+      }
+    }
+    return 'GENERATOR';
+  });
+  const [aiStudioTriggerNonce, setAiStudioTriggerNonce] = useState<number>(0);
+  const [geminiToolTab, setGeminiToolTab] = useState<GeminiStudioTabKey>('CHAT');
+  const [geminiToolTriggerNonce, setGeminiToolTriggerNonce] = useState<number>(0);
+
+  const [packagingSubTab, setPackagingSubTab] = useState<PackagingSubTab>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('bti_qb_packaging_subtab') as PackagingSubTab | null;
+      if (
+        saved === 'EXAM_GENERATOR' ||
+        saved === 'EXPORT_PRINT' ||
+        saved === 'SEAL_VAULT' ||
+        saved === 'LIFECYCLE_RESERVE' ||
+        saved === 'PRACTICE'
+      ) {
+        return saved;
+      }
+      const legacyTab = sessionStorage.getItem('bti_qb_active_tab');
+      if (legacyTab === 'PRACTICE') return 'PRACTICE';
+      if (legacyTab === 'RESOURCES' && sessionStorage.getItem('bti_qb_resources_subtab') === 'PRACTICE') {
+        return 'PRACTICE';
+      }
+      const prevOpsSec = sessionStorage.getItem('bti_qb_admin_ops_section');
+      if (prevOpsSec === 'EXAM_GENERATOR') return 'EXAM_GENERATOR';
+      if (prevOpsSec === 'WORD_STUDIO') return 'EXPORT_PRINT';
+      if (prevOpsSec === 'SEAL_VAULT') return 'SEAL_VAULT';
+      if (prevOpsSec === 'LIFECYCLE' || prevOpsSec === 'VARIANTS') return 'LIFECYCLE_RESERVE';
+    }
+    return 'EXAM_GENERATOR';
+  });
+  const [packagingTriggerNonce, setPackagingTriggerNonce] = useState<number>(0);
+
+  const [governanceSubTab, setGovernanceSubTab] = useState<GovernanceSubTab>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('bti_qb_governance_subtab') as GovernanceSubTab | null;
+      if (
+        saved === 'CATEGORIES' ||
+        saved === 'TAGS' ||
+        saved === 'SMART_TAGGING' ||
+        saved === 'USERS_RBAC' ||
+        saved === 'LEGAL_DOCS'
+      ) {
+        return saved;
+      }
+      const legacyTab = sessionStorage.getItem('bti_qb_active_tab');
+      if (legacyTab === 'LEGAL_DOCS') return 'LEGAL_DOCS';
+      if (legacyTab === 'RESOURCES' && sessionStorage.getItem('bti_qb_resources_subtab') === 'LEGAL_DOCS') {
+        return 'LEGAL_DOCS';
+      }
+      const prevOpsSec = sessionStorage.getItem('bti_qb_admin_ops_section');
+      if (
+        prevOpsSec === 'CATEGORIES' ||
+        prevOpsSec === 'TAGS' ||
+        prevOpsSec === 'SMART_TAGGING' ||
+        prevOpsSec === 'USERS_RBAC'
+      ) {
+        return prevOpsSec;
+      }
+    }
+    return 'CATEGORIES';
+  });
+  const [governanceTriggerNonce, setGovernanceTriggerNonce] = useState<number>(0);
+
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('bti_qb_sidebar_collapsed') === 'true';
@@ -84,45 +310,25 @@ export default function App() {
     nonce: number;
   } | null>(null);
 
-  const handleToggleSidebar = useCallback(() => {
-    vibrateTap();
-    soundFx.playClick();
-    setIsSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('bti_qb_sidebar_collapsed', String(next));
-      } catch {}
-      return next;
-    });
-  }, []);
-
-  const handleDispatchDashboardAction = useCallback(
-    (type: DashboardActionType, searchText?: string) => {
-      setPendingDashboardAction({
-        type,
-        searchText,
-        nonce: Date.now() + Math.random()
-      });
-    },
-    []
-  );
-
-  // Global Modals & System Settings
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isFontModalOpen, setIsFontModalOpen] = useState(false);
-  const [isFirebaseConfigOpen, setIsFirebaseConfigOpen] = useState<boolean>(false);
-  const [isApiKeyConfigOpen, setIsApiKeyConfigOpen] = useState<boolean>(false);
+  // Unified Settings Modal & Global Dialogs
+  const [settingsModal, setSettingsModal] = useState<{ isOpen: boolean; tab: SettingsModalTab }>({
+    isOpen: false,
+    tab: 'APPEARANCE'
+  });
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
-  const [isGeminiStudioOpen, setIsGeminiStudioOpen] = useState<boolean>(false);
   const [legalTrustModal, setLegalTrustModal] = useState<{ isOpen: boolean; tab: PolicyTab }>({
     isOpen: false,
     tab: 'TERMS'
   });
 
+  const openSettingsTab = useCallback((tab: SettingsModalTab = 'APPEARANCE') => {
+    setSettingsModal({ isOpen: true, tab });
+  }, []);
+
   const handleOpenPolicy = useCallback((tab: PolicyTab = 'TERMS') => {
     setLegalTrustModal({ isOpen: true, tab });
   }, []);
-  const [geminiStudioTab, setGeminiStudioTab] = useState<GeminiStudioTabKey>('CHAT');
+
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isOfflineBannerDismissed, setIsOfflineBannerDismissed] = useState<boolean>(false);
   const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(() =>
@@ -138,6 +344,194 @@ export default function App() {
     return false;
   });
 
+  const handleSelectTab = useCallback((tab: MainTab) => {
+    setActiveTab(tab);
+    try {
+      sessionStorage.setItem('bti_qb_active_tab', tab);
+    } catch {}
+  }, []);
+
+  const handleOverviewSubTabSync = useCallback((tab: OverviewSubTab) => {
+    setOverviewSubTab(tab);
+    try {
+      sessionStorage.setItem('bti_qb_overview_subtab', tab);
+    } catch {}
+  }, []);
+
+  const handleSelectOverviewSubTab = useCallback(
+    (tab: OverviewSubTab) => {
+      handleOverviewSubTabSync(tab);
+      setOverviewTriggerNonce((prev) => prev + 1);
+      handleSelectTab('OVERVIEW');
+    },
+    [handleOverviewSubTabSync, handleSelectTab]
+  );
+
+  const handleSelectAnalyticsTab = useCallback(
+    (tab: AnalyticsSubTab) => {
+      handleSelectOverviewSubTab(tab);
+    },
+    [handleSelectOverviewSubTab]
+  );
+
+  const handleQuestionsViewSync = useCallback((view: QuestionsWorkspaceView) => {
+    setQuestionsView(view);
+    try {
+      sessionStorage.setItem('bti_qb_questions_view', view);
+    } catch {}
+  }, []);
+
+  const handleSelectQuestionsView = useCallback(
+    (view: QuestionsWorkspaceView) => {
+      handleQuestionsViewSync(view);
+      handleSelectTab('QUESTIONS');
+    },
+    [handleQuestionsViewSync, handleSelectTab]
+  );
+
+  const handleQuestionsQualitySync = useCallback((sub: QuestionsQualitySubTab) => {
+    setQuestionsQualitySubTab(sub);
+    try {
+      sessionStorage.setItem('bti_qb_questions_quality_sub', sub);
+    } catch {}
+  }, []);
+
+  const handleSelectQuestionsQuality = useCallback(
+    (sub: QuestionsQualitySubTab) => {
+      handleQuestionsQualitySync(sub);
+      setQuestionsQualityNonce((prev) => prev + 1);
+      handleQuestionsViewSync('QUALITY');
+      handleSelectTab('QUESTIONS');
+    },
+    [handleQuestionsQualitySync, handleQuestionsViewSync, handleSelectTab]
+  );
+
+  const handleAiStudioTabSync = useCallback((tab: AiStudioSubTab) => {
+    setAiStudioSubTab(tab);
+    try {
+      sessionStorage.setItem('bti_qb_ai_subtab', tab);
+    } catch {}
+  }, []);
+
+  const handleSelectAiStudioTab = useCallback(
+    (tab: AiStudioSubTab) => {
+      handleAiStudioTabSync(tab);
+      setAiStudioTriggerNonce((prev) => prev + 1);
+      handleSelectTab('AI_STUDIO');
+    },
+    [handleAiStudioTabSync, handleSelectTab]
+  );
+
+  const handleOpenGeminiStudio = useCallback(
+    (tab: GeminiStudioTabKey = 'CHAT') => {
+      setGeminiToolTab(tab);
+      setGeminiToolTriggerNonce((prev) => prev + 1);
+      handleSelectAiStudioTab('TOOLS');
+    },
+    [handleSelectAiStudioTab]
+  );
+
+  const handlePackagingTabSync = useCallback((tab: PackagingSubTab) => {
+    setPackagingSubTab(tab);
+    try {
+      sessionStorage.setItem('bti_qb_packaging_subtab', tab);
+    } catch {}
+  }, []);
+
+  const handleSelectPackagingTab = useCallback(
+    (tab: PackagingSubTab) => {
+      handlePackagingTabSync(tab);
+      setPackagingTriggerNonce((prev) => prev + 1);
+      handleSelectTab('PACKAGING');
+    },
+    [handlePackagingTabSync, handleSelectTab]
+  );
+
+  const handleGovernanceTabSync = useCallback((tab: GovernanceSubTab) => {
+    setGovernanceSubTab(tab);
+    try {
+      sessionStorage.setItem('bti_qb_governance_subtab', tab);
+    } catch {}
+  }, []);
+
+  const handleSelectGovernanceTab = useCallback(
+    (tab: GovernanceSubTab) => {
+      handleGovernanceTabSync(tab);
+      setGovernanceTriggerNonce((prev) => prev + 1);
+      handleSelectTab('GOVERNANCE');
+    },
+    [handleGovernanceTabSync, handleSelectTab]
+  );
+
+  const handleToggleSidebar = useCallback(() => {
+    vibrateTap();
+    soundFx.playClick();
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('bti_qb_sidebar_collapsed', String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const handleDispatchDashboardAction = useCallback(
+    (type: DashboardActionType, searchText?: string) => {
+      switch (type) {
+        case 'MODERATION_VIEW':
+          handleSelectQuestionsView('MODERATION');
+          return;
+        case 'DUPLICATE_CHECKER':
+          handleSelectQuestionsQuality('DUPLICATES');
+          return;
+        case 'DIFFICULTY_ADVISOR':
+          handleSelectOverviewSubTab('DIFFICULTY');
+          return;
+        case 'OPERATIONS_SUITE':
+          handleSelectPackagingTab('LIFECYCLE_RESERVE');
+          return;
+        case 'EXAM_GENERATOR':
+          handleSelectPackagingTab('EXAM_GENERATOR');
+          return;
+        case 'MANAGEMENT_SUITE':
+        case 'CATEGORIES_MANAGER':
+          handleSelectGovernanceTab('CATEGORIES');
+          return;
+        case 'TAGS_MANAGER':
+          handleSelectGovernanceTab('TAGS');
+          return;
+        case 'USER_ROLES_MANAGER':
+          handleSelectGovernanceTab('USERS_RBAC');
+          return;
+        case 'SMART_TAGGING':
+          handleSelectGovernanceTab('SMART_TAGGING');
+          break;
+        case 'SHORTCUTS_MODAL':
+          openSettingsTab('SYSTEM');
+          return;
+        case 'FOCUS_SEARCH':
+          handleSelectQuestionsView('REPOSITORY');
+          break;
+        default:
+          break;
+      }
+
+      setPendingDashboardAction({
+        type,
+        searchText,
+        nonce: Date.now() + Math.random()
+      });
+    },
+    [
+      handleSelectOverviewSubTab,
+      handleSelectQuestionsView,
+      handleSelectQuestionsQuality,
+      handleSelectPackagingTab,
+      handleSelectGovernanceTab,
+      openSettingsTab
+    ]
+  );
+
   const handleToggleFocusMode = useCallback(() => {
     vibrateTap();
     soundFx.playClick();
@@ -150,20 +544,20 @@ export default function App() {
     });
   }, []);
 
-  const handleOpenGeminiStudio = (tab: GeminiStudioTabKey = 'CHAT') => {
-    if (isGeminiStudioOpen && geminiStudioTab === tab) {
-      setIsGeminiStudioOpen(false);
-      return;
-    }
-    setGeminiStudioTab(tab);
-    setIsGeminiStudioOpen(true);
-  };
-
   useEffect(() => {
     const handleHcChange = () => setIsWorkspaceHighContrast(getWorkspaceHighContrast());
     window.addEventListener('wshc_change', handleHcChange);
     return () => window.removeEventListener('wshc_change', handleHcChange);
   }, []);
+
+  useEffect(() => {
+    const handleOpenSettingsEvent = (event: Event) => {
+      const customEvent = event as CustomEvent<{ tab?: SettingsModalTab }>;
+      openSettingsTab(customEvent.detail?.tab || 'APPEARANCE');
+    };
+    window.addEventListener('bti-open-settings', handleOpenSettingsEvent);
+    return () => window.removeEventListener('bti-open-settings', handleOpenSettingsEvent);
+  }, [openSettingsTab]);
 
   useEffect(() => {
     applyBatterySaverClasses(getBatterySaverMode());
@@ -215,28 +609,16 @@ export default function App() {
           setIsMobileSidebarOpen(false);
           closed = true;
         }
-        if (isGeminiStudioOpen) {
-          setIsGeminiStudioOpen(false);
-          closed = true;
-        }
-        if (isApiKeyConfigOpen) {
-          setIsApiKeyConfigOpen(false);
-          closed = true;
-        }
-        if (isFirebaseConfigOpen) {
-          setIsFirebaseConfigOpen(false);
-          closed = true;
-        }
-        if (isSettingsOpen) {
-          setIsSettingsOpen(false);
-          closed = true;
-        }
-        if (isFontModalOpen) {
-          setIsFontModalOpen(false);
+        if (settingsModal.isOpen) {
+          setSettingsModal((prev) => ({ ...prev, isOpen: false }));
           closed = true;
         }
         if (isInstallModalOpen) {
           setIsInstallModalOpen(false);
+          closed = true;
+        }
+        if (legalTrustModal.isOpen) {
+          setLegalTrustModal((prev) => ({ ...prev, isOpen: false }));
           closed = true;
         }
         if (closed) {
@@ -252,12 +634,9 @@ export default function App() {
     isAdminAuthenticated,
     isCommandPaletteOpen,
     isMobileSidebarOpen,
-    isGeminiStudioOpen,
-    isApiKeyConfigOpen,
-    isFirebaseConfigOpen,
     isInstallModalOpen,
-    isSettingsOpen,
-    isFontModalOpen,
+    settingsModal.isOpen,
+    legalTrustModal.isOpen,
     handleToggleSidebar
   ]);
 
@@ -307,16 +686,16 @@ export default function App() {
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           isFocusMode={isFocusMode}
           onToggleFocusMode={handleToggleFocusMode}
-          onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
-          onOpenApiKeyConfig={() => setIsApiKeyConfigOpen(true)}
+          onOpenFirebaseConfig={() => openSettingsTab('CONNECTIONS')}
+          onOpenApiKeyConfig={() => openSettingsTab('CONNECTIONS')}
           isFirebaseConnected={isFirebaseConnected}
           soundEnabled={soundEnabled}
           onToggleSound={handleToggleSound}
           onAdminLogout={handleAdminLogout}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
-          onOpenUserRoles={() => handleDispatchDashboardAction('USER_ROLES_MANAGER')}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenFontModal={() => setIsFontModalOpen(true)}
+          onOpenUserRoles={() => handleSelectGovernanceTab('USERS_RBAC')}
+          onOpenSettings={(tab) => openSettingsTab(tab || 'APPEARANCE')}
+          onOpenFontModal={() => openSettingsTab('APPEARANCE')}
           onOpenPolicy={handleOpenPolicy}
         />
       )}
@@ -326,7 +705,7 @@ export default function App() {
         {!isFocusMode && (
           <WorkspaceSidebar
             activeTab={activeTab}
-            onSelectTab={setActiveTab}
+            onSelectTab={handleSelectTab}
             isCollapsed={isSidebarCollapsed}
             onToggleCollapse={handleToggleSidebar}
             isMobileOpen={isMobileSidebarOpen}
@@ -343,22 +722,49 @@ export default function App() {
           >
             <QuestionBankDashboard
               activeTab={activeTab}
-              onTabChange={setActiveTab}
+              onTabChange={handleSelectTab}
               pendingAction={pendingDashboardAction}
               onOpenGeminiStudio={handleOpenGeminiStudio}
-              onOpenAuthoringSuite={() => setActiveTab('AUTOPILOT')}
+              onOpenAuthoringSuite={() => handleSelectAiStudioTab('AUTOPILOT')}
+              onOpenSettings={openSettingsTab}
               isFocusMode={isFocusMode}
               onToggleFocusMode={handleToggleFocusMode}
               onAdminLogout={handleAdminLogout}
               onUserChanged={() => setIsFirebaseConnected(syncService.getIsFirebaseConnected())}
+              overviewSubTab={overviewSubTab}
+              overviewTriggerNonce={overviewTriggerNonce}
+              onOverviewSubTabChange={handleOverviewSubTabSync}
+              onOpenOverviewSubTab={handleSelectOverviewSubTab}
+              questionsView={questionsView}
+              onQuestionsViewChange={handleQuestionsViewSync}
+              onOpenQuestionsView={handleSelectQuestionsView}
+              questionsQualitySubTab={questionsQualitySubTab}
+              questionsQualityNonce={questionsQualityNonce}
+              onQuestionsQualityChange={handleQuestionsQualitySync}
+              onOpenQuestionsQuality={handleSelectQuestionsQuality}
+              aiStudioSubTab={aiStudioSubTab}
+              aiStudioTriggerNonce={aiStudioTriggerNonce}
+              onAiStudioSubTabChange={handleAiStudioTabSync}
+              onOpenAiStudioSubTab={handleSelectAiStudioTab}
+              geminiToolTab={geminiToolTab}
+              geminiToolTriggerNonce={geminiToolTriggerNonce}
+              onGeminiToolTabChange={setGeminiToolTab}
+              packagingSubTab={packagingSubTab}
+              packagingTriggerNonce={packagingTriggerNonce}
+              onPackagingSubTabChange={handlePackagingTabSync}
+              onOpenPackagingSubTab={handleSelectPackagingTab}
+              governanceSubTab={governanceSubTab}
+              governanceTriggerNonce={governanceTriggerNonce}
+              onGovernanceSubTabChange={handleGovernanceTabSync}
+              onOpenGovernanceSubTab={handleSelectGovernanceTab}
             />
           </div>
 
           {!isFocusMode && (
             <AppFooter
-              onOpenLegalDocs={() => setActiveTab('LEGAL_DOCS')}
+              onOpenLegalDocs={() => handleSelectGovernanceTab('LEGAL_DOCS')}
               onOpenPolicy={handleOpenPolicy}
-              onOpenFirebaseConfig={() => setIsFirebaseConfigOpen(true)}
+              onOpenFirebaseConfig={() => openSettingsTab('CONNECTIONS')}
             />
           )}
         </main>
@@ -369,39 +775,19 @@ export default function App() {
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
+        onSelectOverviewSubTab={handleSelectOverviewSubTab}
+        onSelectAnalyticsTab={handleSelectAnalyticsTab}
+        onSelectQuestionsQuality={handleSelectQuestionsQuality}
+        onSelectAiStudioTab={handleSelectAiStudioTab}
+        onSelectPackagingTab={handleSelectPackagingTab}
+        onSelectGovernanceTab={handleSelectGovernanceTab}
         onDispatchDashboardAction={handleDispatchDashboardAction}
         onOpenGeminiStudio={() => handleOpenGeminiStudio('CHAT')}
         onToggleFocusMode={handleToggleFocusMode}
         onToggleSidebar={handleToggleSidebar}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenFontModal={() => setIsFontModalOpen(true)}
-      />
-
-      {/* Gemini AI Studio Modal */}
-      <GeminiAiStudioModal
-        isOpen={isGeminiStudioOpen}
-        onClose={() => setIsGeminiStudioOpen(false)}
-        defaultTab={geminiStudioTab}
-      />
-
-      {/* API Key Config Modal */}
-      <ApiKeyConfigModal
-        isOpen={isApiKeyConfigOpen}
-        onClose={() => {
-          setIsApiKeyConfigOpen(false);
-          setIsFirebaseConnected(syncService.getIsFirebaseConnected());
-        }}
-      />
-
-      {/* Firebase Database Config Modal */}
-      <FirebaseConfigModal
-        isOpen={isFirebaseConfigOpen}
-        onClose={() => {
-          setIsFirebaseConfigOpen(false);
-          setIsFirebaseConnected(syncService.getIsFirebaseConnected());
-        }}
-        isConnected={isFirebaseConnected}
+        onOpenSettings={() => openSettingsTab('APPEARANCE')}
+        onOpenFontModal={() => openSettingsTab('APPEARANCE')}
       />
 
       {/* PWA Home Screen Install Modal */}
@@ -410,15 +796,12 @@ export default function App() {
         onClose={() => setIsInstallModalOpen(false)}
       />
 
+      {/* Unified 4-Tab Workspace Settings Modal */}
       <WorkspaceSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onOpenFontModal={() => setIsFontModalOpen(true)}
-      />
-
-      <FontSettingsModal
-        isOpen={isFontModalOpen}
-        onClose={() => setIsFontModalOpen(false)}
+        isOpen={settingsModal.isOpen}
+        onClose={() => setSettingsModal((prev) => ({ ...prev, isOpen: false }))}
+        initialTab={settingsModal.tab}
+        onConnectionChanged={() => setIsFirebaseConnected(syncService.getIsFirebaseConnected())}
       />
 
       <OfflineBanner

@@ -26,9 +26,21 @@ import {
   SlidersHorizontal,
   FolderPlus,
   Tag,
-  Users
+  Users,
+  PackageCheck,
+  Lock
 } from 'lucide-react';
-import { DashboardActionType, MainTab, QuestionItem } from '../types';
+import {
+  AiStudioSubTab,
+  AnalyticsSubTab,
+  DashboardActionType,
+  GovernanceSubTab,
+  MainTab,
+  OverviewSubTab,
+  PackagingSubTab,
+  QuestionItem,
+  QuestionsQualitySubTab
+} from '../types';
 import { questionBankManager } from '../services/questionBankManager';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap } from '../utils/hapticUtils';
@@ -39,6 +51,12 @@ interface CommandPaletteModalProps {
   onClose: () => void;
   activeTab: MainTab;
   onSelectTab: (tab: MainTab) => void;
+  onSelectOverviewSubTab?: (tab: OverviewSubTab) => void;
+  onSelectAnalyticsTab?: (tab: AnalyticsSubTab) => void;
+  onSelectQuestionsQuality?: (sub: QuestionsQualitySubTab) => void;
+  onSelectAiStudioTab?: (tab: AiStudioSubTab) => void;
+  onSelectPackagingTab?: (tab: PackagingSubTab) => void;
+  onSelectGovernanceTab?: (tab: GovernanceSubTab) => void;
   onDispatchDashboardAction: (action: DashboardActionType, searchText?: string) => void;
   onOpenGeminiStudio: () => void;
   onToggleFocusMode: () => void;
@@ -62,6 +80,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onClose,
   activeTab,
   onSelectTab,
+  onSelectOverviewSubTab,
+  onSelectAnalyticsTab,
+  onSelectQuestionsQuality,
+  onSelectAiStudioTab,
+  onSelectPackagingTab,
+  onSelectGovernanceTab,
   onDispatchDashboardAction,
   onOpenGeminiStudio,
   onToggleFocusMode,
@@ -89,83 +113,192 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'act-new-q',
         group: 'Thao tác nhanh',
         title: 'Thêm Câu Hỏi Mới',
-        subtitle: 'Mở trình soạn thảo câu hỏi BTI 2026',
+        subtitle: 'Mở không gian soạn thảo thủ công BTI 2026 (kèm Trợ lý AI)',
         shortcut: 'Ctrl+N',
         icon: <Plus className="w-4 h-4 text-[#F7CAC9]" />,
         execute: () => onDispatchDashboardAction('NEW_QUESTION')
       },
       {
+        id: 'nav-overview',
+        group: 'Điều hướng',
+        title: '1. Phân Tích & Tổng Quan',
+        subtitle: 'Tổng quan ngân hàng, ma trận 6×4, bản đồ nhiệt & cố vấn độ khó',
+        shortcut: 'Alt+1',
+        icon: <LayoutDashboard className="w-4 h-4" />,
+        execute: () => (onSelectOverviewSubTab ? onSelectOverviewSubTab('SUMMARY') : onSelectTab('OVERVIEW'))
+      },
+      {
+        id: 'nav-questions',
+        group: 'Điều hướng',
+        title: '2. Kho Đề & Kiểm Duyệt',
+        subtitle: 'Tìm kiếm toàn văn, lọc ma trận, kiểm duyệt & soát chất lượng',
+        shortcut: 'Alt+2',
+        icon: <Layers className="w-4 h-4" />,
+        execute: () => onSelectTab('QUESTIONS')
+      },
+      {
+        id: 'nav-moderation',
+        group: 'Điều hướng',
+        title: 'Hàng Chờ Kiểm Duyệt',
+        subtitle: 'Kho Đề & Kiểm Duyệt · Phê duyệt và phản hồi biên tập',
+        shortcut: 'Alt+3',
+        icon: <ShieldCheck className="w-4 h-4" />,
+        execute: () => onDispatchDashboardAction('MODERATION_VIEW')
+      },
+      {
+        id: 'nav-matrix',
+        group: 'Điều hướng',
+        title: 'Ma Trận 6×4 & Bản Đồ Nhiệt',
+        subtitle: 'Phân Tích & Tổng Quan · Độ phủ khung năng lực số TT 02/2025',
+        shortcut: 'Alt+4',
+        icon: <BarChart3 className="w-4 h-4" />,
+        execute: () => (onSelectAnalyticsTab ? onSelectAnalyticsTab('MATRIX') : onSelectTab('OVERVIEW'))
+      },
+      {
+        id: 'nav-stats',
+        group: 'Điều hướng',
+        title: 'Thống Kê Ngân Hàng Đề',
+        subtitle: 'Phân Tích & Tổng Quan · Phân bố vòng thi & mức nhận thức',
+        icon: <TrendingUp className="w-4 h-4" />,
+        execute: () => (onSelectAnalyticsTab ? onSelectAnalyticsTab('STATS') : onSelectTab('OVERVIEW'))
+      },
+      {
+        id: 'nav-ai-studio',
+        group: 'Điều hướng',
+        title: '3. Soạn Đề & Trợ Lý AI',
+        subtitle: 'Soạn thủ công (ưu tiên), Trợ lý AI, AutoPilot, Kịch bản & Excel',
+        shortcut: 'Alt+5',
+        icon: <Sparkles className="w-4 h-4 text-amber-300" />,
+        execute: () => (onSelectAiStudioTab ? onSelectAiStudioTab('GENERATOR') : onSelectTab('AI_STUDIO'))
+      },
+      {
         id: 'act-autopilot',
         group: 'Điều hướng',
-        title: 'Chuyển tới: AutoPilot Soạn Đề Trọn Gói',
-        subtitle: 'Soạn đề, nhiễu, đối soát pháp lý TT 02/2025 & NĐ 13/2023',
-        shortcut: 'Alt+9',
+        title: 'AutoPilot Soạn Đề Trọn Gói 1-Click',
+        subtitle: 'Soạn Đề & Trợ Lý AI · Sinh đề, phương án nhiễu & đối soát pháp lý',
         icon: <Zap className="w-4 h-4 text-amber-300" />,
-        execute: () => onSelectTab('AUTOPILOT')
+        execute: () => (onSelectAiStudioTab ? onSelectAiStudioTab('AUTOPILOT') : onSelectTab('AI_STUDIO'))
       },
       {
-        id: 'act-ops-suite',
+        id: 'nav-scenarios',
         group: 'Điều hướng',
-        title: 'Chuyển tới: Trung Tâm Nghiệp Vụ Khảo Thí',
-        subtitle: 'Vòng đời, Khoảng trống ma trận, Lỗi trắc nghiệm, SHA-256, Word Studio',
-        shortcut: 'Alt+0',
-        icon: <ClipboardCheck className="w-4 h-4 text-cyan-300" />,
-        execute: () => onSelectTab('OPERATIONS')
+        title: 'Kịch Bản Tương Tác Phân Nhánh',
+        subtitle: 'Soạn Đề & Trợ Lý AI · Tình huống sân khấu 4 nhánh A/B/C/D',
+        icon: <Theater className="w-4 h-4" />,
+        execute: () => (onSelectAiStudioTab ? onSelectAiStudioTab('SCENARIOS') : onSelectTab('AI_STUDIO'))
       },
       {
-        id: 'act-mgmt-suite',
+        id: 'nav-excel',
         group: 'Điều hướng',
-        title: 'Chuyển tới: Quản Lý Nghiệp Vụ NHCH',
-        subtitle: 'Danh mục, Thẻ nhãn, Gắn thẻ AI, Trùng lặp, Độ khó, Tạo đề, Phân quyền RBAC',
+        title: 'Nhập Hàng Loạt & Mẫu Excel Thi',
+        subtitle: 'Soạn Đề & Trợ Lý AI · Nạp bảng tính chuẩn & trình nhập đa kênh',
+        icon: <FileSpreadsheet className="w-4 h-4 text-emerald-300" />,
+        execute: () => (onSelectAiStudioTab ? onSelectAiStudioTab('EXCEL_IMPORT') : onSelectTab('AI_STUDIO'))
+      },
+      {
+        id: 'nav-packaging',
+        group: 'Điều hướng',
+        title: '4. Đóng Gói & Thi Thử',
+        subtitle: 'Tạo bộ đề, Xuất Word/PDF/In A4, Niêm phong SHA-256 & Thi thử',
+        shortcut: 'Alt+6',
+        icon: <PackageCheck className="w-4 h-4 text-sky-300" />,
+        execute: () => (onSelectPackagingTab ? onSelectPackagingTab('EXAM_GENERATOR') : onSelectTab('PACKAGING'))
+      },
+      {
+        id: 'nav-practice',
+        group: 'Điều hướng',
+        title: 'Phòng Thi Thử BTI 2026',
+        subtitle: 'Đóng Gói & Thi Thử · Mô phỏng phòng thi tính giờ thực tế',
+        icon: <PlayCircle className="w-4 h-4 text-amber-300" />,
+        execute: () => (onSelectPackagingTab ? onSelectPackagingTab('PRACTICE') : onSelectTab('PACKAGING'))
+      },
+      {
+        id: 'nav-governance',
+        group: 'Điều hướng',
+        title: '5. Quản Trị & Học Liệu',
+        subtitle: 'Danh mục, Thẻ nhãn, Gắn thẻ AI, Phân quyền RBAC & Pháp lý',
+        shortcut: 'Alt+7',
         icon: <SlidersHorizontal className="w-4 h-4 text-[#F7CAC9]" />,
-        execute: () => onSelectTab('MANAGEMENT')
+        execute: () => (onSelectGovernanceTab ? onSelectGovernanceTab('CATEGORIES') : onSelectTab('GOVERNANCE'))
+      },
+      {
+        id: 'nav-legal',
+        group: 'Điều hướng',
+        title: 'Thư Viện Pháp Lý (TT 02/2025 & NĐ 13/2023)',
+        subtitle: 'Quản Trị & Học Liệu · Văn bản quy phạm & hiệu lực pháp lý',
+        shortcut: 'Alt+8',
+        icon: <Scale className="w-4 h-4 text-emerald-300" />,
+        execute: () => (onSelectGovernanceTab ? onSelectGovernanceTab('LEGAL_DOCS') : onSelectTab('GOVERNANCE'))
       },
       {
         id: 'act-gemini',
         group: 'AI & Khảo thí',
-        title: 'Mở Gemini AI Studio Pro',
-        subtitle: 'Chatbot đa vai trò, Tạo/Sửa ảnh & Video Veo',
+        title: 'Công Cụ Gemini Studio Mở Rộng',
+        subtitle: 'Soạn Đề & Trợ Lý AI · Chatbot, Deep Research, Ảnh & Video Veo',
         icon: <Wand2 className="w-4 h-4 text-[#F7CAC9]" />,
-        execute: onOpenGeminiStudio
+        execute: () => (onSelectAiStudioTab ? onSelectAiStudioTab('TOOLS') : onOpenGeminiStudio())
       },
       {
         id: 'act-exam-gen',
         group: 'AI & Khảo thí',
-        title: 'Sinh Đề Thi Cân Bằng Ma Trận',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · AI Mock Quiz Generator',
+        title: 'Tạo Bộ Đề Thi Cân Bằng Ma Trận',
+        subtitle: 'Đóng Gói & Thi Thử · AI Mock Quiz Generator',
         shortcut: 'Ctrl+G',
         icon: <Sparkles className="w-4 h-4 text-amber-300" />,
         execute: () => onDispatchDashboardAction('EXAM_GENERATOR')
       },
       {
+        id: 'act-seal-vault',
+        group: 'AI & Khảo thí',
+        title: 'Niêm Phong Mật Mã SHA-256 & Xuất Word',
+        subtitle: 'Đóng Gói & Thi Thử · Toàn vẹn đề thi & bản in chính thức',
+        icon: <Lock className="w-4 h-4 text-emerald-300" />,
+        execute: () => (onSelectPackagingTab ? onSelectPackagingTab('SEAL_VAULT') : onSelectTab('PACKAGING'))
+      },
+      {
         id: 'act-dup',
         group: 'AI & Khảo thí',
-        title: 'Quét Câu Hỏi Trùng Lặp (Detect Duplicates)',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · Kiểm tra trùng lặp nội dung',
+        title: 'Quét Trùng Lặp & Soát Chất Lượng CTT',
+        subtitle: 'Kho Đề & Kiểm Duyệt · Phát hiện trùng lặp & lệch khóa đáp án',
         icon: <ShieldCheck className="w-4 h-4 text-rose-300" />,
-        execute: () => onDispatchDashboardAction('DUPLICATE_CHECKER')
+        execute: () =>
+          onSelectQuestionsQuality
+            ? onSelectQuestionsQuality('DUPLICATES')
+            : onDispatchDashboardAction('DUPLICATE_CHECKER')
+      },
+      {
+        id: 'act-difficulty-advisor',
+        group: 'AI & Khảo thí',
+        title: 'Cố Vấn Chuẩn Hóa Độ Khó AI',
+        subtitle: 'Phân Tích & Tổng Quan · Đề xuất bậc nhận thức TT 02/2025',
+        icon: <TrendingUp className="w-4 h-4 text-amber-300" />,
+        execute: () =>
+          onSelectOverviewSubTab
+            ? onSelectOverviewSubTab('DIFFICULTY')
+            : onDispatchDashboardAction('DIFFICULTY_ADVISOR')
       },
       {
         id: 'act-smart-tag',
         group: 'AI & Khảo thí',
         title: 'Gắn Thẻ Tri Thức Thông Minh (Smart Tagging AI)',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · Phân tầng ma trận năng lực số',
+        subtitle: 'Quản Trị & Học Liệu · Phân tầng ma trận năng lực số',
         icon: <Tag className="w-4 h-4 text-purple-300" />,
         execute: () => onDispatchDashboardAction('SMART_TAGGING')
       },
       {
-        id: 'act-difficulty-advisor',
+        id: 'act-ops-suite',
         group: 'AI & Khảo thí',
-        title: 'Chuẩn Hóa Độ Khó AI (Difficulty Advisor)',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · Đề xuất bậc nhận thức TT 02/2025',
-        icon: <TrendingUp className="w-4 h-4 text-amber-300" />,
-        execute: () => onDispatchDashboardAction('DIFFICULTY_ADVISOR')
+        title: 'Vòng Đời Cách Ly & Biến Thể Dự Phòng',
+        subtitle: 'Đóng Gói & Thi Thử · Phân kho chính thức, cách ly chống lặp',
+        icon: <ClipboardCheck className="w-4 h-4 text-cyan-300" />,
+        execute: () =>
+          onSelectPackagingTab ? onSelectPackagingTab('LIFECYCLE_RESERVE') : onDispatchDashboardAction('OPERATIONS_SUITE')
       },
       {
         id: 'act-categories-mgr',
         group: 'Hệ thống',
         title: 'Quản Lý Danh Mục & Phân Loại AI',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · 67 danh mục chuẩn BTI 2026',
+        subtitle: 'Quản Trị & Học Liệu · 67 danh mục chuẩn BTI 2026',
         shortcut: 'Ctrl+Shift+M',
         icon: <FolderPlus className="w-4 h-4 text-sky-300" />,
         execute: () => onDispatchDashboardAction('CATEGORIES_MANAGER')
@@ -174,7 +307,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'act-tags-mgr',
         group: 'Hệ thống',
         title: 'Quản Lý Thẻ Tri Thức & Nhãn',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · Tạo và phối màu nhãn lọc',
+        subtitle: 'Quản Trị & Học Liệu · Tạo và phối màu nhãn lọc',
         shortcut: 'Ctrl+Shift+T',
         icon: <Tag className="w-4 h-4 text-purple-300" />,
         execute: () => onDispatchDashboardAction('TAGS_MANAGER')
@@ -183,14 +316,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         id: 'act-rbac-mgr',
         group: 'Hệ thống',
         title: 'Quản Lý Thành Viên & Phân Quyền (RBAC)',
-        subtitle: 'Trang Quản Lý Nghiệp Vụ · Duyệt tài khoản & phân quyền 6 miền',
+        subtitle: 'Quản Trị & Học Liệu · Duyệt tài khoản & phân quyền 6 miền',
         icon: <Users className="w-4 h-4 text-emerald-300" />,
         execute: () => onDispatchDashboardAction('USER_ROLES_MANAGER')
       },
       {
         id: 'act-import',
         group: 'Thao tác nhanh',
-        title: 'Nhập Hàng Loạt (Text / Excel)',
+        title: 'Nhập Hàng Loạt (Text / Excel / OCR / Drive)',
         shortcut: 'Ctrl+I',
         icon: <FileSpreadsheet className="w-4 h-4 text-emerald-300" />,
         execute: () => onDispatchDashboardAction('BULK_IMPORT')
@@ -210,84 +343,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         shortcut: 'Ctrl+E',
         icon: <Download className="w-4 h-4 text-sky-300" />,
         execute: () => onDispatchDashboardAction('EXPORT_QUESTIONS')
-      },
-      {
-        id: 'nav-overview',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Tổng Quan',
-        shortcut: 'Alt+1',
-        icon: <LayoutDashboard className="w-4 h-4" />,
-        execute: () => onSelectTab('OVERVIEW')
-      },
-      {
-        id: 'nav-questions',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Kho Câu Hỏi',
-        shortcut: 'Alt+2',
-        icon: <Layers className="w-4 h-4" />,
-        execute: () => onSelectTab('QUESTIONS')
-      },
-      {
-        id: 'nav-moderation',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Kiểm Duyệt',
-        shortcut: 'Alt+3',
-        icon: <ShieldCheck className="w-4 h-4" />,
-        execute: () => onSelectTab('MODERATION')
-      },
-      {
-        id: 'nav-matrix',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Ma Trận & Độ Phủ BTI',
-        shortcut: 'Alt+4',
-        icon: <BarChart3 className="w-4 h-4" />,
-        execute: () => onSelectTab('MATRIX')
-      },
-      {
-        id: 'nav-stats',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Thống Kê Ngân Hàng',
-        icon: <TrendingUp className="w-4 h-4" />,
-        execute: () => onSelectTab('STATS')
-      },
-      {
-        id: 'nav-ai-studio',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: AI Studio Nội Bộ',
-        shortcut: 'Alt+7',
-        icon: <Sparkles className="w-4 h-4" />,
-        execute: () => onSelectTab('AI_STUDIO')
-      },
-      {
-        id: 'nav-scenarios',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Kịch Bản Tương Tác',
-        shortcut: 'Alt+5',
-        icon: <Theater className="w-4 h-4" />,
-        execute: () => onSelectTab('SCENARIOS')
-      },
-      {
-        id: 'nav-legal',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Thư Viện Pháp Lý',
-        shortcut: 'Alt+6',
-        icon: <Scale className="w-4 h-4" />,
-        execute: () => onSelectTab('LEGAL_DOCS')
-      },
-      {
-        id: 'nav-excel',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Mẫu Excel Phần Mềm Thi',
-        shortcut: 'Alt+8',
-        icon: <FileSpreadsheet className="w-4 h-4" />,
-        execute: () => onSelectTab('EXCEL_HUB')
-      },
-      {
-        id: 'nav-practice',
-        group: 'Điều hướng',
-        title: 'Chuyển tới: Thi Thử BTI 2026',
-        icon: <PlayCircle className="w-4 h-4" />,
-        execute: () => onSelectTab('PRACTICE')
       },
       {
         id: 'sys-focus',
@@ -316,7 +371,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       {
         id: 'sys-settings',
         group: 'Hệ thống',
-        title: 'Tùy Chỉnh Giao Diện & Chủ Đề',
+        title: 'Cài Đặt Hệ Thống, Kết Nối & Giao Diện',
         icon: <Settings className="w-4 h-4" />,
         execute: onOpenSettings
       },
@@ -325,13 +380,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         group: 'Hệ thống',
         title: 'Cài Đặt Phông Chữ Hệ Thống',
         icon: <Type className="w-4 h-4" />,
-        execute: onOpenFontModal
+        execute: onOpenFontModal || onOpenSettings
       }
     ],
     [
       onDispatchDashboardAction,
       onOpenGeminiStudio,
       onSelectTab,
+      onSelectOverviewSubTab,
+      onSelectAnalyticsTab,
+      onSelectQuestionsQuality,
+      onSelectAiStudioTab,
+      onSelectPackagingTab,
+      onSelectGovernanceTab,
       onToggleFocusMode,
       onToggleSidebar,
       onOpenSettings,

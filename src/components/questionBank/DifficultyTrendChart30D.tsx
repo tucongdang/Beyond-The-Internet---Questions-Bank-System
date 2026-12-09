@@ -276,13 +276,13 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
     if (active && payload && payload.length) {
       const data: DayDataPoint = payload[0].payload;
       return (
-        <div className="bg-[#190839]/95 backdrop-blur-md border border-theme-accent/50 p-3 rounded-[6px] shadow-2xl text-xs font-mono text-white min-w-[220px] max-w-[300px] pointer-events-none select-none z-[1000]">
+        <div className="bg-[#190839]/95 backdrop-blur-md border border-theme-accent/50 p-3 rounded-[6px] shadow-2xl text-xs font-sans text-white min-w-[220px] max-w-[300px] pointer-events-none select-none z-[1000]">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <div className="flex items-center gap-1.5 font-bold text-amber-300">
               <Calendar className="w-3.5 h-3.5" />
-              <span>Ngày: {data.displayDate} ({data.dateKey})</span>
+              <span>Ngày: <span className="font-mono tabular-nums">{data.displayDate} ({data.dateKey})</span></span>
             </div>
-            <span className="px-1.5 py-0.2 rounded bg-white/10 text-[10px] text-slate-300">
+            <span className="px-1.5 py-0.2 rounded bg-white/10 text-[10px] font-mono tabular-nums text-slate-300">
               +{data.totalAdded} câu
             </span>
           </div>
@@ -291,7 +291,7 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
             {/* Daily Avg Score */}
             <div className="flex items-center justify-between">
               <span className="text-[#B6A6D8]">Độ khó TB ngày:</span>
-              <span className="font-bold text-base text-amber-300">
+              <span className="font-bold font-mono tabular-nums text-base text-amber-300">
                 {data.avgDifficulty !== null ? `${data.avgDifficulty} / 4.0` : '—'}
               </span>
             </div>
@@ -300,7 +300,7 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
             {data.movingAvg7 !== null && (
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-purple-300">Xu hướng TB trượt (MA-7):</span>
-                <span className="font-bold text-purple-200">
+                <span className="font-bold font-mono tabular-nums text-purple-200">
                   {data.movingAvg7} / 4.0
                 </span>
               </div>
@@ -311,17 +311,17 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
               <div className="pt-2 border-t border-white/10 space-y-1 text-[10.5px]">
                 <div className="text-[10px] text-slate-400 font-bold uppercase">Thành phần câu thêm mới:</div>
                 <div className="grid grid-cols-2 gap-1 text-[10.5px]">
-                  <span className="text-sky-300">Nhận biết: <strong>{data.nhanBiet}</strong></span>
-                  <span className="text-emerald-300">Thông hiểu: <strong>{data.thongHieu}</strong></span>
-                  <span className="text-amber-300">Vận dụng: <strong>{data.vanDung}</strong></span>
-                  <span className="text-rose-300">V.Dụng cao: <strong>{data.vanDungCao}</strong></span>
+                  <span className="text-sky-300">Nhận biết: <strong className="font-mono tabular-nums">{data.nhanBiet}</strong></span>
+                  <span className="text-emerald-300">Thông hiểu: <strong className="font-mono tabular-nums">{data.thongHieu}</strong></span>
+                  <span className="text-amber-300">Vận dụng: <strong className="font-mono tabular-nums">{data.vanDung}</strong></span>
+                  <span className="text-rose-300">V.Dụng cao: <strong className="font-mono tabular-nums">{data.vanDungCao}</strong></span>
                 </div>
               </div>
             )}
 
             {/* Status note */}
             <div className="pt-1 text-[10px] text-slate-300 italic">
-              💡 {data.statusLabel}
+              {data.statusLabel}
             </div>
           </div>
         </div>
@@ -341,14 +341,9 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
             <TrendingUp className="w-5 h-5 text-amber-300" />
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm sm:text-base font-bold text-white font-mono uppercase tracking-wide">
-                Độ Khó Trung Bình Câu Hỏi Bổ Sung ({selectedRange} Ngày Qua)
-              </h3>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                Difficulty Trend &amp; Balance Monitoring
-              </span>
-            </div>
+            <h3 className="text-sm sm:text-base font-bold text-white font-sans uppercase tracking-wide">
+              Độ Khó Trung Bình Câu Hỏi Bổ Sung ({selectedRange} Ngày Qua)
+            </h3>
             <p className="text-xs text-[#B6A6D8] font-sans mt-0.5">
               Theo dõi biến thiên độ khó của các câu hỏi được nạp vào ngân hàng đề thi theo thời gian, bảo đảm tính cân bằng chuẩn hoá BTI 2026.
             </p>
@@ -356,7 +351,7 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
         </div>
 
         {/* Time range selector & view toggles */}
-        <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
+        <div className="flex items-center gap-2 flex-wrap text-xs font-sans">
           {/* Range buttons */}
           <div className="inline-flex rounded-[3px] bg-[#100421] p-0.5 border border-purple-500/30">
             {([7, 14, 30, 60] as TimeRangeOption[]).map(r => (
@@ -368,13 +363,13 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
                   soundFx.playClick();
                   setSelectedRange(r);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedRange === r
                     ? 'bg-theme-accent text-[#190839] shadow-sm'
                     : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
                 }`}
               >
-                {r} Ngày
+                <span className="font-mono tabular-nums">{r}</span> Ngày
               </button>
             ))}
           </div>
@@ -399,52 +394,52 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
       </div>
 
       {/* 2. KPI Metrics Highlights Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-sans text-xs">
         {/* Card 1: Average Difficulty */}
         <div className="p-3 rounded-[4px] bg-[#120424] border border-amber-500/30 space-y-1">
-          <div className="text-[10.5px] text-[#B6A6D8] flex items-center justify-between">
+          <div className="text-[10.5px] text-[#B6A6D8] font-semibold flex items-center justify-between">
             <span>ĐỘ KHÓ TB ({selectedRange}D)</span>
             <Target className="w-3.5 h-3.5 text-amber-400" />
           </div>
-          <div className="text-xl font-black text-amber-300">
+          <div className="text-xl font-black font-mono tabular-nums text-amber-300">
             {kpiStats.overallAvgDifficulty} <span className="text-xs font-normal text-slate-400">/ 4.0</span>
           </div>
           <div className="text-[10px] text-emerald-400 font-sans">
-            Mục tiêu chuẩn BTI: 2.0 &ndash; 2.6
+            Mục tiêu chuẩn BTI: <span className="font-mono tabular-nums">2.0 – 2.6</span>
           </div>
         </div>
 
         {/* Card 2: High Difficulty / Discrimination Ratio */}
         <div className="p-3 rounded-[4px] bg-[#120424] border border-purple-500/30 space-y-1">
-          <div className="text-[10.5px] text-purple-300 flex items-center justify-between">
+          <div className="text-[10.5px] text-purple-300 font-semibold flex items-center justify-between">
             <span>TỶ LỆ VẬN DỤNG &amp; VDC</span>
             <Flame className="w-3.5 h-3.5 text-rose-400" />
           </div>
-          <div className="text-xl font-black text-purple-200">
+          <div className="text-xl font-black font-mono tabular-nums text-purple-200">
             {kpiStats.highLevelRatio}%
           </div>
           <div className="text-[10px] text-slate-400 font-sans">
-            {kpiStats.countVD + kpiStats.countVDC} / {kpiStats.totalAdded} câu phân hóa
+            <span className="font-mono tabular-nums">{kpiStats.countVD + kpiStats.countVDC} / {kpiStats.totalAdded}</span> câu phân hóa
           </div>
         </div>
 
         {/* Card 3: Total Added */}
         <div className="p-3 rounded-[4px] bg-[#120424] border border-sky-500/30 space-y-1">
-          <div className="text-[10.5px] text-sky-300 flex items-center justify-between">
+          <div className="text-[10.5px] text-sky-300 font-semibold flex items-center justify-between">
             <span>TỔNG CÂU BỔ SUNG</span>
             <Activity className="w-3.5 h-3.5 text-sky-400" />
           </div>
-          <div className="text-xl font-black text-sky-200">
-            {kpiStats.totalAdded} <span className="text-xs font-normal text-slate-400">câu</span>
+          <div className="text-xl font-black font-mono tabular-nums text-sky-200">
+            {kpiStats.totalAdded} <span className="text-xs font-sans font-normal text-slate-400">câu</span>
           </div>
           <div className="text-[10px] text-sky-400/80 font-sans">
-            Trong {selectedRange} ngày gần nhất
+            Trong <span className="font-mono tabular-nums">{selectedRange}</span> ngày gần nhất
           </div>
         </div>
 
         {/* Card 4: Balance Assessment */}
         <div className="p-3 rounded-[4px] bg-[#120424] border border-emerald-500/30 space-y-1">
-          <div className="text-[10.5px] text-emerald-300 flex items-center justify-between">
+          <div className="text-[10.5px] text-emerald-300 font-semibold flex items-center justify-between">
             <span>ĐÁNH GIÁ CÂN BẰNG</span>
             <BalanceIcon className={`w-3.5 h-3.5 ${kpiStats.balanceColor}`} />
           </div>
@@ -459,9 +454,9 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
 
       {/* 3. RECHARTS COMPOSED LINE & BAR CHART */}
       <div className="p-3 sm:p-4 rounded-[4px] bg-[#120424] border border-purple-500/25 space-y-2">
-        <div className="flex items-center justify-between text-xs font-mono text-[#B6A6D8]">
+        <div className="flex items-center justify-between text-xs font-sans text-[#B6A6D8]">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+            <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-amber-400" />
             <span className="font-bold text-white">Biểu đồ biến thiên độ khó &amp; khối lượng câu hỏi</span>
           </div>
           <div className="flex items-center gap-3 text-[10.5px] hidden sm:flex">
@@ -614,11 +609,11 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
       </div>
 
       {/* 4. Actionable Balance Recommendations Footer */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-[4px] bg-[#120424] border border-purple-500/20 text-xs font-mono">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-[4px] bg-[#120424] border border-purple-500/20 text-xs font-sans">
         <div className="flex items-center gap-2 text-slate-300">
           <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
           <span>
-            <strong>Khuyến nghị Ban Đề Thi:</strong> Giữ chỉ số độ khó trung bình toàn ngân hàng trong khoảng <strong>2.0 &ndash; 2.6</strong> để đề thi đảm bảo tính phân hóa công bằng giữa các lượt đấu.
+            <strong>Khuyến nghị Ban Đề Thi:</strong> Giữ chỉ số độ khó trung bình toàn ngân hàng trong khoảng <strong className="font-mono tabular-nums">2.0 – 2.6</strong> để đề thi đảm bảo tính phân hóa công bằng giữa các lượt đấu.
           </span>
         </div>
 
@@ -628,28 +623,28 @@ export const DifficultyTrendChart30D: React.FC<DifficultyTrendChart30DProps> = (
             <button
               type="button"
               onClick={() => onFilterLevel('VAN_DUNG_CAO')}
-              className="px-2 py-0.5 rounded bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/40 text-[10.5px] transition cursor-pointer"
+              className="px-2 py-0.5 rounded bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/40 text-[10.5px] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               Vận dụng cao
             </button>
             <button
               type="button"
               onClick={() => onFilterLevel('VAN_DUNG')}
-              className="px-2 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-500/40 text-[10.5px] transition cursor-pointer"
+              className="px-2 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-500/40 text-[10.5px] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               Vận dụng
             </button>
             <button
               type="button"
               onClick={() => onFilterLevel('THONG_HIEU')}
-              className="px-2 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 text-[10.5px] transition cursor-pointer"
+              className="px-2 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 text-[10.5px] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               Thông hiểu
             </button>
             <button
               type="button"
               onClick={() => onFilterLevel('NHAN_BIET')}
-              className="px-2 py-0.5 rounded bg-sky-950/60 hover:bg-sky-900/80 text-sky-300 border border-sky-500/40 text-[10.5px] transition cursor-pointer"
+              className="px-2 py-0.5 rounded bg-sky-950/60 hover:bg-sky-900/80 text-sky-300 border border-sky-500/40 text-[10.5px] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               Nhận biết
             </button>

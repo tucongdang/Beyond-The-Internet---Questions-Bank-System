@@ -96,15 +96,8 @@ export const QuestionHistoryPdfReportModal: React.FC<QuestionHistoryPdfReportMod
       maxWidth="6xl"
       zIndexClass="z-[9999999]"
       panelClassName="lg:h-[92vh]"
-      title={
-        <span className="flex items-center gap-2 flex-wrap">
-          <span>Xuất báo cáo lịch sử &amp; thẩm định (PDF)</span>
-          <span className="px-2 py-0.5 rounded-[4px] bg-theme-accent text-[#190839] font-mono tabular-nums text-[11px] font-bold">
-            {question.id}
-          </span>
-        </span>
-      }
-      subtitle="Bản in chuẩn hóa A4 kèm lịch sử phiên bản, nhật ký thay đổi và chữ ký hội đồng"
+      title="Xuất báo cáo lịch sử & thẩm định (PDF)"
+      subtitle={`Mã đề: ${question.id} · Bản in chuẩn hóa A4 kèm lịch sử phiên bản, nhật ký thay đổi và chữ ký hội đồng`}
       icon={
         <div className="w-9 h-9 rounded-[6px] bg-rose-500/15 text-rose-300 border border-rose-400/35 flex items-center justify-center">
           <FileText className="w-4 h-4" />
@@ -116,7 +109,7 @@ export const QuestionHistoryPdfReportModal: React.FC<QuestionHistoryPdfReportMod
             <button
               type="button"
               onClick={() => setZoomLevel((prev) => Math.max(60, prev - 10))}
-              className="p-1 text-[#B6A6D8] hover:text-white rounded-[3px] hover:bg-white/10 cursor-pointer"
+              className="p-1 text-[#B6A6D8] hover:text-white rounded-[3px] hover:bg-white/10 cursor-pointer shrink-0"
               title="Thu nhỏ"
             >
               <ZoomOut className="w-3.5 h-3.5" />
@@ -127,7 +120,7 @@ export const QuestionHistoryPdfReportModal: React.FC<QuestionHistoryPdfReportMod
             <button
               type="button"
               onClick={() => setZoomLevel((prev) => Math.min(130, prev + 10))}
-              className="p-1 text-[#B6A6D8] hover:text-white rounded-[3px] hover:bg-white/10 cursor-pointer"
+              className="p-1 text-[#B6A6D8] hover:text-white rounded-[3px] hover:bg-white/10 cursor-pointer shrink-0"
               title="Phóng to"
             >
               <ZoomIn className="w-3.5 h-3.5" />
@@ -138,10 +131,10 @@ export const QuestionHistoryPdfReportModal: React.FC<QuestionHistoryPdfReportMod
             type="button"
             id="btn-print-pdf-report"
             onClick={handlePrint}
-            className="px-3.5 py-1.5 rounded-[4px] bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition"
+            className="px-3.5 py-1.5 rounded-[4px] bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
             title="Mở hộp thoại In / Lưu thành tệp PDF (Ctrl+P)"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">In / Lưu PDF</span>
           </button>
         </div>
@@ -356,7 +349,7 @@ export const QuestionHistoryPdfReportModal: React.FC<QuestionHistoryPdfReportMod
                             }`}
                           >
                             <span
-                              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-mono font-bold ${
+                              className={`w-5 h-5 rounded-[3px] flex items-center justify-center shrink-0 text-xs font-mono font-bold ${
                                 isCorrect ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'
                               }`}
                             >

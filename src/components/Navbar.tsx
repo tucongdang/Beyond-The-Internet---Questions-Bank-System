@@ -22,7 +22,7 @@ import {
   WifiOff,
   CloudUpload
 } from 'lucide-react';
-import { MainTab, PingInfo } from '../types';
+import { MainTab, PingInfo, SettingsModalTab } from '../types';
 import { PolicyTab } from './PolicyPage';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSelection } from '../utils/hapticUtils';
@@ -30,7 +30,6 @@ import { syncService } from '../services/syncService';
 import { questionBankManager } from '../services/questionBankManager';
 import { BatteryIndicator } from './BatteryIndicator';
 import { geminiKeyService } from '../services/geminiKeyService';
-import { MAIN_TAB_LABELS } from './WorkspaceSidebar';
 import { useOfflineWorkMode } from '../services/offlineModeService';
 
 interface NavbarProps {
@@ -39,7 +38,7 @@ interface NavbarProps {
   onOpenNewQuestion?: () => void;
   onToggleSidebar?: () => void;
   onOpenMobileSidebar?: () => void;
-  onOpenFirebaseConfig: () => void;
+  onOpenFirebaseConfig?: () => void;
   onOpenApiKeyConfig?: () => void;
   isFirebaseConnected: boolean;
   soundEnabled: boolean;
@@ -47,7 +46,7 @@ interface NavbarProps {
   onAdminLogout?: () => void;
   onOpenInstallModal?: () => void;
   onOpenUserRoles?: () => void;
-  onOpenSettings?: () => void;
+  onOpenSettings?: (tab?: SettingsModalTab) => void;
   onOpenFontModal?: () => void;
   onOpenPolicy?: (tab?: PolicyTab) => void;
   isFocusMode?: boolean;
@@ -55,7 +54,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  activeTab = 'OVERVIEW',
+  activeTab: _activeTab = 'OVERVIEW',
   onOpenCommandPalette,
   onOpenNewQuestion,
   onToggleSidebar,
@@ -94,8 +93,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         setIsSettingsOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsSettingsOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
@@ -238,13 +246,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               BEYOND THE INTERNET <span className="text-theme-accent">2026</span>
             </span>
           </button>
-
-          {/* Subtle Breadcrumb on Desktop */}
-          <div className="hidden xl:flex items-center gap-2 text-xs text-[#B6A6D8]/70 pl-2 border-l border-white/10">
-            <span className="truncate max-w-[180px] text-[#E2DBEC] font-semibold">
-              {MAIN_TAB_LABELS[activeTab] || 'Tổng Quan'}
-            </span>
-          </div>
         </div>
 
         {/* CENTER ZONE: Command Palette Search Trigger */}
@@ -264,9 +265,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Search className="w-3.5 h-3.5 text-theme-accent/80 shrink-0" />
                 <span className="truncate">Tìm câu hỏi, chuyển mục hoặc lệnh AI...</span>
               </span>
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#0D0420]/80 border border-white/10 text-theme-accent shrink-0">
+              <span className="font-mono text-[10px] text-[#B6A6D8]/70 shrink-0">
                 Ctrl+K
-              </kbd>
+              </span>
             </button>
           )}
         </div>
@@ -289,41 +290,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Online / Offline-First Work Mode Toggle */}
-          <button
-            type="button"
-            id="btn-navbar-offline-toggle"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              toggleOfflineWorkMode();
-            }}
-            className={`h-8.5 px-2.5 rounded-[4px] border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              isEffectiveOffline
-                ? 'bg-amber-400/15 border-amber-400/40 text-amber-200 hover:bg-amber-400/25'
-                : 'bg-white/[0.04] border-white/12 text-[#E2DBEC] hover:bg-white/[0.09] hover:text-white'
-            }`}
-            title={
-              isEffectiveOffline
-                ? `Đang làm việc Ngoại tuyến (Offline-First)${pendingCount > 0 ? ` · ${pendingCount} thay đổi chờ đồng bộ` : ''} — Nhấp để bật lại chế độ Online`
-                : `Chế độ Online${pendingCount > 0 ? ` · ${pendingCount} mục chờ đồng bộ` : ''} — Nhấp để chuyển sang chế độ làm việc Ngoại tuyến`
-            }
-          >
-            {isEffectiveOffline ? (
-              <WifiOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            ) : (
-              <Wifi className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            )}
-            <span className="hidden sm:inline">
-              {isEffectiveOffline ? 'Ngoại tuyến' : 'Online'}
-            </span>
-            {pendingCount > 0 && (
-              <span className="font-mono tabular-nums text-[11px] font-bold text-amber-300">
-                ({pendingCount})
-              </span>
-            )}
-          </button>
-
           {/* Primary Action: + Thêm Câu Hỏi */}
           {onOpenNewQuestion && (
             <button
@@ -333,10 +299,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 soundFx.playClick();
                 onOpenNewQuestion();
               }}
-              className="fluent-nav-btn-accent h-8.5 px-3 rounded-[4px] text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+              className="fluent-nav-btn-accent h-8.5 px-3 rounded-[4px] text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
               title="Thêm Câu Hỏi Mới (Ctrl + N)"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Thêm Câu Hỏi</span>
             </button>
           )}
@@ -349,7 +315,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               vibrateTap();
               if (onOpenUserRoles) onOpenUserRoles();
             }}
-            className="fluent-nav-btn h-8.5 px-2.5 gap-2"
+            className="fluent-nav-btn h-8.5 px-2.5 gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]/70"
             title="Phân quyền & Vai trò cán bộ"
           >
             <div className="w-5 h-5 rounded-[4px] bg-theme-accent/20 text-theme-accent font-bold flex items-center justify-center text-[11px] shrink-0">
@@ -358,10 +324,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="hidden lg:inline text-xs font-semibold text-white truncate max-w-[115px]">
               {qbUser.name}
             </span>
-            <ChevronDown className="w-3 h-3 text-[#B6A6D8]" />
+            <ChevronDown className="w-3 h-3 text-[#B6A6D8] shrink-0" />
           </button>
 
-          {/* Consolidated System & Telemetry Dropdown */}
+          {/* Consolidated System Menu (Offline-First, Ping, Outbox & Settings inside dropdown) */}
           <div className="relative shrink-0" ref={settingsRef}>
             <button
               id="btn-navbar-settings-dropdown"
@@ -370,28 +336,49 @@ export const Navbar: React.FC<NavbarProps> = ({
                 vibrateTap();
                 setIsSettingsOpen((prev) => !prev);
               }}
-              className={`fluent-nav-btn h-8.5 px-2.5 gap-1.5 ${
+              aria-expanded={isSettingsOpen}
+              className={`fluent-nav-btn h-8.5 px-2.5 gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]/70 ${
                 isSettingsOpen ? 'border-theme-accent/50 bg-white/10 text-white' : ''
+              } ${
+                isEffectiveOffline
+                  ? '!border-amber-400/40 !text-amber-200'
+                  : ''
               }`}
-              title="Hệ thống, Đồng bộ, API & Cài đặt"
+              title={
+                isEffectiveOffline
+                  ? `Ngoại tuyến (Offline-First)${pendingCount > 0 ? ` · ${pendingCount} thay đổi chờ đồng bộ` : ''} — Nhấp để mở Hệ thống`
+                  : pendingCount > 0
+                    ? `Hệ thống · ${pendingCount} mục chờ đồng bộ`
+                    : 'Hệ thống, Đồng bộ, API & Cài đặt'
+              }
               aria-label="Hệ thống và Cài đặt"
             >
-              <Settings className={`w-3.5 h-3.5 ${isFirebaseConnected ? 'text-theme-accent' : 'text-amber-300'}`} />
-              <span className="hidden md:inline font-mono tabular-nums text-[11px] text-[#B6A6D8]">
-                {pingLabel}
+              {isEffectiveOffline ? (
+                <WifiOff className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+              ) : (
+                <Settings className={`w-3.5 h-3.5 shrink-0 ${isFirebaseConnected ? 'text-theme-accent' : 'text-amber-300'}`} />
+              )}
+              <span className="hidden xl:inline text-xs font-medium text-[#E2DBEC]">
+                {isEffectiveOffline ? 'Ngoại tuyến' : 'Hệ thống'}
               </span>
+              {pendingCount > 0 && (
+                <span className="font-mono tabular-nums text-[11px] font-bold text-amber-300">
+                  · {pendingCount}
+                </span>
+              )}
             </button>
 
             {isSettingsOpen && (
               <div className="absolute right-0 mt-2 w-72 py-1.5 bg-[#15082E]/98 backdrop-blur-2xl border border-white/15 rounded-[6px] shadow-2xl shadow-black/80 z-[130] animate-fadeIn text-xs divide-y divide-white/8">
-                {/* Connection & Keys Section */}
+                {/* Connection, Offline-First & Keys Section */}
                 <div className="py-1.5 px-3 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => {
                         vibrateTap();
-                        onOpenFirebaseConfig();
+                        if (onOpenSettings) onOpenSettings('CONNECTIONS');
+                        else onOpenFirebaseConfig?.();
                         setIsSettingsOpen(false);
                       }}
                       className="flex items-center gap-2 text-left hover:text-white transition cursor-pointer"
@@ -421,6 +408,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                   </div>
 
+                  {/* Online / Offline-First Work Mode Toggle (inside System Menu) */}
+                  <button
+                    type="button"
+                    id="btn-navbar-offline-toggle"
+                    onClick={() => {
+                      vibrateTap();
+                      soundFx.playClick();
+                      toggleOfflineWorkMode();
+                    }}
+                    className={`w-full py-1.5 px-2 rounded-[4px] flex items-center justify-between transition cursor-pointer ${
+                      isEffectiveOffline
+                        ? 'bg-amber-400/12 hover:bg-amber-400/20 text-amber-200 border border-amber-400/30'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#E2DBEC]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      {isEffectiveOffline ? (
+                        <WifiOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      ) : (
+                        <Wifi className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      )}
+                      <span>Làm việc Ngoại tuyến</span>
+                    </span>
+                    <span className={`text-[11px] font-semibold ${isEffectiveOffline ? 'text-amber-300' : 'text-emerald-400'}`}>
+                      {isEffectiveOffline ? 'Đang bật' : 'Online'}
+                    </span>
+                  </button>
+
                   {pendingCount > 0 && isNavigatorOnline && (
                     <button
                       type="button"
@@ -442,20 +457,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                   )}
 
-                  {onOpenApiKeyConfig && (
+                  {(onOpenSettings || onOpenApiKeyConfig) && (
                     <button
                       type="button"
                       onClick={() => {
                         vibrateTap();
                         soundFx.playClick();
-                        onOpenApiKeyConfig();
+                        if (onOpenSettings) onOpenSettings('CONNECTIONS');
+                        else onOpenApiKeyConfig?.();
                         setIsSettingsOpen(false);
                       }}
                       className="w-full py-1.5 px-2 rounded-[4px] bg-white/[0.04] hover:bg-white/[0.08] flex items-center justify-between transition cursor-pointer"
                     >
                       <span className="flex items-center gap-2 text-[#E2DBEC]">
                         <Key className="w-3.5 h-3.5 text-theme-accent" />
-                        <span>Gemini API Key</span>
+                        <span>Kết nối &amp; Gemini API Key</span>
                       </span>
                       <span
                         className={`text-[11px] font-semibold ${
@@ -529,7 +545,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </kbd>
                   </button>
 
-                  {onOpenFontModal && (
+                  {onOpenSettings && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
+                        onOpenSettings('APPEARANCE');
+                        setIsSettingsOpen(false);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-[#F5EFF9]/90 hover:bg-white/8 hover:text-white transition cursor-pointer"
+                    >
+                      <Settings className="w-4 h-4 text-theme-accent" />
+                      <span>Cài đặt Hệ thống &amp; Phông chữ</span>
+                    </button>
+                  )}
+
+                  {!onOpenSettings && onOpenFontModal && (
                     <button
                       type="button"
                       onClick={() => {
@@ -542,22 +574,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <Type className="w-4 h-4 text-theme-accent" />
                       <span>Phông chữ hệ thống</span>
-                    </button>
-                  )}
-
-                  {onOpenSettings && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        onOpenSettings();
-                        setIsSettingsOpen(false);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-[#F5EFF9]/90 hover:bg-white/8 hover:text-white transition cursor-pointer"
-                    >
-                      <Settings className="w-4 h-4 text-theme-accent" />
-                      <span>Tùy chỉnh giao diện</span>
                     </button>
                   )}
 
@@ -583,7 +599,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Battery & PWA Section */}
                 <div className="py-1">
                   <div className="px-3 py-1.5">
-                    <BatteryIndicator showDetails className="w-full text-[10px]" />
+                    <BatteryIndicator
+                      showDetails
+                      className="w-full text-[10px]"
+                      onOpenBatterySaverModal={
+                        onOpenSettings
+                          ? () => {
+                              setIsSettingsOpen(false);
+                              onOpenSettings('BATTERY');
+                            }
+                          : undefined
+                      }
+                    />
                   </div>
 
                   {onOpenInstallModal && (

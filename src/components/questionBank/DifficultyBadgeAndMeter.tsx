@@ -130,8 +130,8 @@ interface DifficultyBadgeAndMeterProps {
  */
 export const DifficultyBadgeAndMeter: React.FC<DifficultyBadgeAndMeterProps> = ({
   level,
-  showMeter = true,
-  showTierRange = true,
+  showMeter = false,
+  showTierRange = false,
   size = 'sm',
   interactive = false,
   onClick,
@@ -151,53 +151,49 @@ export const DifficultyBadgeAndMeter: React.FC<DifficultyBadgeAndMeterProps> = (
   };
 
   const sizeClasses = {
-    xs: 'text-[9px] px-1.5 py-0.5 gap-1',
-    sm: 'text-[10px] px-2 py-0.5 gap-1.5',
-    md: 'text-xs px-2.5 py-1 gap-2',
-    lg: 'text-sm px-3 py-1.5 gap-2.5'
+    xs: 'text-[11px] gap-1',
+    sm: 'text-[11px] gap-1.5',
+    md: 'text-xs gap-1.5',
+    lg: 'text-sm gap-2'
   }[size];
 
   const iconSizes = {
-    xs: 'w-2.5 h-2.5',
-    sm: 'w-3 h-3',
+    xs: 'w-3 h-3',
+    sm: 'w-3.5 h-3.5',
     md: 'w-3.5 h-3.5',
     lg: 'w-4 h-4'
   }[size];
 
   const barHeights = {
-    xs: 'h-1 w-2',
-    sm: 'h-1.5 w-2.5',
-    md: 'h-2 w-3.5',
-    lg: 'h-2.5 w-4.5'
+    xs: 'h-1.5 w-1.5',
+    sm: 'h-2 w-2',
+    md: 'h-2 w-2.5',
+    lg: 'h-2.5 w-3'
   }[size];
 
   return (
     <div
       onClick={handleClick}
-      title={tooltipText || `Độ khó: ${config.label} (${config.taxonomyRange}) - ${config.difficultyName} [${config.percentage}%]. ${config.description}`}
-      className={`inline-flex items-center rounded-[4px] border font-mono font-bold transition-all select-none ${config.bgBadge} ${config.borderBadge} ${config.textColor} ${sizeClasses} ${
-        interactive ? 'cursor-pointer hover:scale-105 active:scale-95 hover:border-current shadow-sm' : ''
+      title={tooltipText || `Độ khó: ${config.label} (${config.taxonomyRange}) - ${config.difficultyName}. ${config.description}`}
+      className={`inline-flex items-center font-sans font-semibold transition-colors select-none whitespace-nowrap shrink-0 ${config.textColor} ${sizeClasses} ${
+        interactive ? 'cursor-pointer hover:underline' : ''
       } ${className}`}
     >
-      {/* Icon */}
       <IconComponent className={`${iconSizes} shrink-0`} />
 
-      {/* Label */}
-      <span className="font-semibold whitespace-nowrap">
+      <span className="whitespace-nowrap">
         {config.label}
       </span>
 
-      {/* Optional Range (e.g. Bậc 1-2) */}
       {showTierRange && (
-        <span className="opacity-75 text-[9px] font-mono hidden sm:inline">
+        <span className="opacity-70 text-[10px] font-mono tabular-nums hidden sm:inline">
           ({config.taxonomyRange})
         </span>
       )}
 
-      {/* 4-Segment Visual Progress Bar Meter */}
       {showMeter && (
-        <div 
-          className="inline-flex items-center gap-0.5 bg-black/40 p-0.5 rounded-[2px] border border-white/10 shrink-0"
+        <div
+          className="inline-flex items-center gap-0.5 shrink-0"
           title={`Tiến độ độ khó: ${config.tier}/4 bậc (${config.percentage}%)`}
         >
           {[1, 2, 3, 4].map(step => {
@@ -206,9 +202,7 @@ export const DifficultyBadgeAndMeter: React.FC<DifficultyBadgeAndMeterProps> = (
               <span
                 key={step}
                 className={`rounded-[1px] transition-all duration-300 ${barHeights} ${
-                  isFilled 
-                    ? `${config.barColor} shadow-[0_0_4px_currentColor]` 
-                    : 'bg-white/15 opacity-40'
+                  isFilled ? config.barColor : 'bg-white/15 opacity-35'
                 }`}
               />
             );
@@ -268,7 +262,7 @@ export const DifficultyQuickToggleBar: React.FC<DifficultyQuickToggleBarProps> =
   const levels: CognitiveLevel[] = ['NHAN_BIET', 'THONG_HIEU', 'VAN_DUNG', 'VAN_DUNG_CAO'];
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-[5px] bg-[#14062E] border border-theme-accent/25 text-xs font-mono select-none ${className}`}>
+    <div className={`flex flex-wrap items-center gap-1.5 p-1.5 rounded-[5px] bg-[#14062E] border border-theme-accent/25 text-xs font-sans select-none ${className}`}>
       {/* Label Title */}
       <div className="flex items-center gap-1 text-[#B6A6D8] font-bold px-1.5 py-0.5 text-[11px] shrink-0">
         <Activity className="w-3.5 h-3.5 text-theme-accent" />
@@ -281,17 +275,17 @@ export const DifficultyQuickToggleBar: React.FC<DifficultyQuickToggleBarProps> =
         type="button"
         id="btn-filter-difficulty-all"
         onClick={() => handleToggle('ALL')}
-        className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+        className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
           filterLevel === 'ALL'
             ? 'bg-theme-accent text-[#190839] border-theme-accent shadow-md shadow-theme-accent/20 font-black'
             : 'bg-[#241148] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
         }`}
       >
         <span>Tất cả</span>
-        <span className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono ${
-          filterLevel === 'ALL' ? 'bg-[#190839]/25 text-[#190839] font-black' : 'bg-white/10 text-white/70'
+        <span className={`text-[10.5px] font-mono tabular-nums ${
+          filterLevel === 'ALL' ? 'text-[#190839]/80 font-black' : 'text-white/60'
         }`}>
-          {counts.ALL}
+          ({counts.ALL})
         </span>
       </button>
 
@@ -308,7 +302,7 @@ export const DifficultyQuickToggleBar: React.FC<DifficultyQuickToggleBarProps> =
             type="button"
             id={`btn-filter-difficulty-${lvlKey.toLowerCase()}`}
             onClick={() => handleToggle(lvlKey)}
-            className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+            className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold border transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               isSelected
                 ? `${config.bgBadge} ${config.textColor} ${config.borderBadge} ring-2 ring-current shadow-md ${config.glowColor}`
                 : 'bg-[#241148] text-slate-300 border-white/10 hover:border-white/20 hover:text-white'
@@ -337,13 +331,13 @@ export const DifficultyQuickToggleBar: React.FC<DifficultyQuickToggleBarProps> =
               ))}
             </div>
 
-            {/* Count Badge */}
-            <span className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono ${
+            {/* Count */}
+            <span className={`text-[10.5px] font-mono tabular-nums ${
               isSelected
-                ? 'bg-black/40 text-white font-bold'
-                : 'bg-white/10 text-white/70'
+                ? 'text-white font-bold'
+                : 'text-white/60'
             }`}>
-              {count}
+              ({count})
             </span>
           </button>
         );

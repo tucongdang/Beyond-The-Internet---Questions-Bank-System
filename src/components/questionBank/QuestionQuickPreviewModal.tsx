@@ -15,7 +15,6 @@ import {
   Eye,
   Key,
   Send,
-  Edit3,
   Layers,
   FileText,
   ShieldCheck,
@@ -38,33 +37,37 @@ import { confetti } from '../../utils/confetti';
 import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
 import { DifficultyBadgeAndMeter } from './DifficultyBadgeAndMeter';
 import { QuestionHistoryPdfReportModal } from './QuestionHistoryPdfReportModal';
-import { QuestionVariantsModal } from './QuestionVariantsModal';
-import { PsychometricItemAnalysisModal } from './PsychometricItemAnalysisModal';
-import { AiVoiceReaderModal } from './AiVoiceReaderModal';
-import { MultiTierApprovalWorkflowModal } from './MultiTierApprovalWorkflowModal';
-import { ResponsiveModal } from '../ui/ResponsiveModal';
 
-interface QuestionQuickPreviewModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+export interface QuestionQuickPreviewPanelProps {
+  isActive: boolean;
+  onClose?: () => void;
   question: QuestionItem | null;
   onEdit?: (question: QuestionItem) => void;
   onQuickReview?: (question: QuestionItem) => void;
+  onOpenVariantsTab?: () => void;
+  onOpenIrtAudit?: () => void;
+  onOpenTierApproval?: () => void;
 }
 
-export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps> = ({
-  isOpen,
-  onClose,
+export const QuestionQuickPreviewPanel: React.FC<QuestionQuickPreviewPanelProps> = ({
+  isActive,
+  onClose: _onClose,
   question,
-  onEdit,
-  onQuickReview
+  onEdit: _onEdit,
+  onQuickReview,
+  onOpenVariantsTab,
+  onOpenIrtAudit,
+  onOpenTierApproval
 }) => {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [showPdfReportModal, setShowPdfReportModal] = useState<boolean>(false);
-  const [showVariantsModal, setShowVariantsModal] = useState<boolean>(false);
-  const [showPsychometricsModal, setShowPsychometricsModal] = useState<boolean>(false);
-  const [showVoiceModal, setShowVoiceModal] = useState<boolean>(false);
-  const [showApprovalModal, setShowApprovalModal] = useState<boolean>(false);
+
+  // Inline AI Voice Reader state (replaces nested AiVoiceReaderModal)
+  const [showVoiceBar, setShowVoiceBar] = useState<boolean>(false);
+  const [isVoicePlaying, setIsVoicePlaying] = useState<boolean>(false);
+  const [voiceSpeed, setVoiceSpeed] = useState<number>(1.0);
+  const [voicePitch, setVoicePitch] = useState<number>(1.0);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
 
   // Inspector panel toggle (default to open on desktop)
   const [showInspector, setShowInspector] = useState<boolean>(() => {
@@ -94,8 +97,19 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
 
   const timerRef = useRef<any>(null);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      synthRef.current = window.speechSynthesis;
+    }
+    return () => {
+      synthRef.current?.cancel();
+    };
+  }, []);
+
   // Sync state when question changes
   useEffect(() => {
+    synthRef.current?.cancel();
+    setIsVoicePlaying(false);
     if (!question) return;
     const limit = question.time_limit || 15;
     setCustomTimeLimit(limit);
@@ -109,7 +123,51 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
     setIsSubmitted(false);
     setSubmissionTimestamp(null);
     setIsRevealed(false);
-  }, [question, isOpen]);
+  }, [question, isActive]);
+
+  const handleToggleVoicePlay = () => {
+    if (!synthRef.current || !question) return;
+    vibrateTap();
+    if (soundEnabled) soundFx.playClick();
+
+    if (isVoicePlaying) {
+      synthRef.current.cancel();
+      setIsVoicePlaying(false);
+      return;
+    }
+
+    synthRef.current.cancel();
+    const parts = [
+      `Câu hỏi khảo thí BTI 2026. ${question.question_text}.`,
+      question.options?.A ? `Phương án A: ${question.options.A}.` : '',
+      question.options?.B ? `Phương án B: ${question.options.B}.` : '',
+      question.options?.C ? `Phương án C: ${question.options.C}.` : '',
+      question.options?.D ? `Phương án D: ${question.options.D}.` : '',
+      question.correct_key ? `Đáp án chính xác là ${question.correct_key}.` : '',
+      question.explanation ? `Giải thích: ${question.explanation}.` : ''
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    const utterance = new SpeechSynthesisUtterance(parts);
+    utterance.lang = 'vi-VN';
+    utterance.rate = voiceSpeed;
+    utterance.pitch = voicePitch;
+    const viVoice = synthRef.current
+      .getVoices()
+      .find((v) => v.lang.includes('vi') || v.lang.includes('VN'));
+    if (viVoice) utterance.voice = viVoice;
+    utterance.onstart = () => setIsVoicePlaying(true);
+    utterance.onend = () => setIsVoicePlaying(false);
+    utterance.onerror = () => setIsVoicePlaying(false);
+    synthRef.current.speak(utterance);
+  };
+
+  const handleStopVoice = () => {
+    synthRef.current?.cancel();
+    setIsVoicePlaying(false);
+    vibrateTap();
+  };
 
   // Handle countdown interval
   useEffect(() => {
@@ -143,7 +201,7 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
 
   // Keyboard shortcuts
   useEffect(() => {
-    if (!isOpen || !question) return;
+    if (!isActive || !question) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeTag = document.activeElement?.tagName.toLowerCase();
@@ -171,7 +229,7 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isRunning, isTimeUp, isSubmitted, isRevealed, question]);
+  }, [isActive, isRunning, isTimeUp, isSubmitted, isRevealed, question]);
 
   // Ergonomics reading evaluation
   const totalWords = useMemo(() => {
@@ -327,73 +385,7 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
   const isVcnv = Boolean(question.round_type === 'VCNV' || 'clue1' in (question.options || {}));
 
   return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onClose={onClose}
-      maxWidth="6xl"
-      zIndexClass="z-[9999999]"
-      panelClassName="lg:h-[90vh]"
-      title={
-        <span className="flex items-center gap-2 flex-wrap">
-          <span>Xem trước &amp; Thử nghiệm câu hỏi</span>
-          <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-mono tabular-nums font-bold bg-theme-accent/15 text-theme-accent border border-theme-accent/30">
-            {question.id}
-          </span>
-        </span>
-      }
-      subtitle={`${question.round_name || 'Vòng thi BTI'} · +${pointsAtStake} điểm · ${
-        question.approval_status === 'APPROVED' ? 'Đã duyệt' : 'Chờ duyệt'
-      }`}
-      icon={
-        <div className="w-9 h-9 rounded-[6px] bg-theme-accent/15 border border-theme-accent/35 text-theme-accent flex items-center justify-center">
-          <Eye className="w-4 h-4" />
-        </div>
-      }
-      headerRight={
-        <div className="hidden md:flex items-center gap-1.5 mr-1">
-          <DifficultyBadgeAndMeter
-            level={question.cognitive_level}
-            showMeter={true}
-            showTierRange={true}
-            size="sm"
-          />
-          {onEdit && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(question);
-              }}
-              className="px-2.5 py-1.5 rounded-[4px] bg-theme-accent/15 hover:bg-theme-accent/25 text-theme-accent border border-theme-accent/30 font-sans font-semibold text-xs flex items-center gap-1 cursor-pointer transition"
-              title="Chỉnh sửa chi tiết câu hỏi này"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Chỉnh sửa</span>
-            </button>
-          )}
-        </div>
-      }
-      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
-      footer={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans text-[#B6A6D8]">
-          <div className="flex items-center gap-2 flex-wrap text-[11px]">
-            <span>Phím tắt:</span>
-            <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7]">
-              Space: Bật/Dừng timer
-            </span>
-            <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7]">
-              R: Reset
-            </span>
-            <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7]">
-              1-4: Chọn A-D
-            </span>
-          </div>
-          <div className="text-[11px] text-[#B6A6D8]">
-            Beyond The Internet 2026
-          </div>
-        </div>
-      }
-    >
+    <div className="flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans">
       {/* SECONDARY STUDIO ACTION BAR */}
       <div className="px-4 py-2 bg-[#160A2A] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -438,56 +430,66 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
             onClick={() => {
               vibrateTap();
               soundFx.playClick();
-              setShowVoiceModal(true);
+              setShowVoiceBar((prev) => !prev);
             }}
-            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-sky-200 border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+            className={`px-2.5 py-1.5 rounded-[4px] border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0 ${
+              showVoiceBar || isVoicePlaying
+                ? 'bg-sky-500/15 border-sky-400/40 text-sky-200'
+                : 'bg-white/[0.05] hover:bg-white/[0.1] text-sky-200 border-white/12'
+            }`}
             title="Phát giọng đọc MC đề thi AI"
           >
             <Radio className="w-3.5 h-3.5 text-sky-300" />
             <span className="hidden sm:inline">Đọc đề AI</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setShowVariantsModal(true);
-            }}
-            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-[#E5DBF7] border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
-            title="Sinh biến thể mã đề & phân tích phương án nhiễu"
-          >
-            <Shuffle className="w-3.5 h-3.5 text-theme-accent" />
-            <span className="hidden sm:inline">Biến thể</span>
-          </button>
+          {onOpenVariantsTab && (
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                onOpenVariantsTab();
+              }}
+              className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-[#E5DBF7] border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
+              title="Sinh biến thể mã đề & phân tích phương án nhiễu"
+            >
+              <Shuffle className="w-3.5 h-3.5 text-theme-accent" />
+              <span className="hidden sm:inline">Biến thể</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setShowPsychometricsModal(true);
-            }}
-            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-amber-200 border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
-            title="Phân tích chỉ số P-value, D-index & IRT"
-          >
-            <Activity className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">Khảo thí IRT</span>
-          </button>
+          {onOpenIrtAudit && (
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                onOpenIrtAudit();
+              }}
+              className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-amber-200 border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
+              title="Phân tích chỉ số P-value, D-index & IRT"
+            >
+              <Activity className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">Khảo thí IRT</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => {
-              vibrateTap();
-              soundFx.playClick();
-              setShowApprovalModal(true);
-            }}
-            className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-emerald-200 border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
-            title="Quy trình phản biện & Ký số Hội đồng"
-          >
-            <Stamp className="w-3.5 h-3.5 text-emerald-300" />
-            <span className="hidden sm:inline">Ký số</span>
-          </button>
+          {onOpenTierApproval && (
+            <button
+              type="button"
+              onClick={() => {
+                vibrateTap();
+                soundFx.playClick();
+                onOpenTierApproval();
+              }}
+              className="px-2.5 py-1.5 rounded-[4px] bg-white/[0.05] hover:bg-white/[0.1] text-emerald-200 border border-white/12 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
+              title="Quy trình phản biện & Ký số Hội đồng"
+            >
+              <Stamp className="w-3.5 h-3.5 text-emerald-300" />
+              <span className="hidden sm:inline">Ký số</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -497,7 +499,7 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
               soundFx.playClick();
               setShowPdfReportModal(true);
             }}
-            className="px-2.5 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+            className="px-2.5 py-1.5 rounded-[4px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
             title="Xuất báo cáo lịch sử và phiếu thẩm định câu hỏi dạng PDF"
           >
             <FileText className="w-3.5 h-3.5 text-rose-300" />
@@ -512,7 +514,7 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
                 soundFx.playClick();
                 onQuickReview(question);
               }}
-              className="px-2.5 py-1.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition"
+              className="px-2.5 py-1.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap shrink-0"
               title="Review nhanh trạng thái & ghi chú (Lưu Firestore)"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
@@ -521,6 +523,74 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
           )}
         </div>
       </div>
+
+      {/* INLINE AI VOICE PLAYER BAR */}
+      {showVoiceBar && (
+        <div className="px-4 py-2 bg-[#14072B] border-b border-sky-500/25 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleVoicePlay}
+              className={`px-3 py-1 rounded-[4px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                isVoicePlaying
+                  ? 'bg-amber-400 text-[#190839]'
+                  : 'bg-sky-500 text-slate-950 hover:bg-sky-400'
+              }`}
+            >
+              {isVoicePlaying ? (
+                <>
+                  <Pause className="w-3.5 h-3.5 fill-current" />
+                  <span>Tạm dừng MC</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Phát giọng đọc MC (vi-VN)</span>
+                </>
+              )}
+            </button>
+
+            {isVoicePlaying && (
+              <button
+                type="button"
+                onClick={handleStopVoice}
+                className="px-2.5 py-1 rounded-[4px] bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/35 text-rose-200 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Dừng
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 text-[11px] text-[#B6A6D8]">
+            <label className="flex items-center gap-2">
+              <span>Tốc độ:</span>
+              <input
+                type="range"
+                min={0.7}
+                max={1.5}
+                step={0.1}
+                value={voiceSpeed}
+                onChange={(e) => setVoiceSpeed(parseFloat(e.target.value))}
+                className="w-20 accent-sky-400 cursor-pointer"
+              />
+              <span className="font-mono tabular-nums text-sky-300 font-bold">{voiceSpeed.toFixed(1)}x</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <span>Cao độ:</span>
+              <input
+                type="range"
+                min={0.8}
+                max={1.3}
+                step={0.1}
+                value={voicePitch}
+                onChange={(e) => setVoicePitch(parseFloat(e.target.value))}
+                className="w-20 accent-sky-400 cursor-pointer"
+              />
+              <span className="font-mono tabular-nums text-sky-300 font-bold">{voicePitch.toFixed(1)}</span>
+            </label>
+          </div>
+        </div>
+      )}
 
       {/* TIMER & SIMULATION CONTROL BAR */}
       <div className="px-4 py-2.5 bg-[#190839] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
@@ -1154,44 +1224,29 @@ export const QuestionQuickPreviewModal: React.FC<QuestionQuickPreviewModalProps>
         )}
       </div>
 
-      {/* Sub-Modals */}
+      {/* PDF Export Modal */}
       <QuestionHistoryPdfReportModal
         isOpen={showPdfReportModal}
         onClose={() => setShowPdfReportModal(false)}
         question={question}
       />
 
-      {showVariantsModal && (
-        <QuestionVariantsModal
-          isOpen={showVariantsModal}
-          question={question}
-          onClose={() => setShowVariantsModal(false)}
-        />
-      )}
-
-      {showPsychometricsModal && (
-        <PsychometricItemAnalysisModal
-          isOpen={showPsychometricsModal}
-          question={question}
-          onClose={() => setShowPsychometricsModal(false)}
-        />
-      )}
-
-      {showVoiceModal && (
-        <AiVoiceReaderModal
-          isOpen={showVoiceModal}
-          question={question}
-          onClose={() => setShowVoiceModal(false)}
-        />
-      )}
-
-      {showApprovalModal && (
-        <MultiTierApprovalWorkflowModal
-          isOpen={showApprovalModal}
-          question={question}
-          onClose={() => setShowApprovalModal(false)}
-        />
-      )}
-    </ResponsiveModal>
+      {/* Compact Keyboard Hint Footer */}
+      <div className="px-4 py-2.5 border-t border-white/10 bg-[#160A2A] flex flex-wrap items-center justify-between gap-2 text-xs font-sans text-[#B6A6D8] shrink-0">
+        <div className="flex items-center gap-2 flex-wrap text-[11px]">
+          <span>Phím tắt:</span>
+          <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7] font-mono">
+            Space: Bật/Dừng timer
+          </span>
+          <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7] font-mono">
+            R: Reset
+          </span>
+          <span className="bg-white/[0.06] border border-white/10 px-1.5 py-0.5 rounded-[3px] text-[#E5DBF7] font-mono">
+            1-4: Chọn A-D
+          </span>
+        </div>
+        <span className="text-[11px] text-[#B6A6D8]">Beyond The Internet 2026</span>
+      </div>
+    </div>
   );
 };

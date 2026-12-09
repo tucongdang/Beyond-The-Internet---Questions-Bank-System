@@ -31,6 +31,7 @@ import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUt
 
 export type BankOperationsTabKey =
   | 'LIFECYCLE'
+  | 'LIFECYCLE_RESERVE'
   | 'GAP_ANALYSIS'
   | 'PSYCHOMETRICS'
   | 'VARIANTS'
@@ -38,14 +39,33 @@ export type BankOperationsTabKey =
   | 'WORD_STUDIO'
   | 'LINTER';
 
+export const OPERATIONS_TABS: ReadonlyArray<{
+  key: BankOperationsTabKey;
+  shortLabel: string;
+}> = [
+  { key: 'LIFECYCLE', shortLabel: 'Vòng đời & Cách ly' },
+  { key: 'GAP_ANALYSIS', shortLabel: 'Khoảng trống ma trận' },
+  { key: 'PSYCHOMETRICS', shortLabel: 'Thẩm định & Lệch đáp án' },
+  { key: 'VARIANTS', shortLabel: 'Biến thể song sinh 1:1' },
+  { key: 'SEAL_VAULT', shortLabel: 'Niêm phong SHA-256' },
+  { key: 'WORD_STUDIO', shortLabel: 'Soạn thảo Word .docx' },
+  { key: 'LINTER', shortLabel: 'Thuật ngữ & Pháp lý' }
+];
+
 interface BankOperationsPageProps {
   defaultTab?: BankOperationsTabKey;
+  tabTriggerNonce?: number;
+  hideShellHeader?: boolean;
+  onTabChange?: (tab: BankOperationsTabKey) => void;
   onQuestionsUpdated?: () => void;
   onNavigateToAutopilot?: (prefillPrompt?: string) => void;
 }
 
 export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
   defaultTab = 'LIFECYCLE',
+  tabTriggerNonce = 0,
+  hideShellHeader = false,
+  onTabChange,
   onQuestionsUpdated,
   onNavigateToAutopilot
 }) => {
@@ -53,7 +73,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
 
   useEffect(() => {
     setActiveTab(defaultTab);
-  }, [defaultTab]);
+  }, [defaultTab, tabTriggerNonce]);
 
   // General Questions state
   const [questions, setQuestions] = useState<QuestionItem[]>(() => questionBankManager.getQuestions());
@@ -332,102 +352,141 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
 
   return (
     <div className="space-y-5 animate-fadeIn">
-      {/* Top 7-Tab Navigation Shell */}
-      <div className="rounded-[6px] bg-[#120529]/90 border border-white/10 overflow-hidden">
-        <div className="px-4 py-3 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[4px] bg-cyan-400/12 border border-cyan-400/25 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-cyan-300" />
+      {/* Top 7-Tab Navigation Shell (hidden when embedded in unified AdminOperationsHubPage) */}
+      {!hideShellHeader ? (
+        <div className="rounded-[6px] bg-[#120529]/90 border border-white/10 overflow-hidden">
+          <div className="px-4 py-3 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-[4px] bg-cyan-400/12 border border-cyan-400/25 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-cyan-300" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-white font-sans">
+                  Trung Tâm 7 Nghiệp Vụ Khảo Thí &amp; Sức Khỏe Ngân Hàng
+                </h2>
+                <p className="text-xs text-[#B6A6D8]/80 font-sans">
+                  Vòng đời đề thi, ma trận TT 02/2025, đo lường CTT, biến thể song sinh, niêm phong SHA-256 và Word Studio.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-white font-sans">
-                Trung Tâm 7 Nghiệp Vụ Khảo Thí &amp; Sức Khỏe Ngân Hàng
-              </h2>
-              <p className="text-xs text-[#B6A6D8]/80 font-sans">
-                Vòng đời đề thi, ma trận TT 02/2025, đo lường CTT, biến thể song sinh, niêm phong SHA-256 và Word Studio.
-              </p>
+
+            <div className="text-xs text-[#B6A6D8] font-sans shrink-0">
+              Tổng quy mô ngân hàng:{' '}
+              <strong className="text-white font-mono tabular-nums">{questions.length} câu hỏi</strong>
             </div>
           </div>
 
-          <div className="text-xs text-[#B6A6D8] font-sans shrink-0">
-            Tổng quy mô ngân hàng:{' '}
-            <strong className="text-white font-mono tabular-nums">{questions.length} câu hỏi</strong>
-          </div>
-        </div>
-
-        {/* Status Feedback Banners */}
-        {errorMsg && (
-          <div className="px-4 py-2.5 bg-rose-950/55 border-b border-rose-500/40 text-rose-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
-            <div className="flex items-center gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span className="truncate">{errorMsg}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setErrorMsg(null)}
-              className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
-              aria-label="Đóng thông báo lỗi"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        {successMsg && (
-          <div className="px-4 py-2.5 bg-emerald-950/50 border-b border-emerald-500/40 text-emerald-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
-            <div className="flex items-center gap-2 min-w-0">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="truncate">{successMsg}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSuccessMsg(null)}
-              className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
-              aria-label="Đóng thông báo"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        {/* 7 Functional Tabs Navigation */}
-        <div className="flex overflow-x-auto gap-1 px-3 pt-1.5 bg-[#0D0420]/70 scrollbar-none">
-          {navTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
+          {errorMsg && (
+            <div className="px-4 py-2.5 bg-rose-950/55 border-b border-rose-500/40 text-rose-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span className="truncate">{errorMsg}</span>
+              </div>
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setErrorMsg(null);
-                  setActiveTab(tab.id as BankOperationsTabKey);
-                }}
-                className={`px-3.5 py-2.5 text-xs font-sans font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'border-[#F7CAC9] text-white bg-[#241148]/70 rounded-t-[4px]'
-                    : 'border-transparent text-[#B6A6D8]/80 hover:text-white hover:bg-white/5 rounded-t-[4px]'
-                }`}
+                onClick={() => setErrorMsg(null)}
+                className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+                aria-label="Đóng thông báo lỗi"
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/70'}`} />
-                <span>{tab.label}</span>
-                <span
-                  className={`text-[11px] font-mono tabular-nums ${
-                    isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/55'
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="px-4 py-2.5 bg-emerald-950/50 border-b border-emerald-500/40 text-emerald-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="truncate">{successMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSuccessMsg(null)}
+                className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+                aria-label="Đóng thông báo"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* 7 Functional Tabs Navigation */}
+          <div className="flex overflow-x-auto gap-1 px-3 pt-1.5 bg-[#0D0420]/70 scrollbar-none">
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    vibrateTap();
+                    soundFx.playClick();
+                    setErrorMsg(null);
+                    const nextTab = tab.id as BankOperationsTabKey;
+                    setActiveTab(nextTab);
+                    onTabChange?.(nextTab);
+                  }}
+                  className={`px-3.5 py-2.5 text-xs font-sans font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'border-[#F7CAC9] text-white bg-[#241148]/70 rounded-t-[4px]'
+                      : 'border-transparent text-[#B6A6D8]/80 hover:text-white hover:bg-white/5 rounded-t-[4px]'
                   }`}
                 >
-                  · {tab.count}
-                </span>
-              </button>
-            );
-          })}
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/70'}`} />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[11px] font-mono tabular-nums ${
+                      isActive ? 'text-[#F7CAC9]' : 'text-[#B6A6D8]/55'
+                    }`}
+                  >
+                    · {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          {errorMsg && (
+            <div className="px-4 py-2.5 rounded-[4px] bg-rose-950/55 border border-rose-500/40 text-rose-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span className="truncate">{errorMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMsg(null)}
+                className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+                aria-label="Đóng thông báo lỗi"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="px-4 py-2.5 rounded-[4px] bg-emerald-950/50 border border-emerald-500/40 text-emerald-200 text-xs font-sans flex items-center justify-between gap-2 animate-fadeIn">
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="truncate">{successMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSuccessMsg(null)}
+                className="p-1 text-white/60 hover:text-white rounded-[4px] hover:bg-white/10 transition cursor-pointer shrink-0"
+                aria-label="Đóng thông báo"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </>
+      )}
 
       {/* TAB 1: LIFECYCLE & MATCH QUARANTINE */}
-      {activeTab === 'LIFECYCLE' && (
+      {(activeTab === 'LIFECYCLE' || activeTab === 'LIFECYCLE_RESERVE') && (
         <div className="space-y-5 animate-fadeIn">
           {/* Vault Partition Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-sans">
@@ -481,7 +540,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleReleaseAllQuarantine}
-                  className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-rose-200 border-rose-500/40 hover:bg-rose-500/15 text-xs font-semibold cursor-pointer transition flex items-center gap-1.5 shrink-0"
+                  className="fluent-btn-secondary px-3.5 py-1.5 rounded-[4px] text-rose-200 border-rose-500/40 hover:bg-rose-500/15 text-xs font-semibold cursor-pointer transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Unlock className="w-3.5 h-3.5 text-rose-300" />
                   <span>Giải Phóng Toàn Bộ Cách Ly</span>
@@ -520,7 +579,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleQuarantineStage}
-                  className="w-full py-2 px-4 rounded-[4px] fluent-btn-primary text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition"
+                  className="w-full py-2 px-4 rounded-[4px] fluent-btn-primary text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition whitespace-nowrap"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   <span>Cách Ly Câu Hỏi Trận Này</span>
@@ -561,7 +620,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
           {/* Health Score Banner */}
           <div className="fluent-card p-5 rounded-[6px] bg-[#160A2A] border border-white/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] bg-theme-accent/15 border border-theme-accent/30 text-theme-accent text-xs font-semibold">
+              <div className="inline-flex items-center gap-1.5 text-theme-accent text-xs font-semibold">
                 <Activity className="w-3.5 h-3.5" />
                 <span>Chỉ Số Sức Khỏe Ngân Hàng Khảo Thí</span>
               </div>
@@ -605,7 +664,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                       {item.count} / {item.required} câu
                     </span>
                   </div>
-                  <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-white/10 h-1.5 rounded-[2px] overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${
                         item.healthPct >= 100 ? 'bg-emerald-400' : item.healthPct >= 60 ? 'bg-sky-400' : 'bg-amber-400'
@@ -669,7 +728,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                           soundFx.playClick();
                           setSelectedGapPrompt(autoFillPrompt);
                         }}
-                        className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                        className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                         <span>Xem Prompt AI</span>
@@ -683,7 +742,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                             soundFx.playClick();
                             onNavigateToAutopilot(autoFillPrompt);
                           }}
-                          className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                          className="fluent-btn-primary px-3 py-1.5 rounded-[4px] text-xs font-bold cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Zap className="w-3.5 h-3.5" />
                           <span>Mở AutoPilot Soạn Bù</span>
@@ -816,8 +875,8 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
       )}
 
       {/* TAB 4: ISOMORPHIC TWIN VARIANTS */}
-      {activeTab === 'VARIANTS' && (
-        <div className="space-y-5 animate-fadeIn font-sans">
+      {(activeTab === 'VARIANTS' || activeTab === 'LIFECYCLE_RESERVE') && (
+        <div className={`space-y-5 animate-fadeIn font-sans ${activeTab === 'LIFECYCLE_RESERVE' ? 'pt-2 border-t border-white/10' : ''}`}>
           <div className="fluent-card p-5 rounded-[6px] bg-[#120529]/90 border border-white/10 space-y-4">
             <div className="pb-3 border-b border-white/10">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -924,7 +983,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                         <span className="font-mono text-[#F7CAC9] font-bold mr-2">[{twin.id}]</span>
                         <span className="text-[#E2DBEC]">{twin.question_text}</span>
                       </div>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-[#241148] text-[#F7CAC9] border border-white/15 shrink-0">
+                      <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-[4px] bg-[#241148] text-[#F7CAC9] border border-white/15 shrink-0">
                         {twin.id === selectedParentQId ? 'Câu gốc' : 'Song sinh 1:1'}
                       </span>
                     </div>
@@ -989,10 +1048,10 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
             </div>
 
             {/* Sealed packages list */}
-            <div className="space-y-2.5 pt-2">
+            <div className="space-y-2.5 pt-3 border-t border-white/10">
               <span className="text-xs font-semibold text-[#E2DBEC]">Các gói đề thi đã niêm phong mật mã</span>
               {sealedPackages.length === 0 ? (
-                <div className="p-6 bg-[#160A2A] border border-dashed border-white/15 rounded-[6px] text-center text-xs text-[#B6A6D8]/75">
+                <div className="p-6 bg-white/[0.02] border border-dashed border-white/15 rounded-[6px] text-center text-xs text-[#B6A6D8]/75">
                   Chưa có gói đề thi nào được niêm phong mật mã.
                 </div>
               ) : (
@@ -1016,7 +1075,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => handleVerifySeal(pkg.id)}
-                          className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold text-sky-200 border-sky-400/35 hover:border-sky-400/60 cursor-pointer transition shrink-0"
+                          className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold text-sky-200 border-sky-400/35 hover:border-sky-400/60 cursor-pointer transition whitespace-nowrap shrink-0"
                         >
                           Kiểm Tra Toàn Vẹn Mã Băm
                         </button>
@@ -1101,7 +1160,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-[#160A2A] border border-white/10 rounded-[6px] text-xs text-[#E2DBEC] space-y-2">
+                <div className="pt-3 border-t border-white/10 text-xs text-[#E2DBEC] space-y-1.5">
                   <div className="flex items-center gap-2 text-emerald-300 font-semibold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Định dạng tương thích Microsoft Word 100%</span>
@@ -1153,7 +1212,7 @@ export const BankOperationsPage: React.FC<BankOperationsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleAutoFixAllTerminology}
-                  className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold flex items-center gap-2 cursor-pointer transition shrink-0"
+                  className="fluent-btn-primary px-4 py-2 rounded-[4px] text-xs font-bold flex items-center gap-2 cursor-pointer transition whitespace-nowrap shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>1-Click Chuẩn Hóa Toàn Bộ</span>

@@ -39,10 +39,11 @@ import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { ResponsiveModal } from '../ui/ResponsiveModal';
 import { notifyApp } from './QuestionBankToast';
 
-interface GeminiCameraDocumentScannerModalProps {
+export interface GeminiCameraDocumentScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImportSuccess?: (count: number) => void;
+  isEmbeddedPanel?: boolean;
 }
 
 type ScanSourceMode = 'CAMERA' | 'IMAGE_FILE' | 'TEXT_DOCUMENT';
@@ -81,7 +82,8 @@ interface ExtractedRawQuestion {
 export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScannerModalProps> = ({
   isOpen,
   onClose,
-  onImportSuccess
+  onImportSuccess,
+  isEmbeddedPanel = false
 }) => {
 
   // Source tab: CAMERA, IMAGE_FILE, TEXT_DOCUMENT
@@ -477,33 +479,12 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
     setTextFileName('');
   };
 
-  return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onClose={() => {
-        if (isScanning) return;
-        vibrateTap();
-        soundFx.playClick();
-        onClose();
-      }}
-      closeOnBackdrop={!isScanning}
-      maxWidth="5xl"
-      title={
-        <span className="flex items-center gap-2 flex-wrap">
-          <span>Quét Đề Thi Thông Minh Bằng Gemini AI</span>
-          <span className="px-2 py-0.5 rounded-[4px] text-[10.5px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
-            Gemini Flash OCR
-          </span>
-        </span>
-      }
-      subtitle="Tự động quét ảnh chụp Camera, tải ảnh đề thi hoặc tệp văn bản để số hóa vào Ngân hàng BTI 2026"
-      icon={<Camera className="w-4 h-4 text-[#0D0420]" />}
-      panelClassName="lg:h-[92vh] max-h-[940px]"
-      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
-    >
+  if (!isOpen && !isEmbeddedPanel) return null;
 
-        {/* MAIN BODY: SPLIT INTO INPUT STAGE OR REVIEW STAGE */}
-        {!isReviewMode ? (
+  const scannerBody = (
+    <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col font-sans h-full">
+      {/* MAIN BODY: SPLIT INTO INPUT STAGE OR REVIEW STAGE */}
+      {!isReviewMode ? (
           <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
             
             {/* LEFT SIDE: SCAN SOURCE (CAMERA / IMAGE / TEXT) */}
@@ -687,17 +668,17 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
                         onChange={handleImageFileUpload}
                         className="hidden"
                       />
-                      <div className="p-4 rounded-full bg-purple-600/20 border border-purple-400/30 text-amber-300 mb-3">
+                      <div className="p-4 rounded-[6px] bg-purple-600/20 border border-purple-400/30 text-amber-300 mb-3">
                         <Upload className="w-8 h-8" />
                       </div>
-                      <p className="text-sm font-bold text-white font-mono">
+                      <p className="text-sm font-bold text-white font-sans">
                         Chọn file ảnh hoặc Kéo &amp; Thả vào đây
                       </p>
-                      <p className="text-xs text-[#B6A6D8] mt-1 font-mono">
+                      <p className="text-xs text-[#B6A6D8] mt-1 font-sans">
                         Hỗ trợ PNG, JPG, JPEG, WEBP.
                       </p>
-                      <div className="mt-3 px-3 py-1.5 rounded bg-black/40 border border-purple-500/20 text-[11px] font-mono text-amber-300">
-                        💡 Bạn có thể chụp màn hình rồi bấm <kbd className="px-1.5 py-0.5 bg-white/10 rounded font-bold">Ctrl + V</kbd> để dán ảnh trực tiếp!
+                      <div className="mt-3 px-3 py-1.5 rounded-[4px] bg-black/40 border border-purple-500/20 text-[11px] font-sans text-amber-300">
+                        Bạn có thể chụp màn hình rồi bấm <kbd className="px-1.5 py-0.5 bg-white/10 rounded font-mono font-bold">Ctrl + V</kbd> để dán ảnh trực tiếp.
                       </div>
                     </label>
                   ) : (
@@ -711,7 +692,7 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
                         <button
                           type="button"
                           onClick={handleRetake}
-                          className="px-2.5 py-1 rounded bg-black/80 hover:bg-rose-900/80 text-rose-300 text-xs font-mono font-bold border border-rose-500/40 transition cursor-pointer"
+                          className="px-2.5 py-1 rounded-[4px] bg-black/80 hover:bg-rose-900/80 text-rose-300 text-xs font-sans font-semibold border border-rose-500/40 transition cursor-pointer whitespace-nowrap shrink-0"
                         >
                           Xóa &amp; Chọn ảnh khác
                         </button>
@@ -724,9 +705,9 @@ export const GeminiCameraDocumentScannerModal: React.FC<GeminiCameraDocumentScan
               {/* 3. TEXT & DOCUMENT INGESTION */}
               {sourceMode === 'TEXT_DOCUMENT' && (
                 <div className="flex-1 flex flex-col space-y-3">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-300 font-bold">Nội dung văn bản / đề thi sao chép:</span>
-                    <label className="text-amber-300 hover:text-amber-200 cursor-pointer flex items-center gap-1 font-bold">
+                  <div className="flex items-center justify-between text-xs font-sans">
+                    <span className="text-slate-300 font-semibold">Nội dung văn bản / đề thi sao chép:</span>
+                    <label className="text-amber-300 hover:text-amber-200 cursor-pointer flex items-center gap-1 font-semibold whitespace-nowrap shrink-0">
                       <FileText className="w-3.5 h-3.5" />
                       <span>Tải file .txt / .md</span>
                       <input
@@ -751,12 +732,12 @@ D. Tự do khai thác trên mạng xã hội
 Đáp án: A
 Giải thích: Căn cứ Điều 20 Nghị định 13/2023/NĐ-CP..."
                     rows={12}
-                    className="w-full flex-1 p-3 bg-[#120424] text-slate-100 border border-purple-500/30 rounded-[4px] text-xs font-mono focus:outline-none focus:border-amber-400 transition leading-relaxed resize-none"
+                    className="w-full flex-1 p-3 bg-[#120424] text-slate-100 border border-purple-500/30 rounded-[4px] text-xs font-sans focus:outline-none focus:border-amber-400 transition leading-relaxed resize-none"
                   />
 
                   {/* Sample Template Button */}
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                    <span>{textContent.length} ký tự</span>
+                  <div className="flex items-center justify-between text-[11px] font-sans text-slate-400">
+                    <span className="font-mono tabular-nums">{textContent.length} ký tự</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -777,7 +758,7 @@ d) Cài đặt phần mềm từ các nguồn lạ không rõ xuất xứ
 Đáp án: a:Đ, b:S, c:Đ, d:S
 Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/2025/TT-BGDĐT Miền 4 (An toàn số).`);
                       }}
-                      className="text-amber-300 hover:underline cursor-pointer flex items-center gap-1"
+                      className="text-amber-300 hover:underline cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Chèn đề thi mẫu thử nghiệm</span>
@@ -788,7 +769,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
             </div>
 
             {/* RIGHT SIDE: CONFIGURATION & SCAN TRIGGER */}
-            <div className="w-full lg:w-80 p-4 sm:p-5 bg-[#120424] flex flex-col justify-between space-y-4 font-mono text-xs">
+            <div className="w-full lg:w-80 p-4 sm:p-5 bg-[#120424] flex flex-col justify-between space-y-4 font-sans text-xs">
               <div className="space-y-4">
                 <div className="flex items-center gap-2 border-b border-purple-500/30 pb-2">
                   <Sliders className="w-4 h-4 text-amber-400" />
@@ -801,7 +782,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   <select
                     value={selectedStage}
                     onChange={(e) => setSelectedStage(e.target.value as CompetitionStage)}
-                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
+                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded-[4px] px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
                   >
                     {Object.entries(COMPETITION_STAGES).map(([id, s]) => (
                       <option key={id} value={id}>{s.name}</option>
@@ -815,7 +796,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   <select
                     value={selectedRoundGroup}
                     onChange={(e) => setSelectedRoundGroup(e.target.value)}
-                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
+                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded-[4px] px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
                   >
                     <option value="KHOI_DONG">1. Khởi Động (Trắc nghiệm nhanh)</option>
                     <option value="VCNV">2. Vượt Chướng Ngại Vật (VCNV)</option>
@@ -831,7 +812,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   <select
                     value={defaultDomain}
                     onChange={(e) => setDefaultDomain(e.target.value as DigitalCompetencyDomainKey)}
-                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
+                    className="w-full bg-[#1C093B] text-slate-100 border border-purple-500/40 rounded-[4px] px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
                   >
                     <option value="MIEN_1">Miền I: Dữ liệu &amp; Thông tin</option>
                     <option value="MIEN_2">Miền II: Giao tiếp &amp; Hợp tác số</option>
@@ -840,13 +821,13 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                     <option value="MIEN_5">Miền V: Giải quyết vấn đề</option>
                     <option value="MIEN_6">Miền VI: Ứng dụng Trí tuệ nhân tạo (AI)</option>
                   </select>
-                  <p className="text-[10px] text-slate-400 italic">
-                    * Gemini sẽ tự động nhận diện Miền chính xác từ nội dung câu hỏi; mục này dùng làm fallback.
+                  <p className="text-[10.5px] text-slate-400 italic">
+                    * Gemini tự động nhận diện Miền chính xác từ nội dung; mục này dùng làm dự phòng.
                   </p>
                 </div>
 
                 {/* AI Features Checklist */}
-                <div className="p-3 rounded bg-black/40 border border-purple-500/20 space-y-1.5 text-[11px]">
+                <div className="p-3 rounded-[4px] bg-black/40 border border-purple-500/20 space-y-1.5 text-[11px]">
                   <span className="font-bold text-amber-300 flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-amber-400" />
                     <span>Năng lực Gemini 3.8 Flash:</span>
@@ -873,7 +854,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
 
                 {/* Error Banner if any */}
                 {scanError && (
-                  <div className="p-2.5 rounded bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs flex items-start gap-2">
+                  <div className="p-2.5 rounded-[4px] bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                     <span>{scanError}</span>
                   </div>
@@ -886,16 +867,16 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   type="button"
                   onClick={handleScanWithGemini}
                   disabled={isScanning || (!capturedImageBase64 && !textContent.trim())}
-                  className="w-full py-3 bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-600 hover:from-amber-400 hover:via-purple-500 hover:to-indigo-500 text-slate-950 font-black rounded-[4px] text-xs font-mono uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-50 transition transform active:scale-95"
+                  className="fluent-btn-primary w-full py-2.5 px-4 rounded-[4px] text-xs font-sans font-bold tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-50 transition whitespace-nowrap shrink-0"
                 >
                   {isScanning ? (
                     <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                      <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>Đang quét tài liệu...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-slate-950" />
+                      <Sparkles className="w-4 h-4" />
                       <span>Bắt Đầu Quét Bằng Gemini</span>
                     </>
                   )}
@@ -916,16 +897,16 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
           <div className="flex-1 flex flex-col overflow-hidden">
             
             {/* Top Bar of Review Stage */}
-            <div className="p-3.5 sm:px-6 bg-[#120424] border-b border-purple-500/30 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <div className="p-3.5 sm:px-6 bg-[#120424] border-b border-purple-500/30 flex flex-wrap items-center justify-between gap-3 font-sans text-xs">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="p-1 rounded-[4px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   <CheckCircle2 className="w-4 h-4" />
                 </span>
                 <span className="font-bold text-white text-sm">
-                  Đã bóc tách thành công {extractedQuestions.length} câu hỏi
+                  Đã bóc tách thành công <span className="font-mono tabular-nums">{extractedQuestions.length}</span> câu hỏi
                 </span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px]">
-                  Đang chọn: {extractedQuestions.filter(q => q.selected).length}/{extractedQuestions.length}
+                <span className="text-amber-300 text-xs font-sans">
+                  · Đang chọn: <strong className="font-mono tabular-nums">{extractedQuestions.filter(q => q.selected).length}/{extractedQuestions.length}</strong>
                 </span>
               </div>
 
@@ -933,7 +914,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                 <button
                   type="button"
                   onClick={handleToggleSelectAll}
-                  className="px-2.5 py-1 bg-black/40 hover:bg-white/10 text-slate-300 rounded border border-white/10 text-xs transition cursor-pointer"
+                  className="px-2.5 py-1 bg-black/40 hover:bg-white/10 text-slate-300 rounded-[4px] border border-white/10 text-xs transition cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {extractedQuestions.every(q => q.selected) ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
                 </button>
@@ -941,7 +922,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                 <button
                   type="button"
                   onClick={handleResetScan}
-                  className="px-2.5 py-1 bg-[#241148] hover:bg-[#341866] text-amber-300 rounded border border-amber-400/30 text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1 bg-[#241148] hover:bg-[#341866] text-amber-300 rounded-[4px] border border-amber-400/30 text-xs font-semibold transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Quét tiếp trang khác</span>
@@ -952,7 +933,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
             {/* Extracted Questions List */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
               {scanNotes && (
-                <div className="p-3 rounded bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs font-mono flex items-start gap-2">
+                <div className="p-3 rounded-[4px] bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs font-sans flex items-start gap-2">
                   <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>Ghi chú quét từ Gemini: {scanNotes}</span>
                 </div>
@@ -968,52 +949,53 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   }`}
                 >
                   {/* Card Header: Checkbox, Index, Badges */}
-                  <div className="flex items-start justify-between gap-3 border-b border-purple-500/20 pb-2.5">
-                    <div className="flex items-center gap-2.5">
+                  <div className="flex items-start justify-between gap-3 border-b border-purple-500/20 pb-2.5 flex-wrap">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <input
                         type="checkbox"
                         checked={q.selected || false}
                         onChange={() => handleToggleQuestionSelection(idx)}
                         className="w-4 h-4 rounded text-amber-500 cursor-pointer accent-amber-500"
                       />
-                      <span className="font-mono font-black text-amber-300 text-sm">
-                        Câu {idx + 1}
+                      <span className="font-sans font-bold text-amber-300 text-sm">
+                        Câu <span className="font-mono tabular-nums">{idx + 1}</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-purple-900/50 text-purple-200 border border-purple-400/30">
-                        {q.roundType || 'MULTIPLE_CHOICE'}
+                      <span className="text-[11px] font-mono text-purple-200">
+                        · {q.roundType || 'MULTIPLE_CHOICE'}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 font-mono text-[11px] flex-wrap">
-                      <span className="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                    <div className="flex items-center gap-2 font-mono text-[11px] flex-wrap text-[#B6A6D8]">
+                      <span className="text-sky-300">
                         {q.domain || defaultDomain} ({q.subCompetency || '4.1'})
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                      <span>·</span>
+                      <span className="text-emerald-300">
                         {q.cognitiveLevel || 'THONG_HIEU'}
                       </span>
                     </div>
                   </div>
 
                   {/* Question Text */}
-                  <div className="text-sm font-semibold text-white leading-relaxed">
+                  <div className="text-sm font-semibold text-white leading-relaxed font-sans">
                     {q.questionText}
                   </div>
 
                   {/* Options Preview for Multiple Choice */}
                   {q.options && Object.keys(q.options).length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
                       {Object.entries(q.options).map(([k, v]) => {
                         const isCorrect = q.correctKey === k || q.correctKey?.includes(k);
                         return (
                           <div
                             key={k}
-                            className={`p-2 rounded border flex items-start gap-2 ${
+                            className={`p-2 rounded-[4px] border flex items-start gap-2 ${
                               isCorrect
-                                ? 'bg-emerald-950/50 border-emerald-400 text-emerald-200 font-bold'
+                                ? 'bg-emerald-950/50 border-emerald-400 text-emerald-200 font-semibold'
                                 : 'bg-black/30 border-white/10 text-slate-300'
                             }`}
                           >
-                            <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
+                            <span className={`w-5 h-5 rounded-[3px] flex items-center justify-center shrink-0 text-[11px] font-mono font-bold ${
                               isCorrect ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300'
                             }`}>
                               {k}
@@ -1027,12 +1009,12 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
 
                   {/* True / False Items Preview */}
                   {q.tfItems && q.tfItems.length > 0 && (
-                    <div className="space-y-1.5 text-xs font-mono">
+                    <div className="space-y-1.5 text-xs font-sans">
                       {q.tfItems.map((item) => (
-                        <div key={item.key} className="p-2 rounded bg-black/30 border border-white/10 flex items-center justify-between">
-                          <span><strong>{item.key})</strong> {item.text}</span>
-                          <span className={`px-2 py-0.5 rounded font-bold text-[11px] ${
-                            item.isCorrect ? 'bg-emerald-500/30 text-emerald-300' : 'bg-rose-500/30 text-rose-300'
+                        <div key={item.key} className="p-2 rounded-[4px] bg-black/30 border border-white/10 flex items-center justify-between gap-2">
+                          <span><strong className="font-mono">{item.key})</strong> {item.text}</span>
+                          <span className={`font-semibold text-[11px] shrink-0 ${
+                            item.isCorrect ? 'text-emerald-300' : 'text-rose-300'
                           }`}>
                             {item.isCorrect ? 'ĐÚNG' : 'SAI'}
                           </span>
@@ -1042,7 +1024,7 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
                   )}
 
                   {/* Explanation & Legal Reference */}
-                  <div className="pt-2 border-t border-purple-500/20 text-xs font-mono text-slate-300 space-y-1">
+                  <div className="pt-2 border-t border-purple-500/20 text-xs font-sans text-slate-300 space-y-1">
                     <p><strong className="text-amber-300">Lời giải:</strong> {q.explanation}</p>
                     {q.legalReference && (
                       <p className="text-[11px] text-amber-200/80">
@@ -1079,6 +1061,38 @@ Giải thích: Căn cứ Khung năng lực số người học Thông tư 02/202
 
           </div>
         )}
+    </div>
+  );
+
+  if (isEmbeddedPanel) {
+    return scannerBody;
+  }
+
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={() => {
+        if (isScanning) return;
+        vibrateTap();
+        soundFx.playClick();
+        onClose();
+      }}
+      closeOnBackdrop={!isScanning}
+      maxWidth="5xl"
+      title={
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Quét Đề Thi Thông Minh Bằng Gemini AI</span>
+          <span className="px-2 py-0.5 rounded-[4px] text-[10.5px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            Gemini Flash OCR
+          </span>
+        </span>
+      }
+      subtitle="Tự động quét ảnh chụp Camera, tải ảnh đề thi hoặc tệp văn bản để số hóa vào Ngân hàng BTI 2026"
+      icon={<Camera className="w-4 h-4 text-[#0D0420]" />}
+      panelClassName="lg:h-[92vh] max-h-[940px]"
+      bodyClassName="!p-0 flex-1 overflow-y-auto lg:overflow-hidden flex flex-col font-sans"
+    >
+      {scannerBody}
     </ResponsiveModal>
   );
 };

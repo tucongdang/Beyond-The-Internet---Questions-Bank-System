@@ -3,18 +3,7 @@ import {
   BarChart3, 
   Flame, 
   Percent, 
-  Sliders, 
-  Target, 
   ChevronRight, 
-  Sparkles, 
-  Layers, 
-  Filter, 
-  HelpCircle,
-  TrendingUp,
-  CheckCircle2,
-  AlertTriangle,
-  Compass,
-  ArrowUpDown,
   Maximize2
 } from 'lucide-react';
 import { 
@@ -25,11 +14,10 @@ import {
   YAxis, 
   Tooltip, 
   Legend, 
-  CartesianGrid, 
-  Cell 
+  CartesianGrid
 } from 'recharts';
 import { QuestionItem, DigitalCompetencyDomainKey, CognitiveLevel, BtiRoundGroupKey } from '../../types';
-import { DIGITAL_COMPETENCY_DOMAINS, COGNITIVE_LEVELS } from '../../data/digitalCompetencyData';
+import { DIGITAL_COMPETENCY_DOMAINS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap } from '../../utils/hapticUtils';
 
@@ -58,9 +46,9 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
   questions,
   onFilterDomainAndLevel,
   onOpenFullMatrix,
-  title = 'Phân Bố Miền Tri Thức & Mức Độ Nhận Thức (Knowledge Areas × Difficulty)',
+  title = 'Phân Bố Miền Tri Thức & Mức Độ Nhận Thức',
   defaultChartType = 'STACKED_BAR',
-  compact = false
+  compact: _compact = false
 }) => {
   // Chart visual type
   const [chartType, setChartType] = useState<ChartVisualizationType>(defaultChartType);
@@ -72,7 +60,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
   const [selectedRound, setSelectedRound] = useState<BtiRoundGroupKey | 'ALL'>('ALL');
 
   // Sort order
-  const [sortBy, setSortBy] = useState<'DEFAULT' | 'COUNT_DESC' | 'COUNT_ASC'>('DEFAULT');
+  const [sortBy] = useState<'DEFAULT' | 'COUNT_DESC' | 'COUNT_ASC'>('DEFAULT');
 
   // Filter questions by gameshow round if specified
   const filteredQuestions = useMemo(() => {
@@ -242,15 +230,15 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
     return (
       <div className="p-3 rounded-[6px] bg-[#160731] border border-theme-accent/60 shadow-2xl text-xs space-y-2 max-w-xs font-sans">
         <div className="border-b border-white/10 pb-1.5 flex items-center justify-between gap-2">
-          <div className="font-bold text-white font-mono text-[12px] truncate">
+          <div className="font-bold text-white font-sans text-[12px] truncate">
             {dataItem.label}
           </div>
-          <span className="px-1.5 py-0.5 rounded bg-white/10 text-theme-accent font-mono font-bold text-[11px]">
+          <span className="px-1.5 py-0.5 rounded bg-white/10 text-theme-accent font-mono tabular-nums font-bold text-[11px] shrink-0">
             {dataItem.total} câu
           </span>
         </div>
 
-        <div className="space-y-1 font-mono text-[11px]">
+        <div className="space-y-1 font-sans text-[11px]">
           {COGNITIVE_KEYS.map(key => {
             const cfg = DIFFICULTY_CONFIG[key];
             const count = (dataItem as any)[key] || 0;
@@ -258,10 +246,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
             return (
               <div key={key} className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cfg.color }} />
+                  <div className="w-2.5 h-2.5 rounded-[2px] shrink-0" style={{ backgroundColor: cfg.color }} />
                   <span className="text-slate-300">{cfg.name}:</span>
                 </div>
-                <div className="font-bold text-white flex items-center gap-1">
+                <div className="font-bold font-mono tabular-nums text-white flex items-center gap-1">
                   <span>{count}</span>
                   <span className="text-slate-400 font-normal text-[10px]">({pct}%)</span>
                 </div>
@@ -279,30 +267,20 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
   };
 
   return (
-    <div className="fluent-card p-4 sm:p-5 rounded-[8px] bg-gradient-to-br from-[#1C093B] via-[#16072E] to-[#100324] border border-theme-accent/35 shadow-xl space-y-4">
+    <div className="p-5 rounded-[6px] bg-[#16082E] border border-white/10 space-y-5">
       {/* 1. Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="p-2.5 rounded-[6px] bg-gradient-to-br from-purple-600/30 to-amber-500/20 text-amber-300 border border-purple-400/40 shadow">
-            {chartType === 'HEATMAP' ? <Flame className="w-5 h-5 text-amber-400" /> : <BarChart3 className="w-5 h-5 text-amber-300" />}
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-white font-mono uppercase tracking-wide flex items-center gap-2">
-              <span>{title}</span>
-              <span className="px-2 py-0.2 rounded text-[10px] font-mono bg-purple-500/20 text-purple-200 border border-purple-400/30">
-                Recharts
-              </span>
-            </h3>
-            <p className="text-xs text-[#B6A6D8]">
-              Tương quan phân bổ 6 Miền Tri Thức (TT 02/2025/TT-BGDĐT) và 4 Mức Độ Nhận Thức Bloom
-            </p>
-          </div>
+          {chartType === 'HEATMAP' ? <Flame className="w-4 h-4 text-amber-400 shrink-0" /> : <BarChart3 className="w-4 h-4 text-theme-accent shrink-0" />}
+          <h3 className="text-sm font-bold text-white font-sans tracking-tight">
+            {title}
+          </h3>
         </div>
 
         {/* Action Controls & View Mode Selector */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Chart View Mode Switcher */}
-          <div className="inline-flex rounded-[4px] bg-black/40 p-0.5 border border-white/15 text-xs font-mono">
+          <div className="flex items-center gap-1 text-xs font-sans">
             <button
               type="button"
               onClick={() => {
@@ -310,10 +288,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 setChartType('STACKED_BAR');
               }}
-              className={`px-2.5 py-1 rounded-[3px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[4px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 border ${
                 chartType === 'STACKED_BAR'
-                  ? 'bg-theme-accent text-[#190839] shadow'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border-[#F7CAC9]/40'
+                  : 'text-[#B6A6D8] border-transparent hover:text-white hover:bg-white/5'
               }`}
               title="Biểu đồ cột xếp chồng (Stacked Bar Chart)"
             >
@@ -328,10 +306,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 setChartType('NORMALIZED_BAR');
               }}
-              className={`px-2.5 py-1 rounded-[3px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[4px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 border ${
                 chartType === 'NORMALIZED_BAR'
-                  ? 'bg-theme-accent text-[#190839] shadow'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border-[#F7CAC9]/40'
+                  : 'text-[#B6A6D8] border-transparent hover:text-white hover:bg-white/5'
               }`}
               title="Biểu đồ tỷ lệ chuẩn hóa 100% (100% Normalized)"
             >
@@ -346,10 +324,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 setChartType('HEATMAP');
               }}
-              className={`px-2.5 py-1 rounded-[3px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[4px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 border ${
                 chartType === 'HEATMAP'
-                  ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black shadow'
-                  : 'text-amber-300/80 hover:text-amber-200 hover:bg-white/5'
+                  ? 'bg-[#3E1D74]/85 text-amber-300 border-amber-400/45'
+                  : 'text-[#B6A6D8] border-transparent hover:text-amber-200 hover:bg-white/5'
               }`}
               title="Ma trận nhiệt 2D trực quan (Matrix Heatmap)"
             >
@@ -359,7 +337,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
           </div>
 
           {/* Dimension Toggle: Domains vs Categories */}
-          <div className="inline-flex rounded-[4px] bg-black/40 p-0.5 border border-white/15 text-xs font-mono">
+          <div className="flex items-center gap-1 text-xs font-sans pl-1 border-l border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -367,10 +345,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 setDimension('DOMAINS');
               }}
-              className={`px-2 py-1 rounded-[3px] transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[4px] font-semibold transition cursor-pointer whitespace-nowrap shrink-0 border ${
                 dimension === 'DOMAINS'
-                  ? 'bg-purple-600/40 text-purple-200 font-bold border border-purple-400/40'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white/10 text-white border-white/20'
+                  : 'text-[#B6A6D8] border-transparent hover:text-white hover:bg-white/5'
               }`}
               title="Nhóm theo 6 Miền Năng Lực Số Chuẩn TT 02"
             >
@@ -383,10 +361,10 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 setDimension('CATEGORIES');
               }}
-              className={`px-2 py-1 rounded-[3px] transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[4px] font-semibold transition cursor-pointer whitespace-nowrap shrink-0 border ${
                 dimension === 'CATEGORIES'
-                  ? 'bg-purple-600/40 text-purple-200 font-bold border border-purple-400/40'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white/10 text-white border-white/20'
+                  : 'text-[#B6A6D8] border-transparent hover:text-white hover:bg-white/5'
               }`}
               title="Nhóm theo Chủ đề câu hỏi (Custom Categories)"
             >
@@ -402,7 +380,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
               soundFx.playClick();
               setSelectedRound(e.target.value as any);
             }}
-            className="bg-black/50 border border-white/20 px-2 py-1 rounded-[4px] text-xs font-mono text-purple-200 outline-none cursor-pointer focus:border-theme-accent"
+            className="bg-black/50 border border-white/20 px-2 py-1 rounded-[4px] text-xs font-sans text-purple-200 outline-none cursor-pointer focus:border-theme-accent"
           >
             <option value="ALL" className="bg-[#190839]">Tất cả vòng thi</option>
             <option value="KHOI_DONG" className="bg-[#190839]">1. Khởi Động</option>
@@ -420,7 +398,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 onOpenFullMatrix();
               }}
-              className="p-1.5 rounded-[4px] bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer border border-white/10"
+              className="p-1.5 rounded-[4px] bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer border border-white/10 shrink-0"
               title="Mở toàn màn hình Bảng Ma Trận Chi Tiết 6x4"
             >
               <Maximize2 className="w-4 h-4" />
@@ -429,13 +407,12 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
         </div>
       </div>
 
-      {/* 2. Top Metric Benchmark Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+      {/* 2. Top Metric Benchmark Strip (flat hairline-divided) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-y border-white/10 font-sans text-xs">
         {COGNITIVE_KEYS.map(key => {
           const cfg = DIFFICULTY_CONFIG[key];
           const count = overallStats.counts[key];
           const pct = overallStats.pcts[key];
-          const diffFromBenchmark = pct - cfg.benchmarkPct;
 
           return (
             <button
@@ -446,24 +423,23 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 soundFx.playClick();
                 onFilterDomainAndLevel?.('ALL', key);
               }}
-              className="p-2.5 rounded-[6px] bg-black/40 border border-white/10 hover:border-theme-accent/50 text-left transition cursor-pointer space-y-1 hover:bg-white/5"
+              className="px-3.5 py-2.5 text-left transition cursor-pointer space-y-1.5 hover:bg-white/[0.04]"
             >
               <div className="flex items-center justify-between text-[11px]">
-                <div className="flex items-center gap-1.5 font-bold" style={{ color: cfg.color }}>
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cfg.color }} />
+                <div className="flex items-center gap-1.5 font-semibold" style={{ color: cfg.color }}>
+                  <div className="w-2 h-2 rounded-[2px] shrink-0" style={{ backgroundColor: cfg.color }} />
                   <span>{cfg.name}</span>
                 </div>
-                <span className="text-white font-black text-sm">{count} câu</span>
+                <span className="text-white font-bold text-sm font-mono tabular-nums">{count} <span className="font-sans font-normal text-xs text-[#B6A6D8]">câu</span></span>
               </div>
 
-              {/* Progress bar vs Benchmark */}
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden flex">
-                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, pct)}%`, backgroundColor: cfg.color }} />
+              <div className="w-full bg-white/10 h-1 rounded-[2px] overflow-hidden flex">
+                <div className="h-full rounded-[2px] transition-all duration-500" style={{ width: `${Math.min(100, pct)}%`, backgroundColor: cfg.color }} />
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-slate-400">
+              <div className="flex items-center justify-between text-[10.5px] text-[#B6A6D8]/80 font-mono tabular-nums">
                 <span>Hiện tại: <strong className="text-white">{pct}%</strong></span>
-                <span className="text-[9.5px]">Chuẩn: <strong>{cfg.benchmarkPct}%</strong></span>
+                <span>Chuẩn: <strong>{cfg.benchmarkPct}%</strong></span>
               </div>
             </button>
           );
@@ -473,23 +449,22 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
       {/* 3. Main Visualization Area */}
       {chartType === 'HEATMAP' ? (
         /* ================= 2D HEATMAP GRID VIEW ================= */
-        <div className="space-y-2.5 animate-fadeIn">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
-            <span className="flex items-center gap-1.5 text-amber-300">
+        <div className="space-y-3 animate-fadeIn">
+          <div className="flex items-center justify-between text-xs font-sans text-slate-300 flex-wrap gap-2">
+            <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
               <Flame className="w-4 h-4 text-amber-400" />
-              <span>BẢN ĐỒ NHIỆT MẬT ĐỘ CÂU HỎI (2D MATRIX HEATMAP)</span>
+              <span>Bản đồ nhiệt mật độ câu hỏi 2D</span>
             </span>
-            <div className="flex items-center gap-2 text-[10.5px]">
-              <span className="text-slate-400">Thang nhiệt:</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-[#180836] border border-white/10">0 câu</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-900/60 border border-emerald-500/40 text-emerald-200">Ít</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/40 border border-amber-400/60 text-amber-200 font-bold">Vừa</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] bg-rose-500/50 border border-rose-400 text-white font-bold">Nhiều 🔥</span>
+            <div className="flex items-center gap-3 text-[11px] text-[#B6A6D8]">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-[2px] bg-[#2a164d] border border-white/20 inline-block" /> 0 câu</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-[2px] bg-emerald-500/70 inline-block" /> Ít</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-[2px] bg-amber-400 inline-block" /> Vừa</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-[2px] bg-rose-400 inline-block" /> Nhiều</span>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs font-mono border-collapse border border-white/10 rounded-[6px] overflow-hidden">
+            <table className="w-full text-xs font-sans border-collapse border border-white/10 rounded-[6px] overflow-hidden">
               <thead>
                 <tr className="bg-[#241048] border-b border-white/15 text-slate-200 text-[11px]">
                   <th className="p-2.5 text-left font-bold w-1/3">
@@ -507,7 +482,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                 {aggregatedData.map((row) => (
                   <tr key={row.id} className="hover:bg-white/5 transition">
                     <td className="p-2.5 font-bold text-white flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: row.domainColor }} />
+                      <div className="w-2.5 h-2.5 rounded-[2px] shrink-0" style={{ backgroundColor: row.domainColor }} />
                       <span className="truncate max-w-xs" title={row.label}>{row.label}</span>
                     </td>
 
@@ -524,7 +499,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                               soundFx.playClick();
                               onFilterDomainAndLevel?.(row.id, k);
                             }}
-                            className={`w-full py-2 rounded-[4px] border transition cursor-pointer flex flex-col items-center justify-center ${cellColor} hover:scale-105 active:scale-95`}
+                            className={`w-full py-2 rounded-[4px] border transition cursor-pointer flex flex-col items-center justify-center font-mono tabular-nums ${cellColor} hover:scale-105 active:scale-95`}
                             title={`Xem danh sách các câu hỏi thuộc ${row.label} - Mức độ ${DIFFICULTY_CONFIG[k].name} (${count} câu)`}
                           >
                             <span className="text-[13px]">{count}</span>
@@ -538,7 +513,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                       );
                     })}
 
-                    <td className="p-2.5 text-center font-black text-amber-300 bg-black/20 text-sm">
+                    <td className="p-2.5 text-center font-black font-mono tabular-nums text-amber-300 bg-black/20 text-sm">
                       {row.total}
                     </td>
                   </tr>
@@ -546,16 +521,16 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
               </tbody>
               <tfoot>
                 <tr className="bg-[#1C093B] border-t-2 border-theme-accent/40 font-bold text-white">
-                  <td className="p-2.5 uppercase font-mono">TỔNG TOÀN BỘ</td>
+                  <td className="p-2.5 uppercase font-sans">TỔNG TOÀN BỘ</td>
                   {COGNITIVE_KEYS.map(k => (
-                    <td key={k} className="p-2.5 text-center font-black" style={{ color: DIFFICULTY_CONFIG[k].color }}>
+                    <td key={k} className="p-2.5 text-center font-black font-mono tabular-nums" style={{ color: DIFFICULTY_CONFIG[k].color }}>
                       {overallStats.counts[k]}
                       <span className="block text-[10px] font-normal text-slate-400">
                         {overallStats.pcts[k]}%
                       </span>
                     </td>
                   ))}
-                  <td className="p-2.5 text-center font-black text-amber-300 text-base bg-black/40">
+                  <td className="p-2.5 text-center font-black font-mono tabular-nums text-amber-300 text-base bg-black/40">
                     {overallStats.total}
                   </td>
                 </tr>
@@ -628,9 +603,9 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
             </ResponsiveContainer>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] font-mono text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] font-sans text-slate-300">
             <div className="flex items-center gap-2">
-              <span className="text-emerald-400 font-bold">💡 Phân tích sư phạm:</span>
+              <span className="text-emerald-400 font-bold">Phân tích sư phạm:</span>
               <span>
                 {overallStats.pcts.VAN_DUNG_CAO < 8 
                   ? 'Tỷ lệ câu Vận dụng cao đang dưới 8%. Khuyến nghị bổ sung thêm câu hỏi phân loại học sinh giỏi.'
@@ -646,7 +621,7 @@ export const KnowledgeAreaDifficultyWidget: React.FC<KnowledgeAreaDifficultyWidg
                   soundFx.playClick();
                   onOpenFullMatrix();
                 }}
-                className="text-theme-accent hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                className="text-theme-accent hover:underline flex items-center gap-1 cursor-pointer font-bold whitespace-nowrap shrink-0"
               >
                 <span>Chi tiết Ma Trận 6x4 TT 02</span>
                 <ChevronRight className="w-3.5 h-3.5" />

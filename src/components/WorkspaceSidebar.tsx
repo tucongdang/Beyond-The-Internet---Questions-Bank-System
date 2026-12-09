@@ -2,21 +2,12 @@ import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Layers,
-  ShieldCheck,
-  BarChart3,
-  TrendingUp,
   Sparkles,
-  Zap,
-  Wand2,
-  ClipboardCheck,
-  Theater,
-  Scale,
-  FileSpreadsheet,
-  PlayCircle,
+  PackageCheck,
+  SlidersHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Keyboard,
-  SlidersHorizontal,
   X
 } from 'lucide-react';
 import { DashboardActionType, MainTab } from '../types';
@@ -36,19 +27,11 @@ interface WorkspaceSidebarProps {
 }
 
 export const MAIN_TAB_LABELS: Record<MainTab, string> = {
-  OVERVIEW: 'Tổng Quan',
-  QUESTIONS: 'Kho Câu Hỏi',
-  MODERATION: 'Kiểm Duyệt',
-  MATRIX: 'Ma Trận & Độ Phủ',
-  STATS: 'Thống Kê',
-  AI_STUDIO: 'AI Studio',
-  AUTOPILOT: 'AutoPilot Soạn Đề',
-  OPERATIONS: 'Nghiệp Vụ Khảo Thí',
-  MANAGEMENT: 'Quản Lý Nghiệp Vụ',
-  SCENARIOS: 'Kịch Bản Tương Tác',
-  LEGAL_DOCS: 'Thư Viện Pháp Lý',
-  EXCEL_HUB: 'Mẫu Excel Thi',
-  PRACTICE: 'Thi Thử BTI 2026'
+  OVERVIEW: 'Phân Tích & Tổng Quan',
+  QUESTIONS: 'Kho Đề & Kiểm Duyệt',
+  AI_STUDIO: 'Soạn Đề & Trợ Lý AI',
+  PACKAGING: 'Đóng Gói & Thi Thử',
+  GOVERNANCE: 'Quản Trị & Học Liệu'
 };
 
 export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
@@ -94,6 +77,17 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isMobileOpen, onCloseMobile]);
+
   const handleNavClick = (tab: MainTab) => {
     vibrateTap();
     soundFx.playClick();
@@ -109,38 +103,41 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   };
 
   const renderSidebarBody = (collapsed: boolean) => (
-    <div className="flex flex-col h-full justify-between py-3 px-2.5 select-none">
-      <div className="space-y-4 overflow-y-auto custom-scrollbar pr-0.5">
-        {/* Group 1: Ngân Hàng & Điều Hành */}
+    <div className="flex flex-col h-full justify-between py-3.5 px-2.5 select-none">
+      <div className="space-y-5 overflow-y-auto custom-scrollbar pr-0.5">
+        {/* Group 1: Nghiệp Vụ Đề Thi */}
         <div>
           {!collapsed && (
             <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
-              Ngân Hàng &amp; Điều Hành
+              Nghiệp Vụ Đề Thi
             </div>
           )}
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <button
               type="button"
               onClick={() => handleNavClick('OVERVIEW')}
               className={`fluent-rail-item ${activeTab === 'OVERVIEW' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Tổng Quan (Alt+1)"
+              title="Phân Tích, Ma Trận 6×4, Thống Kê & Độ Khó (Alt+1 / Alt+4)"
             >
               <LayoutDashboard className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Tổng Quan</span>}
+              {!collapsed && <span className="truncate flex-1 text-left">Phân Tích &amp; Tổng Quan</span>}
             </button>
 
             <button
               type="button"
               onClick={() => handleNavClick('QUESTIONS')}
               className={`fluent-rail-item ${activeTab === 'QUESTIONS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Kho Câu Hỏi (Alt+2)"
+              title="Kho Đề, Hàng Chờ Kiểm Duyệt & Soát Chất Lượng (Alt+2 / Alt+3)"
             >
               <Layers className="w-4 h-4 shrink-0" />
               {!collapsed && (
                 <>
-                  <span className="truncate flex-1 text-left">Kho Câu Hỏi</span>
-                  <span className="font-mono tabular-nums text-[11px] opacity-75">
+                  <span className="truncate flex-1 text-left">Kho Đề &amp; Kiểm Duyệt</span>
+                  <span className="font-mono tabular-nums text-[11px] opacity-80 shrink-0">
                     {counts.total}
+                    {counts.pending > 0 && (
+                      <span className="text-amber-300 font-bold"> · {counts.pending}</span>
+                    )}
                   </span>
                 </>
               )}
@@ -148,151 +145,42 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
 
             <button
               type="button"
-              onClick={() => handleNavClick('MODERATION')}
-              className={`fluent-rail-item ${activeTab === 'MODERATION' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Kiểm Duyệt (Alt+3)"
-            >
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              {!collapsed && (
-                <>
-                  <span className="truncate flex-1 text-left">Kiểm Duyệt</span>
-                  {counts.pending > 0 && (
-                    <span className="font-mono tabular-nums text-[11px] font-bold text-amber-300">
-                      {counts.pending}
-                    </span>
-                  )}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('MATRIX')}
-              className={`fluent-rail-item ${activeTab === 'MATRIX' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Ma Trận & Độ Phủ (Alt+4)"
-            >
-              <BarChart3 className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Ma Trận &amp; Độ Phủ</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('STATS')}
-              className={`fluent-rail-item ${activeTab === 'STATS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Thống Kê Ngân Hàng"
-            >
-              <TrendingUp className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Thống Kê</span>}
-            </button>
-          </div>
-        </div>
-
-        {/* Group 2: Soạn Thảo & AI */}
-        <div className="pt-2.5 border-t border-white/10">
-          {!collapsed && (
-            <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
-              Soạn Thảo &amp; AI
-            </div>
-          )}
-          <div className="space-y-0.5">
-            <button
-              type="button"
               onClick={() => handleNavClick('AI_STUDIO')}
               className={`fluent-rail-item ${activeTab === 'AI_STUDIO' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="AI Studio & AutoPilot Soạn Đề (Alt+7)"
+              title="Soạn Thủ Công, Trợ Lý AI, AutoPilot, Kịch Bản & Nhập Excel (Alt+5)"
             >
-              <Sparkles className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">AI Studio</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('AUTOPILOT')}
-              className={`fluent-rail-item ${activeTab === 'AUTOPILOT' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="AutoPilot 1-Click Soạn Đề Toàn Diện (Alt+9)"
-            >
-              <Zap className="w-4 h-4 shrink-0 text-amber-300/90" />
-              {!collapsed && <span className="truncate flex-1 text-left">AutoPilot Soạn Đề</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('OPERATIONS')}
-              className={`fluent-rail-item ${activeTab === 'OPERATIONS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Trung Tâm 7 Nghiệp Vụ Khảo Thí NHCH (Alt+0)"
-            >
-              <ClipboardCheck className="w-4 h-4 shrink-0 text-cyan-300/90" />
-              {!collapsed && (
-                <>
-                  <span className="truncate flex-1 text-left">Nghiệp Vụ Khảo Thí</span>
-                  <span className="font-mono tabular-nums text-[11px] text-cyan-300/80">7</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('MANAGEMENT')}
-              className={`fluent-rail-item ${activeTab === 'MANAGEMENT' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Trung Tâm Quản Lý Nghiệp Vụ NHCH (Danh mục, Thẻ, Trùng lặp, Độ khó, Tạo đề, Phân quyền)"
-            >
-              <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#F7CAC9]" />
-              {!collapsed && (
-                <>
-                  <span className="truncate flex-1 text-left">Quản Lý Nghiệp Vụ</span>
-                  <span className="font-mono tabular-nums text-[11px] text-[#F7CAC9]/80">7</span>
-                </>
-              )}
+              <Sparkles className="w-4 h-4 shrink-0 text-amber-300/90" />
+              {!collapsed && <span className="truncate flex-1 text-left">Soạn Đề &amp; Trợ Lý AI</span>}
             </button>
           </div>
         </div>
 
-        {/* Group 3: Học Liệu & Công Cụ */}
-        <div className="pt-2.5 border-t border-white/10">
+        {/* Group 2: Tổ Chức Thi & Quản Trị */}
+        <div className="pt-3 border-t border-white/10">
           {!collapsed && (
             <div className="px-2.5 pb-1.5 text-[11px] font-semibold text-[#B6A6D8]/65">
-              Học Liệu &amp; Công Cụ
+              Tổ Chức Thi &amp; Quản Trị
             </div>
           )}
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <button
               type="button"
-              onClick={() => handleNavClick('SCENARIOS')}
-              className={`fluent-rail-item ${activeTab === 'SCENARIOS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Kịch Bản Tương Tác (Alt+5)"
+              onClick={() => handleNavClick('PACKAGING')}
+              className={`fluent-rail-item ${activeTab === 'PACKAGING' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
+              title="Sinh Bộ Đề, Xuất Word/PDF/In A4, Niêm Phong SHA-256 & Thi Thử (Alt+6)"
             >
-              <Theater className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Kịch Bản Tương Tác</span>}
+              <PackageCheck className="w-4 h-4 shrink-0 text-sky-300" />
+              {!collapsed && <span className="truncate flex-1 text-left">Đóng Gói &amp; Thi Thử</span>}
             </button>
 
             <button
               type="button"
-              onClick={() => handleNavClick('LEGAL_DOCS')}
-              className={`fluent-rail-item ${activeTab === 'LEGAL_DOCS' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Thư Viện Pháp Lý (Alt+6)"
+              onClick={() => handleNavClick('GOVERNANCE')}
+              className={`fluent-rail-item ${activeTab === 'GOVERNANCE' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
+              title="Danh Mục, Thẻ, Gắn Thẻ AI, Phân Quyền RBAC & Thư Viện Pháp Lý (Alt+7 / Alt+8)"
             >
-              <Scale className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Thư Viện Pháp Lý</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('EXCEL_HUB')}
-              className={`fluent-rail-item ${activeTab === 'EXCEL_HUB' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Mẫu Excel Phần Mềm Thi (Alt+8)"
-            >
-              <FileSpreadsheet className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Mẫu Excel Thi</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('PRACTICE')}
-              className={`fluent-rail-item ${activeTab === 'PRACTICE' ? 'is-active' : ''} ${collapsed ? 'justify-center px-2' : ''}`}
-              title="Thi Thử BTI 2026"
-            >
-              <PlayCircle className="w-4 h-4 shrink-0" />
-              {!collapsed && <span className="truncate flex-1 text-left">Thi Thử BTI 2026</span>}
+              <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#F7CAC9]" />
+              {!collapsed && <span className="truncate flex-1 text-left">Quản Trị &amp; Học Liệu</span>}
             </button>
           </div>
         </div>

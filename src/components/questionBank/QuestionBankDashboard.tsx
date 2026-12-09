@@ -1,156 +1,118 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { 
-  LayoutDashboard,
-  Layers, 
-  Sparkles, 
-  FileSpreadsheet, 
-  Theater, 
-  Scale, 
-  Dices, 
-  Users, 
-  Filter, 
-  Search, 
-  Plus, 
-  CheckCircle2, 
-  Clock, 
-  ShieldCheck, 
-  Download, 
-  Trash2, 
-  Edit3, 
-  Eye, 
-  BarChart3, 
-  AlertCircle,
-  ChevronDown,
-  ChevronRight,
-  MoreHorizontal,
-  Zap,
-  Rocket,
-  Flag,
-  Compass,
-  X,
-  Image as ImageIcon,
-  Target,
-  Key,
-  Keyboard,
-  List,
-  LayoutList,
-  Copy,
-  Check,
-  Maximize2,
-  Minimize2,
-  History,
-  Tag,
-  FolderPlus,
-  PlayCircle,
-  CheckSquare,
-  ListChecks,
-  Lock,
-  Unlock,
-  GripVertical,
-  ShieldAlert,
+import {
+  Award,
   Camera,
-  HardDrive,
-  Grid,
   Database,
+  HardDrive,
+  Keyboard,
+  Layers,
+  LayoutDashboard,
+  Minimize2,
+  MoreHorizontal,
+  PackageCheck,
+  Plus,
   RotateCcw,
-  TrendingUp
+  ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  Trash2
 } from 'lucide-react';
 import { questionDraftService, QuestionDraft } from '../../services/questionDraftService';
-import { 
-  QuestionItem, 
-  CompetitionStage, 
-  CognitiveLevel, 
-  DigitalCompetencyDomainKey, 
+import {
+  QuestionItem,
   ApprovalStatus,
-  PickedDriveFile,
+  CognitiveLevel,
   MainTab,
+  AnalyticsSubTab,
+  AiStudioSubTab,
+  GovernanceSubTab,
+  OverviewSubTab,
+  PackagingSubTab,
+  QuestionsQualitySubTab,
+  QuestionsWorkspaceView,
+  SettingsModalTab,
   DashboardActionType
 } from '../../types';
 import { MAIN_TAB_LABELS } from '../WorkspaceSidebar';
-import { 
-  DIGITAL_COMPETENCY_DOMAINS, 
-  COGNITIVE_LEVELS, 
-  COMPETITION_STAGES,
-  QUESTION_ROUND_FORMATS,
-  BTI_ROUND_GROUPS,
-  getActiveFormatsForRoundGroup,
+import {
   getRoundGroupByFormat,
   BtiRoundGroupKey
 } from '../../data/digitalCompetencyData';
 import { questionBankManager } from '../../services/questionBankManager';
-import { AIQuestionStudio } from './AIQuestionStudio';
-import { ExcelTemplateHub } from './ExcelTemplateHub';
-import { InteractiveScenarioEditor } from './InteractiveScenarioEditor';
-import { LegalDocumentLibrary } from './LegalDocumentLibrary';
-import { RandomExamGeneratorModal } from './RandomExamGeneratorModal';
-import { QuestionEditorModal } from './QuestionEditorModal';
-import { BulkQuestionImportModal } from './BulkQuestionImportModal';
-import { BulkQuestionGeneratorModal } from './BulkQuestionGeneratorModal';
-import { QuestionVariantsModal } from './QuestionVariantsModal';
-import { PsychometricItemAnalysisModal } from './PsychometricItemAnalysisModal';
+import { AIQuestionStudio, GeminiStudioTabKey } from './AIQuestionStudio';
+import { QuestionEditorTab } from './UnifiedQuestionAuthoringView';
+import { AnalyticsMatrixHubPage } from './AnalyticsMatrixHubPage';
+import { ExamPackagingHubPage } from './ExamPackagingHubPage';
+import { GovernanceResourcesHubPage } from './GovernanceResourcesHubPage';
+import { QuestionsQualityPanel } from './QuestionsQualityPanel';
+import { DifficultyAdvisorPanel } from './management/DifficultyAdvisorPanel';
+import { QuestionImportHubModal, ImportHubTab } from './QuestionImportHubModal';
+import { QuestionPublishExportHubModal, PublishExportTab } from './QuestionPublishExportHubModal';
 import { InteractiveScenarioSimulatorModal } from './InteractiveScenarioSimulatorModal';
-import { AiVoiceReaderModal } from './AiVoiceReaderModal';
-import { MultiTierApprovalWorkflowModal } from './MultiTierApprovalWorkflowModal';
 import { BtiDigitalCertificateModal } from './BtiDigitalCertificateModal';
 import { BulkActionToolbar } from './BulkActionToolbar';
 import { BulkCategoryChangeModal } from './BulkCategoryChangeModal';
 import { BulkDeleteConfirmModal } from './BulkDeleteConfirmModal';
-import { QuestionHistoryModal } from './QuestionHistoryModal';
+import { QuestionDetailHubModal, QuestionDetailHubTab } from './QuestionDetailHubModal';
 import { QuestionCompareModal } from './QuestionCompareModal';
-import { PrintPreviewModal } from './PrintPreviewModal';
-import { QuestionExportModal } from './QuestionExportModal';
-import { QuestionQuickPreviewModal } from './QuestionQuickPreviewModal';
-import { QuestionQuickReviewModal } from './QuestionQuickReviewModal';
-import { QuestionQualityReviewModal } from './QuestionQualityReviewModal';
 import { InteractiveQuizPreviewModal } from './InteractiveQuizPreviewModal';
-import { AutopilotAuthoringPage } from './AutopilotAuthoringPage';
-import { BankOperationsPage, BankOperationsTabKey } from './BankOperationsPage';
-import { BankManagementPage, ManagementSectionKey } from './BankManagementPage';
 import { questionReviewService, getStatusInfo } from '../../services/questionReviewService';
 import { BtiCompetencyMatrixQuickPopup } from './BtiCompetencyMatrixQuickPopup';
-import { GeminiCameraDocumentScannerModal } from './GeminiCameraDocumentScannerModal';
-import { GoogleDrivePickerModal } from '../common/GoogleDrivePickerModal';
-import { googlePickerService, loadPickerApi } from '../../services/googlePickerService';
-import { driveImportProcessorService } from '../../services/driveImportProcessorService';
 import { MatrixStatusFilterType } from './BtiCompetencyMatrixFilterBar';
-import { ShortcutMappingModal } from '../ShortcutMappingModal';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { shortcutService } from '../../services/shortcutService';
-import { Printer, Award } from 'lucide-react';
 import { QuestionBankEmptyState } from './QuestionBankEmptyState';
 import { QuestionBankFilterBar } from './QuestionBankFilterBar';
-import { QuestionBankStatsWidget } from './QuestionBankStatsWidget';
 import { ModeratorReviewView } from './ModeratorReviewView';
 import { QuestionBankOverviewTab } from './QuestionBankOverviewTab';
-import { DashboardOverviewHeader } from './DashboardOverviewHeader';
-import { BtiCompetencyMatrixDashboard } from './BtiCompetencyMatrixDashboard';
 import { BtiQuestionCoverageHeatmapView } from './BtiQuestionCoverageHeatmapView';
 import { QuestionBankToastContainer, useQuestionBankToasts } from './QuestionBankToast';
-import { generateAutoTagsWithAI, mergeTagsList } from '../../services/aiAutoTaggingService';
 import { batchClassifyAndTagWithMatrix } from '../../services/smartCategorizationService';
-import { BulkUpdatePreviewModal, BulkPreviewItem } from './BulkUpdatePreviewModal';
-import { DifficultyBadgeAndMeter } from './DifficultyBadgeAndMeter';
-import { 
-  fullTextSearchQuestions, 
-  SearchResultItem, 
-  HighlightedText 
-} from '../../services/fullTextSearchService';
+import { fullTextSearchQuestions } from '../../services/fullTextSearchService';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
-import { getTagColorScheme } from '../../utils/tagColorUtils';
-import { QuestionBankStatsView } from './QuestionBankStatsView';
-import { PracticeExamView } from './PracticeExamView';
+import { QuestionBankControlToolbar } from './repository/QuestionBankControlToolbar';
+import { QuestionCompactTableView } from './repository/QuestionCompactTableView';
+import { QuestionDetailedCardGridView } from './repository/QuestionDetailedCardGridView';
 
 interface QuestionBankDashboardProps {
   activeTab?: MainTab;
   onTabChange?: (tab: MainTab) => void;
   pendingAction?: { type: DashboardActionType; searchText?: string; nonce: number } | null;
-  onOpenGeminiStudio?: (tab?: 'CHAT' | 'AUTOPILOT' | 'ANTIGRAVITY' | 'DEEP_RESEARCH' | 'IMAGE' | 'VIDEO') => void;
+  onOpenGeminiStudio?: (tab?: GeminiStudioTabKey) => void;
   onOpenAuthoringSuite?: () => void;
+  onOpenSettings?: (tab?: SettingsModalTab) => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
   onAdminLogout?: () => void;
   onUserChanged?: () => void;
+  overviewSubTab?: OverviewSubTab;
+  overviewTriggerNonce?: number;
+  onOverviewSubTabChange?: (tab: OverviewSubTab) => void;
+  onOpenOverviewSubTab?: (tab: OverviewSubTab) => void;
+  questionsView?: QuestionsWorkspaceView;
+  onQuestionsViewChange?: (view: QuestionsWorkspaceView) => void;
+  onOpenQuestionsView?: (view: QuestionsWorkspaceView) => void;
+  questionsQualitySubTab?: QuestionsQualitySubTab;
+  questionsQualityNonce?: number;
+  onQuestionsQualityChange?: (sub: QuestionsQualitySubTab) => void;
+  onOpenQuestionsQuality?: (sub: QuestionsQualitySubTab) => void;
+  aiStudioSubTab?: AiStudioSubTab;
+  aiStudioTriggerNonce?: number;
+  onAiStudioSubTabChange?: (tab: AiStudioSubTab) => void;
+  onOpenAiStudioSubTab?: (tab: AiStudioSubTab) => void;
+  geminiToolTab?: GeminiStudioTabKey;
+  geminiToolTriggerNonce?: number;
+  onGeminiToolTabChange?: (tab: GeminiStudioTabKey) => void;
+  packagingSubTab?: PackagingSubTab;
+  packagingTriggerNonce?: number;
+  onPackagingSubTabChange?: (tab: PackagingSubTab) => void;
+  onOpenPackagingSubTab?: (tab: PackagingSubTab) => void;
+  governanceSubTab?: GovernanceSubTab;
+  governanceTriggerNonce?: number;
+  onGovernanceSubTabChange?: (tab: GovernanceSubTab) => void;
+  onOpenGovernanceSubTab?: (tab: GovernanceSubTab) => void;
 }
 
 export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({ 
@@ -159,10 +121,37 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   pendingAction,
   onOpenGeminiStudio,
   onOpenAuthoringSuite,
+  onOpenSettings,
   isFocusMode: propIsFocusMode,
   onToggleFocusMode,
   onAdminLogout,
-  onUserChanged
+  onUserChanged,
+  overviewSubTab: propOverviewSubTab,
+  overviewTriggerNonce: propOverviewTriggerNonce,
+  onOverviewSubTabChange,
+  onOpenOverviewSubTab,
+  questionsView: propQuestionsView,
+  onQuestionsViewChange,
+  onOpenQuestionsView,
+  questionsQualitySubTab: propQuestionsQualitySubTab,
+  questionsQualityNonce: propQuestionsQualityNonce,
+  onQuestionsQualityChange,
+  onOpenQuestionsQuality,
+  aiStudioSubTab: propAiStudioSubTab,
+  aiStudioTriggerNonce: propAiStudioTriggerNonce,
+  onAiStudioSubTabChange,
+  onOpenAiStudioSubTab,
+  geminiToolTab: propGeminiToolTab,
+  geminiToolTriggerNonce: propGeminiToolTriggerNonce,
+  onGeminiToolTabChange,
+  packagingSubTab: propPackagingSubTab,
+  packagingTriggerNonce: propPackagingTriggerNonce,
+  onPackagingSubTabChange,
+  onOpenPackagingSubTab,
+  governanceSubTab: propGovernanceSubTab,
+  governanceTriggerNonce: propGovernanceTriggerNonce,
+  onGovernanceSubTabChange,
+  onOpenGovernanceSubTab
 }) => {
   const [internalIsFocusMode, setInternalIsFocusMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -178,6 +167,18 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     setInternalActiveTab(tab);
     onTabChange?.(tab);
   }, [onTabChange]);
+
+  // Cache visited tabs so switching between workspaces preserves unsaved form & AI session state
+  const [visitedTabs, setVisitedTabs] = useState<Set<MainTab>>(() => new Set([activeTab]));
+
+  useEffect(() => {
+    setVisitedTabs((prev) => {
+      if (prev.has(activeTab)) return prev;
+      const next = new Set(prev);
+      next.add(activeTab);
+      return next;
+    });
+  }, [activeTab]);
 
   const [questions, setQuestions] = useState<QuestionItem[]>(() => questionBankManager.getQuestions());
   const [stats, setStats] = useState(() => questionBankManager.getMatrixStats());
@@ -199,9 +200,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<string>('NEWEST');
   
-  // Ensure QUESTIONS view is active when Focus Mode is turned ON if user is on overview/legal tabs
+  // Ensure QUESTIONS view is active when Focus Mode is turned ON if user is on overview or governance tabs
   useEffect(() => {
-    if (isFocusMode && (activeTab === 'OVERVIEW' || activeTab === 'MATRIX' || activeTab === 'LEGAL_DOCS' || activeTab === 'EXCEL_HUB')) {
+    if (isFocusMode && (activeTab === 'OVERVIEW' || activeTab === 'GOVERNANCE')) {
       setActiveTab('QUESTIONS');
     }
   }, [isFocusMode, activeTab, setActiveTab]);
@@ -252,27 +253,24 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   };
 
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [showOverviewHeaderInQuestions, setShowOverviewHeaderInQuestions] = useState<boolean>(false);
 
-  // Modals
-  const [showAddQuestionModal, setShowAddQuestionModal] = useState<boolean>(false);
-  const [editorInitialRound, setEditorInitialRound] = useState<BtiRoundGroupKey | undefined>(undefined);
-  const [editorInitialDomain, setEditorInitialDomain] = useState<string | undefined>(undefined);
-  const [showBulkImportModal, setShowBulkImportModal] = useState<boolean>(false);
-  const [showBulkGeneratorModal, setShowBulkGeneratorModal] = useState<boolean>(false);
+  // Unified Manual-First Authoring Context & Hub Modals
+  const [authoringQuestion, setAuthoringQuestion] = useState<QuestionItem | null>(null);
+  const [authoringInitialRound, setAuthoringInitialRound] = useState<BtiRoundGroupKey | undefined>(undefined);
+  const [authoringInitialDomain, setAuthoringInitialDomain] = useState<string | undefined>(undefined);
+  const [authoringInitialLevel, setAuthoringInitialLevel] = useState<CognitiveLevel | undefined>(undefined);
+  const [authoringDefaultTab, setAuthoringDefaultTab] = useState<QuestionEditorTab>('MATRIX');
+  const [authoringSessionNonce, setAuthoringSessionNonce] = useState<number>(0);
+  const [authoringReturnTab, setAuthoringReturnTab] = useState<{
+    mainTab: MainTab;
+    questionsView?: QuestionsWorkspaceView;
+    overviewSubTab?: OverviewSubTab;
+    label: string;
+  } | null>(null);
+  const [importHubTab, setImportHubTab] = useState<ImportHubTab | null>(null);
+  const [publishHubTab, setPublishHubTab] = useState<PublishExportTab | null>(null);
   const [showSimulatorModal, setShowSimulatorModal] = useState<boolean>(false);
   const [showCertificateModal, setShowCertificateModal] = useState<boolean>(false);
-  const [showVariantModal, setShowVariantModal] = useState<boolean>(false);
-  const [selectedVariantQuestion, setSelectedVariantQuestion] = useState<QuestionItem | null>(null);
-  const [showPsychometricModal, setShowPsychometricModal] = useState<boolean>(false);
-  const [selectedPsychometricQuestion, setSelectedPsychometricQuestion] = useState<QuestionItem | null>(null);
-  const [showVoiceReaderModal, setShowVoiceReaderModal] = useState<boolean>(false);
-  const [selectedVoiceQuestion, setSelectedVoiceQuestion] = useState<QuestionItem | null>(null);
-  const [showApprovalModal, setShowApprovalModal] = useState<boolean>(false);
-  const [selectedApprovalQuestion, setSelectedApprovalQuestion] = useState<QuestionItem | null>(null);
-  const [showGooglePickerModal, setShowGooglePickerModal] = useState<boolean>(false);
-  const [selectedDriveFile, setSelectedDriveFile] = useState<PickedDriveFile | null>(null);
-  const [isDrivePickerLoading, setIsDrivePickerLoading] = useState<boolean>(false);
 
   // IndexedDB Auto-Saved Draft detection for easy resume after page refresh or navigation
   const [unsavedIndexedDbDraft, setUnsavedIndexedDbDraft] = useState<QuestionDraft | null>(null);
@@ -306,138 +304,238 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     };
   }, []);
 
-  // Pre-load Google Picker client library on dashboard mount
-  useEffect(() => {
-    loadPickerApi().catch((err) => {
-      console.warn('Google Picker API preload note:', err);
-    });
-  }, []);
-
-  const handleImportFromDrive = async () => {
+  const openImportHub = React.useCallback((tab: ImportHubTab = 'EXCEL_TEXT') => {
     vibrateTap();
     soundFx.playClick();
-    setIsDrivePickerLoading(true);
-    try {
-      // Trigger the Google Picker interface directly
-      const files = await googlePickerService.openPicker({
-        viewId: 'ALL',
-        title: 'Import from Drive — Chọn tệp từ Google Drive',
-        multiselect: false
-      });
+    setImportHubTab(tab);
+  }, []);
 
-      if (files && files.length > 0) {
-        const file = files[0];
-        // Explicitly log the selected file metadata to the console for further processing
-        console.log('Selected file metadata:', file);
-        console.log('[Import from Drive] Selected file metadata:', {
-          id: file.id,
-          name: file.name,
-          mimeType: file.mimeType,
-          url: file.url,
-          embedUrl: file.embedUrl,
-          iconUrl: file.iconUrl,
-          sizeBytes: file.sizeBytes,
-          lastEditedUtc: file.lastEditedUtc,
-          description: file.description
-        });
+  const openPublishHub = React.useCallback((tab: PublishExportTab = 'PRINT_A4') => {
+    vibrateTap();
+    soundFx.playClick();
+    setPublishHubTab(tab);
+  }, []);
 
-        // Also fetch full Drive file metadata and log it
-        try {
-          const fullMetadata = await googlePickerService.getFileMetadata(file.id);
-          console.log('[Import from Drive] Full Drive API metadata:', fullMetadata);
-        } catch (metaErr) {
-          console.log('[Import from Drive] Metadata note:', metaErr);
-        }
-
-        setSelectedDriveFile(file);
-        soundFx.playSuccess();
-        vibrateSuccess();
-
-        // Process file metadata with driveImportProcessorService (parsing file IDs and mime types to trigger actions)
-        const processResult = await driveImportProcessorService.handlePickerMetadata(file, false);
-        console.log('[DriveImportProcessor] Result:', processResult);
-
-        if (processResult.actionTriggered === 'SCAN_DOCUMENT_AI') {
-          addToast(
-            'Chuyển tiếp đến Gemini AI Scanner',
-            `Tệp "${file.name}" thuộc định dạng ảnh/PDF. Đang mở bộ quét tài liệu AI.`,
-            'info'
-          );
-          setShowGeminiScannerModal(true);
-        } else if (processResult.importedQuestions.length > 0) {
-          addToast(
-            'Bóc tách câu hỏi thành công',
-            `Đã nhận diện ${processResult.importedQuestions.length} câu hỏi (${processResult.fileMetadata.actionLabel}).`,
-            'success'
-          );
-          setShowBulkImportModal(true);
-        } else {
-          addToast(
-            'Import từ Google Drive',
-            `Đã nhận tệp "${file.name}" [${processResult.fileMetadata.fileType}]. Metadata đã được ghi vào console.`,
-            'success'
-          );
-
-          // If it's a spreadsheet, doc or table, open bulk import modal
-          if (
-            file.mimeType.includes('spreadsheet') ||
-            file.mimeType.includes('document') ||
-            file.name.endsWith('.xlsx') ||
-            file.name.endsWith('.xls') ||
-            file.name.endsWith('.csv') ||
-            file.name.endsWith('.json') ||
-            file.name.endsWith('.txt')
-          ) {
-            setShowBulkImportModal(true);
-          }
-        }
-      }
-    } catch (err: any) {
-      console.error('Failed to trigger Google Picker interface:', err);
-      // Fallback to opening the modal if popup was blocked or direct call threw
-      setShowGooglePickerModal(true);
-    } finally {
-      setIsDrivePickerLoading(false);
-    }
-  };
-  const [showGeminiScannerModal, setShowGeminiScannerModal] = useState<boolean>(false);
   const [showBulkCategoryModal, setShowBulkCategoryModal] = useState<boolean>(false);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState<boolean>(false);
-  const [showPrintPreviewModal, setShowPrintPreviewModal] = useState<boolean>(false);
-  const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showBtiMatrixQuickPopup, setShowBtiMatrixQuickPopup] = useState<boolean>(false);
-  const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
   const [historyQuestion, setHistoryQuestion] = useState<QuestionItem | null>(null);
   const [previewQuestion, setPreviewQuestion] = useState<QuestionItem | null>(null);
   const [quickReviewQuestion, setQuickReviewQuestion] = useState<QuestionItem | null>(null);
   const [showQualityReviewModal, setShowQualityReviewModal] = useState<boolean>(false);
   const [selectedQualityReviewQuestion, setSelectedQualityReviewQuestion] = useState<QuestionItem | null>(null);
+
+  const openQuestionHub = React.useCallback((question: QuestionItem, tab: QuestionDetailHubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    setPreviewQuestion(tab === 'PREVIEW' ? question : null);
+    setQuickReviewQuestion(tab === 'REVIEW' ? question : null);
+    setHistoryQuestion(tab === 'HISTORY' ? question : null);
+    if (tab === 'AI_AUDIT') {
+      setSelectedQualityReviewQuestion(question);
+      setShowQualityReviewModal(true);
+    } else {
+      setShowQualityReviewModal(false);
+      setSelectedQualityReviewQuestion(null);
+    }
+  }, []);
   const [showInteractiveQuizModal, setShowInteractiveQuizModal] = useState<boolean>(false);
   const [interactiveQuizQuestions, setInteractiveQuizQuestions] = useState<QuestionItem[]>([]);
   const [smartTaggingTargetQuestion, setSmartTaggingTargetQuestion] = useState<QuestionItem | null>(null);
   const [smartTaggingSelectedQuestions, setSmartTaggingSelectedQuestions] = useState<QuestionItem[]>([]);
   const [autopilotPrefillPrompt, setAutopilotPrefillPrompt] = useState<string | null>(null);
-  const [operationsSuiteDefaultTab, setOperationsSuiteDefaultTab] = useState<BankOperationsTabKey>('LIFECYCLE');
-  const [managementSection, setManagementSection] = useState<ManagementSectionKey>('CATEGORIES');
-  const [managementTriggerNonce, setManagementTriggerNonce] = useState<number>(0);
 
-  const openManagementSection = React.useCallback((section: ManagementSectionKey) => {
+  const [internalOverviewSubTab, setInternalOverviewSubTab] = useState<OverviewSubTab>('SUMMARY');
+  const [internalOverviewTriggerNonce, setInternalOverviewTriggerNonce] = useState<number>(0);
+  const [internalQuestionsView, setInternalQuestionsView] = useState<QuestionsWorkspaceView>('REPOSITORY');
+  const [internalQuestionsQualitySubTab, setInternalQuestionsQualitySubTab] =
+    useState<QuestionsQualitySubTab>('DUPLICATES');
+  const [internalQuestionsQualityNonce, setInternalQuestionsQualityNonce] = useState<number>(0);
+  const [internalAiStudioTab, setInternalAiStudioTab] = useState<AiStudioSubTab>('GENERATOR');
+  const [internalAiStudioTriggerNonce, setInternalAiStudioTriggerNonce] = useState<number>(0);
+  const [internalGeminiToolTab, setInternalGeminiToolTab] = useState<GeminiStudioTabKey>('CHAT');
+  const [internalGeminiToolTriggerNonce, setInternalGeminiToolTriggerNonce] = useState<number>(0);
+  const [internalPackagingTab, setInternalPackagingTab] = useState<PackagingSubTab>('EXAM_GENERATOR');
+  const [internalPackagingTriggerNonce, setInternalPackagingTriggerNonce] = useState<number>(0);
+  const [internalGovernanceTab, setInternalGovernanceTab] = useState<GovernanceSubTab>('CATEGORIES');
+  const [internalGovernanceTriggerNonce, setInternalGovernanceTriggerNonce] = useState<number>(0);
+
+  const overviewSubTab = propOverviewSubTab ?? internalOverviewSubTab;
+  const overviewTriggerNonce = propOverviewTriggerNonce ?? internalOverviewTriggerNonce;
+  const questionsView = propQuestionsView ?? internalQuestionsView;
+  const questionsQualitySubTab = propQuestionsQualitySubTab ?? internalQuestionsQualitySubTab;
+  const questionsQualityNonce = propQuestionsQualityNonce ?? internalQuestionsQualityNonce;
+  const aiStudioMode = propAiStudioSubTab ?? internalAiStudioTab;
+  const aiStudioTriggerNonce = propAiStudioTriggerNonce ?? internalAiStudioTriggerNonce;
+  const geminiToolTab = propGeminiToolTab ?? internalGeminiToolTab;
+  const geminiToolTriggerNonce = propGeminiToolTriggerNonce ?? internalGeminiToolTriggerNonce;
+  const packagingTab = propPackagingSubTab ?? internalPackagingTab;
+  const packagingTriggerNonce = propPackagingTriggerNonce ?? internalPackagingTriggerNonce;
+  const governanceTab = propGovernanceSubTab ?? internalGovernanceTab;
+  const governanceTriggerNonce = propGovernanceTriggerNonce ?? internalGovernanceTriggerNonce;
+
+  const openShortcutsSettings = React.useCallback(() => {
     vibrateTap();
     soundFx.playClick();
-    setManagementSection(section);
-    setManagementTriggerNonce((prev) => prev + 1);
-    setActiveTab('MANAGEMENT');
-  }, [setActiveTab]);
+    if (onOpenSettings) {
+      onOpenSettings('SYSTEM');
+    } else {
+      window.dispatchEvent(new CustomEvent('bti-open-settings', { detail: { tab: 'SYSTEM' } }));
+    }
+  }, [onOpenSettings]);
 
-  const handleOpenOperationsSuite = (tab: BankOperationsTabKey = 'LIFECYCLE') => {
+  const setQuestionsView = React.useCallback((view: QuestionsWorkspaceView) => {
+    setInternalQuestionsView(view);
+    onQuestionsViewChange?.(view);
+  }, [onQuestionsViewChange]);
+
+  const openQuestionsView = React.useCallback((view: QuestionsWorkspaceView) => {
     vibrateTap();
     soundFx.playClick();
-    setOperationsSuiteDefaultTab(tab);
-    setActiveTab('OPERATIONS');
-  };
+    if (onOpenQuestionsView) {
+      onOpenQuestionsView(view);
+    } else {
+      setQuestionsView(view);
+      setActiveTab('QUESTIONS');
+    }
+  }, [onOpenQuestionsView, setQuestionsView, setActiveTab]);
 
-  // Hero Command Bar Dropdowns State
-  const [activeHeaderMenu, setActiveHeaderMenu] = useState<'import' | 'export' | 'ai' | 'more' | null>(null);
+  const openQuestionsQuality = React.useCallback((sub: QuestionsQualitySubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    if (onOpenQuestionsQuality) {
+      onOpenQuestionsQuality(sub);
+    } else {
+      setInternalQuestionsQualitySubTab(sub);
+      onQuestionsQualityChange?.(sub);
+      setInternalQuestionsQualityNonce((prev) => prev + 1);
+      setQuestionsView('QUALITY');
+      setActiveTab('QUESTIONS');
+    }
+  }, [onOpenQuestionsQuality, onQuestionsQualityChange, setQuestionsView, setActiveTab]);
+
+  const openOverviewSubTab = React.useCallback((tab: OverviewSubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    if (onOpenOverviewSubTab) {
+      onOpenOverviewSubTab(tab);
+    } else {
+      setInternalOverviewSubTab(tab);
+      onOverviewSubTabChange?.(tab);
+      setInternalOverviewTriggerNonce((prev) => prev + 1);
+      setActiveTab('OVERVIEW');
+    }
+  }, [onOpenOverviewSubTab, onOverviewSubTabChange, setActiveTab]);
+
+  const openAnalyticsSubTab = React.useCallback((tab: AnalyticsSubTab) => {
+    openOverviewSubTab(tab);
+  }, [openOverviewSubTab]);
+
+  const openAiStudioSubTab = React.useCallback((tab: AiStudioSubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    if (onOpenAiStudioSubTab) {
+      onOpenAiStudioSubTab(tab);
+    } else {
+      setInternalAiStudioTab(tab);
+      setInternalAiStudioTriggerNonce((prev) => prev + 1);
+      setActiveTab('AI_STUDIO');
+    }
+  }, [onOpenAiStudioSubTab, setActiveTab]);
+
+  const openPackagingSubTab = React.useCallback((tab: PackagingSubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    if (onOpenPackagingSubTab) {
+      onOpenPackagingSubTab(tab);
+    } else {
+      setInternalPackagingTab(tab);
+      onPackagingSubTabChange?.(tab);
+      setInternalPackagingTriggerNonce((prev) => prev + 1);
+      setActiveTab('PACKAGING');
+    }
+  }, [onOpenPackagingSubTab, onPackagingSubTabChange, setActiveTab]);
+
+  const openGovernanceSubTab = React.useCallback((tab: GovernanceSubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    if (onOpenGovernanceSubTab) {
+      onOpenGovernanceSubTab(tab);
+    } else {
+      setInternalGovernanceTab(tab);
+      onGovernanceSubTabChange?.(tab);
+      setInternalGovernanceTriggerNonce((prev) => prev + 1);
+      setActiveTab('GOVERNANCE');
+    }
+  }, [onOpenGovernanceSubTab, onGovernanceSubTabChange, setActiveTab]);
+
+  const openManualAuthoring = React.useCallback((options?: {
+    question?: QuestionItem | null;
+    initialRound?: BtiRoundGroupKey;
+    initialDomain?: string;
+    initialLevel?: CognitiveLevel;
+    defaultTab?: QuestionEditorTab;
+    rememberReturn?: boolean;
+  }) => {
+    vibrateTap();
+    soundFx.playClick();
+
+    const shouldRemember = options?.rememberReturn !== false && activeTab !== 'AI_STUDIO';
+    if (shouldRemember) {
+      const label =
+        activeTab === 'QUESTIONS'
+          ? questionsView === 'MODERATION'
+            ? 'Hàng Chờ Kiểm Duyệt'
+            : questionsView === 'QUALITY'
+              ? 'Soát Chất Lượng'
+              : 'Kho Câu Hỏi'
+          : MAIN_TAB_LABELS[activeTab];
+      setAuthoringReturnTab({
+        mainTab: activeTab,
+        questionsView: activeTab === 'QUESTIONS' ? questionsView : undefined,
+        overviewSubTab: activeTab === 'OVERVIEW' ? overviewSubTab : undefined,
+        label
+      });
+    } else if (activeTab === 'AI_STUDIO') {
+      setAuthoringReturnTab(null);
+    }
+
+    setAuthoringQuestion(options?.question ?? null);
+    setAuthoringInitialRound(options?.initialRound);
+    setAuthoringInitialDomain(options?.initialDomain);
+    setAuthoringInitialLevel(options?.initialLevel);
+    setAuthoringDefaultTab(options?.defaultTab ?? (options?.question ? 'CONTENT' : 'MATRIX'));
+    setAuthoringSessionNonce((prev) => prev + 1);
+
+    if (onOpenAiStudioSubTab) {
+      onOpenAiStudioSubTab('GENERATOR');
+    } else {
+      setInternalAiStudioTab('GENERATOR');
+      setInternalAiStudioTriggerNonce((prev) => prev + 1);
+      setActiveTab('AI_STUDIO');
+    }
+  }, [activeTab, questionsView, overviewSubTab, onOpenAiStudioSubTab, setActiveTab]);
+
+  const handleCancelAuthoringReturn = React.useCallback(() => {
+    if (authoringReturnTab) {
+      const target = authoringReturnTab;
+      setAuthoringReturnTab(null);
+      setAuthoringQuestion(null);
+      if (target.mainTab === 'QUESTIONS' && target.questionsView) {
+        openQuestionsView(target.questionsView);
+      } else if (target.mainTab === 'OVERVIEW' && target.overviewSubTab) {
+        openOverviewSubTab(target.overviewSubTab);
+      } else {
+        setActiveTab(target.mainTab);
+      }
+    } else {
+      setAuthoringQuestion(null);
+      openQuestionsView('REPOSITORY');
+    }
+  }, [authoringReturnTab, openQuestionsView, openOverviewSubTab, setActiveTab]);
+
+  // Hero Command Bar Overflow Menu State
+  const [activeHeaderMenu, setActiveHeaderMenu] = useState<'ai' | null>(null);
   const headerMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -463,9 +561,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     });
     return () => unsubscribe();
   }, []);
-
-  // Selected item for detail inspection
-  const [selectedQuestion, setSelectedQuestion] = useState<QuestionItem | null>(null);
 
   // Batch actions & selection mode
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -600,44 +695,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     if (nameLower.includes('về đích') || nameLower.includes('ve dich')) return 'VE_DICH';
     
     return 'KHOI_DONG';
-  };
-
-  // Count questions by 4 competition rounds (Khởi động, VCNV, Tăng tốc, Về đích)
-  const roundCounts = useMemo(() => {
-    type RoundStats = { total: number; approved: number; pending: number; draft: number };
-    const counts: Record<'KHOI_DONG' | 'VCNV' | 'TANG_TOC' | 'VE_DICH', RoundStats> = {
-      KHOI_DONG: { total: 0, approved: 0, pending: 0, draft: 0 },
-      VCNV: { total: 0, approved: 0, pending: 0, draft: 0 },
-      TANG_TOC: { total: 0, approved: 0, pending: 0, draft: 0 },
-      VE_DICH: { total: 0, approved: 0, pending: 0, draft: 0 },
-    };
-    questions.forEach(q => {
-      const grp = getQuestionRoundGroup(q);
-      const st = q.approval_status || 'APPROVED';
-      if (grp === 'KHOI_DONG' || grp === 'VCNV' || grp === 'TANG_TOC' || grp === 'VE_DICH') {
-        counts[grp].total++;
-        if (st === 'APPROVED') counts[grp].approved++;
-        else if (st === 'PENDING_REVIEW') counts[grp].pending++;
-        else counts[grp].draft++;
-      }
-    });
-    return counts;
-  }, [questions]);
-
-  const totalGameshowQuestions = 
-    roundCounts.KHOI_DONG.total + roundCounts.VCNV.total + roundCounts.TANG_TOC.total + roundCounts.VE_DICH.total;
-
-  const handleRoundCardClick = (groupKey: 'KHOI_DONG' | 'VCNV' | 'TANG_TOC' | 'VE_DICH') => {
-    vibrateTap();
-    soundFx.playClick();
-    if (filterRoundGroup === groupKey) {
-      setFilterRoundGroup('ALL');
-    } else {
-      setFilterRoundGroup(groupKey);
-      if (activeTab !== 'QUESTIONS') {
-        setActiveTab('QUESTIONS');
-      }
-    }
   };
 
   // Subscribe to changes in manager
@@ -962,7 +1019,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
     const selectedList = questions.filter(q => selectedIds.has(q.id));
     setSmartTaggingSelectedQuestions(selectedList);
     setSmartTaggingTargetQuestion(selectedList[0] || null);
-    openManagementSection('SMART_TAGGING');
+    openGovernanceSubTab('SMART_TAGGING');
   };
 
   const handleConfirmBulkDelete = () => {
@@ -984,9 +1041,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
   };
 
   const handleExportSelected = () => {
-    vibrateTap();
-    soundFx.playClick();
-    setShowExportModal(true);
+    openPublishHub('EXPORT_FILES');
   };
 
   const handlePopulateSampleVcnv = (q: QuestionItem) => {
@@ -1073,60 +1128,59 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
     switch (pendingAction.type) {
       case 'NEW_QUESTION':
-        setSelectedQuestion(null);
-        setShowAddQuestionModal(true);
+        openManualAuthoring();
+        break;
+      case 'MODERATION_VIEW':
+        openQuestionsView('MODERATION');
         break;
       case 'OPERATIONS_SUITE':
-        setOperationsSuiteDefaultTab('LIFECYCLE');
-        setActiveTab('OPERATIONS');
+        if (!onOpenPackagingSubTab) openPackagingSubTab('LIFECYCLE_RESERVE');
         break;
       case 'MANAGEMENT_SUITE':
-        openManagementSection('CATEGORIES');
+      case 'CATEGORIES_MANAGER':
+        if (!onOpenGovernanceSubTab) openGovernanceSubTab('CATEGORIES');
         break;
       case 'USER_ROLES_MANAGER':
-        openManagementSection('USERS_RBAC');
+        if (!onOpenGovernanceSubTab) openGovernanceSubTab('USERS_RBAC');
         break;
       case 'SMART_TAGGING': {
         const target = questions[0] || null;
         setSmartTaggingTargetQuestion(target);
         setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : (target ? [target] : []));
-        openManagementSection('SMART_TAGGING');
+        if (!onOpenGovernanceSubTab) {
+          openGovernanceSubTab('SMART_TAGGING');
+        }
         break;
       }
       case 'DIFFICULTY_ADVISOR':
-        openManagementSection('DIFFICULTY');
+        if (!onOpenOverviewSubTab) openOverviewSubTab('DIFFICULTY');
         break;
       case 'PRINT_A4':
-        setShowPrintPreviewModal(true);
+        setPublishHubTab('PRINT_A4');
         break;
       case 'EXPORT_QUESTIONS':
-        setShowExportModal(true);
+        setPublishHubTab('EXPORT_FILES');
         break;
       case 'BULK_IMPORT':
-        setShowBulkImportModal(true);
+        setImportHubTab('EXCEL_TEXT');
         break;
       case 'EXAM_GENERATOR':
-        openManagementSection('EXAM_GENERATOR');
+        if (!onOpenPackagingSubTab) openPackagingSubTab('EXAM_GENERATOR');
         break;
       case 'DUPLICATE_CHECKER':
-        openManagementSection('DUPLICATES');
+        if (!onOpenQuestionsQuality) openQuestionsQuality('DUPLICATES');
         break;
       case 'TAGS_MANAGER':
-        openManagementSection('TAGS');
-        break;
-      case 'CATEGORIES_MANAGER':
-        openManagementSection('CATEGORIES');
+        if (!onOpenGovernanceSubTab) openGovernanceSubTab('TAGS');
         break;
       case 'SHORTCUTS_MODAL':
-        setShowShortcutsModal(true);
+        openShortcutsSettings();
         break;
       case 'FOCUS_SEARCH':
         if (pendingAction.searchText !== undefined) {
           setSearchQuery(pendingAction.searchText);
         }
-        if (activeTab !== 'QUESTIONS') {
-          setActiveTab('QUESTIONS');
-        }
+        openQuestionsView('REPOSITORY');
         setTimeout(() => {
           searchInputRef.current?.focus();
           searchInputRef.current?.select();
@@ -1135,7 +1189,22 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       default:
         break;
     }
-  }, [pendingAction, activeTab, setActiveTab, openManagementSection, questions, selectedIds]);
+  }, [
+    pendingAction,
+    openQuestionsView,
+    openQuestionsQuality,
+    onOpenQuestionsQuality,
+    openOverviewSubTab,
+    onOpenOverviewSubTab,
+    openPackagingSubTab,
+    onOpenPackagingSubTab,
+    openGovernanceSubTab,
+    onOpenGovernanceSubTab,
+    openShortcutsSettings,
+    openManualAuthoring,
+    questions,
+    selectedIds
+  ]);
 
   // Comprehensive Global Keyboard Shortcuts for Question Bank System
   useEffect(() => {
@@ -1179,26 +1248,23 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
       // If any modal is open, don't intercept typing or editor shortcuts
       const isModalOpen =
-        showAddQuestionModal ||
-        showBulkImportModal ||
+        Boolean(importHubTab) ||
+        Boolean(publishHubTab) ||
         showBulkCategoryModal ||
         showBulkDeleteModal ||
-        showPrintPreviewModal ||
-        showExportModal ||
-        showShortcutsModal ||
         isCompareModalOpen ||
         Boolean(previewQuestion) ||
+        Boolean(quickReviewQuestion) ||
+        (showQualityReviewModal && Boolean(selectedQualityReviewQuestion)) ||
         Boolean(historyQuestion);
 
       if (isModalOpen) return;
 
-      // 2. SHORTCUT: ? / F1 -> Open Shortcuts Help Modal (Ctrl+K opens Command Palette in App shell)
+      // 2. SHORTCUT: ? / F1 -> Open Unified Shortcuts Settings
       if ((!isTyping && e.key === '?') || e.key === 'F1') {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowShortcutsModal(true);
+        openShortcutsSettings();
         return;
       }
 
@@ -1206,11 +1272,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && (e.key === 'n' || e.key === 'N')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setSelectedQuestion(null);
-        setShowAddQuestionModal(true);
-        if (activeTab !== 'QUESTIONS') setActiveTab('QUESTIONS');
+        openManualAuthoring();
         return;
       }
 
@@ -1230,9 +1292,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && (e.key === 'p' || e.key === 'P')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowPrintPreviewModal(true);
+        openPublishHub('PRINT_A4');
         return;
       }
 
@@ -1240,19 +1300,15 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && (e.key === 'e' || e.key === 'E')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowExportModal(true);
+        openPublishHub('EXPORT_FILES');
         return;
       }
 
-      // 6. SHORTCUT: Ctrl + I / Cmd + I -> Bulk Import
+      // 6. SHORTCUT: Ctrl + I / Cmd + I -> Bulk Import Hub
       if (isModifier && (e.key === 'i' || e.key === 'I')) {
         e.preventDefault();
         e.stopPropagation();
-        vibrateTap();
-        soundFx.playClick();
-        setShowBulkImportModal(true);
+        openImportHub('EXCEL_TEXT');
         return;
       }
 
@@ -1260,7 +1316,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && (e.key === 'g' || e.key === 'G')) {
         e.preventDefault();
         e.stopPropagation();
-        openManagementSection('EXAM_GENERATOR');
+        openPackagingSubTab('EXAM_GENERATOR');
         return;
       }
 
@@ -1268,7 +1324,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && e.shiftKey && (e.key === 't' || e.key === 'T')) {
         e.preventDefault();
         e.stopPropagation();
-        openManagementSection('TAGS');
+        openGovernanceSubTab('TAGS');
         return;
       }
 
@@ -1276,7 +1332,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       if (isModifier && e.shiftKey && (e.key === 'm' || e.key === 'M')) {
         e.preventDefault();
         e.stopPropagation();
-        openManagementSection('CATEGORIES');
+        openGovernanceSubTab('CATEGORIES');
         return;
       }
 
@@ -1373,24 +1429,38 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         return;
       }
 
-      // 15. SHORTCUT: Alt + 1-9, 0 -> Switch Main Tabs
+      // 15. SHORTCUT: Alt + 1-8 -> Switch 5 Workspaces & Key Subviews
       if (e.altKey && !isModifier && !e.shiftKey) {
-        if (e.key === '0') {
-          e.preventDefault();
-          vibrateTap();
-          soundFx.playClick();
-          setActiveTab('OPERATIONS');
-          return;
-        }
         const keyNum = parseInt(e.key, 10);
-        if (keyNum >= 1 && keyNum <= 9) {
+        if (keyNum >= 1 && keyNum <= 8) {
           e.preventDefault();
-          vibrateTap();
-          soundFx.playClick();
-          const mainTabs: MainTab[] = ['OVERVIEW', 'QUESTIONS', 'MODERATION', 'MATRIX', 'SCENARIOS', 'LEGAL_DOCS', 'AI_STUDIO', 'EXCEL_HUB', 'AUTOPILOT'];
-          const targetTab = mainTabs[keyNum - 1];
-          if (targetTab) {
-            setActiveTab(targetTab);
+          switch (keyNum) {
+            case 1:
+              openOverviewSubTab('SUMMARY');
+              break;
+            case 2:
+              openQuestionsView('REPOSITORY');
+              break;
+            case 3:
+              openQuestionsView('MODERATION');
+              break;
+            case 4:
+              openOverviewSubTab('MATRIX');
+              break;
+            case 5:
+              openAiStudioSubTab('GENERATOR');
+              break;
+            case 6:
+              openPackagingSubTab('EXAM_GENERATOR');
+              break;
+            case 7:
+              openGovernanceSubTab('CATEGORIES');
+              break;
+            case 8:
+              openGovernanceSubTab('LEGAL_DOCS');
+              break;
+            default:
+              break;
           }
         }
       }
@@ -1401,27 +1471,23 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [
-    showAddQuestionModal, showBulkImportModal,
+    importHubTab, publishHubTab,
     showBulkCategoryModal, showBulkDeleteModal,
-    showPrintPreviewModal, showExportModal, showShortcutsModal,
-    isCompareModalOpen, previewQuestion, historyQuestion, activeTab, selectedIds,
-    filteredQuestions, openManagementSection
+    isCompareModalOpen,
+    previewQuestion, quickReviewQuestion,
+    showQualityReviewModal, selectedQualityReviewQuestion, historyQuestion,
+    activeTab, selectedIds, filteredQuestions,
+    openOverviewSubTab, openQuestionsView, openQuestionsQuality,
+    openAiStudioSubTab, openPackagingSubTab, openGovernanceSubTab,
+    openShortcutsSettings, openManualAuthoring, openImportHub, openPublishHub, isFocusMode, onToggleFocusMode, setActiveTab
   ]);
 
   const tabDescriptions: Record<MainTab, string> = {
-    OVERVIEW: 'Cơ cấu ngân hàng đề theo Thông tư 02/2025/TT-BGDĐT, Nghị định 13/2023/NĐ-CP & 4 vòng thi BTI 2026.',
-    QUESTIONS: 'Tìm kiếm toàn văn, lọc ma trận năng lực số, chỉnh sửa và thẩm định kho câu hỏi.',
-    MODERATION: 'Hàng đợi kiểm duyệt, đối soát nội dung và phê duyệt phát hành.',
-    AI_STUDIO: 'Soạn thảo và chuẩn hóa câu hỏi tự động cùng Gemini AI Studio.',
-    AUTOPILOT: 'Soạn câu hỏi trọn gói 1-Click, phân tích phương án nhiễu, đối soát pháp lý TT 02/2025 & NĐ 13/2023 và biến thể song song.',
-    OPERATIONS: 'Trung tâm 7 nghiệp vụ khảo thí: vòng đời, khoảng trống ma trận, CTT, song sinh 1:1, niêm phong SHA-256 và Word Studio.',
-    MANAGEMENT: 'Không gian quản lý danh mục, nhãn tri thức, gắn thẻ AI, phát hiện trùng lặp, chuẩn hóa độ khó, tạo đề thử và phân quyền RBAC.',
-    EXCEL_HUB: 'Tải mẫu chuẩn và nhập/xuất dữ liệu câu hỏi từ bảng tính Excel.',
-    SCENARIOS: 'Biên tập kịch bản tình huống phân nhánh thực tế.',
-    LEGAL_DOCS: 'Tra cứu căn cứ pháp lý TT 02/2025/TT-BGDĐT và NĐ 13/2023/NĐ-CP.',
-    MATRIX: 'Ma trận độ phủ 6 miền năng lực số × 4 bậc nhận thức.',
-    STATS: 'Phân tích phân bố câu hỏi, độ khó và tiến độ kiểm duyệt.',
-    PRACTICE: 'Trải nghiệm thi thử mô phỏng tính giờ theo chuẩn BTI 2026.'
+    OVERVIEW: 'Cơ cấu ngân hàng đề, ma trận 6 miền × 4 bậc nhận thức, thống kê và cố vấn độ khó BTI 2026.',
+    QUESTIONS: 'Tìm kiếm toàn văn, lọc ma trận, kiểm duyệt phát hành và soát chất lượng đề thi.',
+    AI_STUDIO: 'Soạn thảo thủ công chuẩn BTI (ưu tiên), ngăn Trợ lý AI, AutoPilot 1-Click, kịch bản và nhập Excel.',
+    PACKAGING: 'Tạo bộ đề ma trận, xuất Word/PDF/In A4, niêm phong SHA-256, cách ly dự phòng và thi thử.',
+    GOVERNANCE: 'Quản trị danh mục, thẻ tri thức, gắn thẻ AI, phân quyền RBAC và thư viện pháp lý.'
   };
 
   return (
@@ -1440,12 +1506,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setSelectedQuestion(null);
-                setShowAddQuestionModal(true);
-              }}
+              onClick={() => openManualAuthoring()}
               className="fluent-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
               title="Thêm Câu Hỏi Mới (Ctrl + N)"
             >
@@ -1496,212 +1557,8 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             </p>
           </div>
 
-          {/* Contextual Action Toolbar */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0 relative" ref={headerMenuRef}>
-            {/* Nhập Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  setActiveHeaderMenu(prev => prev === 'import' ? null : 'import');
-                }}
-                className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
-                  activeHeaderMenu === 'import' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
-                }`}
-                title="Nhập câu hỏi từ Excel, Google Drive hoặc Quét AI"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Nhập</span>
-                <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${activeHeaderMenu === 'import' ? 'rotate-180' : ''}`} />
-              </button>
-
-              {activeHeaderMenu === 'import' && (
-                <div className="absolute right-0 mt-1.5 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/8">
-                  <div className="py-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        setShowBulkGeneratorModal(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <Zap className="w-4 h-4 text-sky-400 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold">Sinh Hàng Loạt AI</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Tạo nhiều câu theo chủ đề BTI</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        setShowBulkImportModal(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold">Nhập Excel / Văn bản</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Dán từ Excel, Word hoặc tệp thô</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        setShowGeminiScannerModal(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <Camera className="w-4 h-4 text-amber-300 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold">Quét Đề AI (Ảnh / PDF)</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Nhận diện và chuẩn hóa câu hỏi</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        setActiveHeaderMenu(null);
-                        handleImportFromDrive();
-                      }}
-                      disabled={isDrivePickerLoading}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer disabled:opacity-50"
-                    >
-                      <HardDrive className={`w-4 h-4 text-cyan-400 shrink-0 ${isDrivePickerLoading ? 'animate-spin' : ''}`} />
-                      <div className="min-w-0">
-                        <div className="font-semibold">Nhập từ Google Drive</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75 truncate">Chọn tệp Doc/Sheet trực tiếp</div>
-                      </div>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Xuất Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  setActiveHeaderMenu(prev => prev === 'export' ? null : 'export');
-                }}
-                className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
-                  activeHeaderMenu === 'export' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
-                }`}
-                title="Xuất Ngân Hàng Câu Hỏi hoặc In A4"
-              >
-                <Download className="w-3.5 h-3.5 text-sky-400" />
-                <span>Xuất &amp; In</span>
-                <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${activeHeaderMenu === 'export' ? 'rotate-180' : ''}`} />
-              </button>
-
-              {activeHeaderMenu === 'export' && (
-                <div className="absolute right-0 mt-1.5 w-56 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveHeaderMenu(null);
-                      setShowExportModal(true);
-                    }}
-                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                  >
-                    <Download className="w-4 h-4 text-sky-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">Xuất Đề (PDF / JSON)</div>
-                      <div className="text-[11px] text-[#B6A6D8]/75">Tùy chọn định dạng &amp; chia sẻ</div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      soundFx.playClick();
-                      setActiveHeaderMenu(null);
-                      setShowPrintPreviewModal(true);
-                    }}
-                    className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                  >
-                    <Printer className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div className="font-semibold">In &amp; Xem Trước A4</div>
-                      <div className="text-[11px] text-[#B6A6D8]/75">Chuẩn A4 khảo thí chính thức</div>
-                    </div>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* 7 Nghiệp Vụ Khảo Thí */}
-            <button
-              type="button"
-              onClick={() => handleOpenOperationsSuite('LIFECYCLE')}
-              className={`fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
-                activeTab === 'OPERATIONS' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/70 text-white' : ''
-              }`}
-              title="Trung Tâm 7 Nghiệp Vụ Khảo Thí & Vận Hành NHCH (Alt+0)"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-              <span>Nghiệp Vụ Khảo Thí</span>
-              <span className="font-mono tabular-nums text-[11px] text-cyan-300/90">7</span>
-            </button>
-
-            {/* Thử Nghiệm Quiz */}
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                const selectedList = selectedIds.size > 0
-                  ? questions.filter(q => selectedIds.has(q.id))
-                  : filteredQuestions.length > 0 ? filteredQuestions : questions;
-                setInteractiveQuizQuestions(selectedList);
-                setShowInteractiveQuizModal(true);
-              }}
-              className="fluent-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px]"
-              title="Mô phỏng thi thử tương tác"
-            >
-              <PlayCircle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span className="hidden sm:inline">Thử Nghiệm</span>
-              <span className="font-mono tabular-nums text-[11px] text-amber-300/90">
-                {selectedIds.size > 0 ? selectedIds.size : filteredQuestions.length}
-              </span>
-            </button>
-
-            {/* AutoPilot Soạn Đề */}
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setActiveTab('AUTOPILOT');
-              }}
-              className={`fluent-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
-                activeTab === 'AUTOPILOT' ? 'ring-2 ring-white/40' : ''
-              }`}
-              title="AutoPilot Soạn Đề Toàn Diện 1-Click (Alt+9)"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#190839] shrink-0" />
-              <span>AutoPilot Soạn Đề</span>
-            </button>
-
-            {/* AI & Tiện Ích Overflow Dropdown */}
+          {/* Streamlined Contextual Utilities Menu (No duplicate CTAs or tab shortcuts) */}
+          <div className="flex items-center gap-2 shrink-0 relative" ref={headerMenuRef}>
             <div className="relative">
               <button
                 type="button"
@@ -1709,148 +1566,51 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                   vibrateTap();
                   setActiveHeaderMenu(prev => prev === 'ai' ? null : 'ai');
                 }}
-                className={`fluent-btn-secondary px-2.5 py-1.5 text-xs flex items-center gap-1 cursor-pointer rounded-[4px] ${
+                className={`fluent-btn-secondary px-2.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer rounded-[4px] ${
                   activeHeaderMenu === 'ai' ? 'border-[#F7CAC9]/60 bg-[#3E1D74]/60 text-white' : ''
                 }`}
-                title="Công cụ AI & Tiện ích quản trị"
+                title="Tiện ích nhanh & Công cụ bổ trợ"
+                aria-label="Tiện ích nhanh và công cụ bổ trợ"
+                aria-expanded={activeHeaderMenu === 'ai'}
               >
                 <MoreHorizontal className="w-4 h-4" />
+                <span className="hidden sm:inline text-[#E2DBEC]">Tiện ích</span>
               </button>
 
               {activeHeaderMenu === 'ai' && (
-                <div className="absolute right-0 mt-1.5 w-72 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/8 max-h-[75vh] overflow-y-auto custom-scrollbar">
+                <div className="absolute right-0 mt-1.5 w-64 py-1.5 bg-[#170933]/98 backdrop-blur-2xl border border-[#F7CAC9]/25 rounded-[6px] shadow-2xl shadow-black/80 z-[110] animate-fadeIn text-xs divide-y divide-white/8">
                   <div className="py-1">
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
-                      Công cụ AI &amp; Thẩm định
+                      Nhập nhanh từ nguồn ngoài
                     </div>
                     <button
                       type="button"
                       onClick={() => {
                         setActiveHeaderMenu(null);
-                        openManagementSection('EXAM_GENERATOR');
+                        openImportHub('SCANNER');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
-                      <Dices className="w-4 h-4 text-amber-300 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Tạo Đề Thi Thử AI</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Cân bằng ma trận độ khó BTI</div>
-                      </div>
+                      <Camera className="w-4 h-4 text-amber-300 shrink-0" />
+                      <span>Quét Ảnh / PDF Đề Thi (OCR)</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
                         setActiveHeaderMenu(null);
-                        openManagementSection('DUPLICATES');
+                        openImportHub('DRIVE');
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
-                      <ShieldAlert className="w-4 h-4 text-rose-300 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Kiểm Tra Trùng Lặp AI</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Quét và đối sánh câu hỏi trùng</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveHeaderMenu(null);
-                        const target = filteredQuestions[0] || questions[0];
-                        if (target) {
-                          setSmartTaggingTargetQuestion(target);
-                          setSmartTaggingSelectedQuestions(selectedIds.size > 0 ? questions.filter(q => selectedIds.has(q.id)) : [target]);
-                          openManagementSection('SMART_TAGGING');
-                        } else {
-                          addToast('Thông báo', 'Ngân hàng câu hỏi hiện đang trống.', 'info');
-                        }
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <Tag className="w-4 h-4 text-purple-300 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Gắn Thẻ Thông Minh</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Phân tầng ma trận năng lực số</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        const target = filteredQuestions[0] || questions[0];
-                        if (target) {
-                          setSelectedQualityReviewQuestion(target);
-                          setShowQualityReviewModal(true);
-                        } else {
-                          addToast('Thông báo', 'Vui lòng chọn hoặc thêm câu hỏi để tiến hành thẩm định.', 'info');
-                        }
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <Scale className="w-4 h-4 text-amber-300 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Thẩm Định Pháp Quy</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Đối soát văn bản &amp; tính thời sự</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveHeaderMenu(null);
-                        openManagementSection('DIFFICULTY');
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <TrendingUp className="w-4 h-4 text-amber-300 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Chuẩn Hóa Độ Khó AI</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Gợi ý bậc nhận thức TT 02/2025</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        setShowSimulatorModal(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Giả Lập An Toàn Số</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Mô phỏng tình huống NĐ 13/2023</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        setShowCertificateModal(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <Award className="w-4 h-4 text-amber-400 shrink-0" />
-                      <div>
-                        <div className="font-semibold">Chứng Nhận Năng Lực Số</div>
-                        <div className="text-[11px] text-[#B6A6D8]/75">Cấp chứng chỉ kèm mã QR</div>
-                      </div>
+                      <HardDrive className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <span>Nhập từ Google Drive</span>
                     </button>
                   </div>
 
                   <div className="py-1">
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#B6A6D8]/55">
-                      Quản lý &amp; Điều hướng
+                      Tiện ích tra cứu &amp; Mô phỏng
                     </div>
                     <button
                       type="button"
@@ -1869,25 +1629,15 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        vibrateTap();
+                        soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        openManagementSection('TAGS');
+                        setShowSimulatorModal(true);
                       }}
                       className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
                     >
-                      <Tag className="w-4 h-4 text-purple-400 shrink-0" />
-                      <span>Quản Lý Tags</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveHeaderMenu(null);
-                        openManagementSection('CATEGORIES');
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <FolderPlus className="w-4 h-4 text-sky-400 shrink-0" />
-                      <span>Quản Lý Danh Mục</span>
+                      <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+                      <span>Giả Lập An Toàn Số (NĐ 13/2023)</span>
                     </button>
 
                     <button
@@ -1896,7 +1646,19 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                         vibrateTap();
                         soundFx.playClick();
                         setActiveHeaderMenu(null);
-                        setShowShortcutsModal(true);
+                        setShowCertificateModal(true);
+                      }}
+                      className="w-full px-3 py-2 text-left flex items-center gap-2.5 text-white hover:bg-white/8 transition cursor-pointer"
+                    >
+                      <Award className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>Chứng Nhận Năng Lực Số (QR)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveHeaderMenu(null);
+                        openShortcutsSettings();
                       }}
                       className="w-full px-3 py-2 text-left flex items-center justify-between text-white hover:bg-white/8 transition cursor-pointer"
                     >
@@ -1905,24 +1667,6 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                         <span>Bảng Phím Tắt</span>
                       </span>
                       <kbd className="font-mono text-[10px] text-white/50">?</kbd>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setActiveHeaderMenu(null);
-                        if (onToggleFocusMode) onToggleFocusMode();
-                        else setInternalIsFocusMode(true);
-                      }}
-                      className="w-full px-3 py-2 text-left flex items-center justify-between text-amber-200 hover:bg-white/8 transition cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Maximize2 className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span>Bật Focus Mode</span>
-                      </span>
-                      <kbd className="font-mono text-[10px] text-amber-300/75">Alt+F</kbd>
                     </button>
                   </div>
                 </div>
@@ -1933,7 +1677,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
       )}
 
       {/* Unsaved IndexedDB Draft Resume Alert Banner */}
-      {unsavedIndexedDbDraft && !showAddQuestionModal && (
+      {unsavedIndexedDbDraft && !(activeTab === 'AI_STUDIO' && aiStudioMode === 'GENERATOR') && (
         <div className="p-3.5 rounded-[6px] bg-amber-950/55 border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-[4px] bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0">
@@ -1957,12 +1701,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playCorrect();
-                setSelectedQuestion(null);
-                setShowAddQuestionModal(true);
-              }}
+              onClick={() =>
+                openManualAuthoring({
+                  defaultTab: unsavedIndexedDbDraft.questionText ? 'CONTENT' : 'MATRIX'
+                })
+              }
               className="fluent-btn-primary px-3.5 py-1.5 rounded-[4px] flex items-center gap-1.5 cursor-pointer text-xs"
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#190839]" />
@@ -1987,56 +1730,226 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB 0: OVERVIEW TAB */}
-      {activeTab === 'OVERVIEW' && (
-        <QuestionBankOverviewTab
-          questions={questions}
-          stats={stats}
-          onNavigateTab={(tab) => {
-            vibrateTap();
-            soundFx.playClick();
-            setActiveTab(tab);
-          }}
-          onFilterRound={(r) => {
-            setFilterRoundGroup(r);
-            setActiveTab('QUESTIONS');
-          }}
-          onFilterLevel={(lvl) => {
-            setFilterLevel(lvl);
-            setActiveTab('QUESTIONS');
-          }}
-          onFilterDomain={(dom) => {
-            setFilterDomain(dom);
-            setActiveTab('QUESTIONS');
-          }}
-          onFilterStatus={(st) => {
-            setFilterStatus(st);
-            setActiveTab('QUESTIONS');
-          }}
-          onOpenDifficultyAdvisor={() => openManagementSection('DIFFICULTY')}
-        />
-      )}
+      {/* TAB 1: PHÂN TÍCH & TỔNG QUAN */}
+      {visitedTabs.has('OVERVIEW') && (
+        <div className={activeTab === 'OVERVIEW' ? 'space-y-4' : 'hidden'}>
+          <div
+            role="tablist"
+            aria-label="Phân khu Phân tích và Tổng quan"
+            className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-white/10 custom-scrollbar"
+          >
+            {(
+              [
+                { key: 'SUMMARY', label: 'Tổng Quan Ngân Hàng' },
+                { key: 'MATRIX', label: 'Ma Trận 6×4' },
+                { key: 'HEATMAP', label: 'Bản Đồ Nhiệt' },
+                { key: 'STATS', label: 'Thống Kê' },
+                { key: 'DIFFICULTY', label: 'Độ Khó AI' }
+              ] as const
+            ).map((sub) => {
+              const isActive = overviewSubTab === sub.key;
+              return (
+                <button
+                  key={sub.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => openOverviewSubTab(sub.key)}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-[4px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                      : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* TAB 1: QUESTIONS REPOSITORY */}
-      {activeTab === 'QUESTIONS' && (
-        <div className="space-y-4">
-          {/* Dashboard Overview Header Section (Visual Recharts Composition - Collapsible on demand) */}
-          {!isFocusMode && showOverviewHeaderInQuestions && (
-            <DashboardOverviewHeader
+          {overviewSubTab === 'SUMMARY' ? (
+            <QuestionBankOverviewTab
               questions={questions}
+              stats={stats}
+              onNavigateTab={(tab) => {
+                vibrateTap();
+                soundFx.playClick();
+                if ((tab as string) === 'MODERATION') {
+                  openQuestionsView('MODERATION');
+                } else if ((tab as string) === 'ANALYTICS') {
+                  openOverviewSubTab('MATRIX');
+                } else {
+                  setActiveTab(tab as MainTab);
+                }
+              }}
+              onOpenMatrix={() => openOverviewSubTab('MATRIX')}
+              onOpenScenarios={() => openAiStudioSubTab('SCENARIOS')}
+              onOpenLegalDocs={() => openGovernanceSubTab('LEGAL_DOCS')}
+              onFilterRound={(r) => {
+                setFilterRoundGroup(r);
+                openQuestionsView('REPOSITORY');
+              }}
+              onFilterLevel={(lvl) => {
+                setFilterLevel(lvl);
+                openQuestionsView('REPOSITORY');
+              }}
+              onFilterDomain={(dom) => {
+                setFilterDomain(dom);
+                openQuestionsView('REPOSITORY');
+              }}
+              onFilterStatus={(st) => {
+                setFilterStatus(st);
+                openQuestionsView('REPOSITORY');
+              }}
+              onOpenDifficultyAdvisor={() => openOverviewSubTab('DIFFICULTY')}
+            />
+          ) : overviewSubTab === 'DIFFICULTY' ? (
+            <DifficultyAdvisorPanel
+              questions={questions}
+              onApplyComplete={(updatedCount) => {
+                setQuestions(questionBankManager.getQuestions());
+                setStats(questionBankManager.getMatrixStats());
+                addToast(
+                  'Chuẩn hóa độ khó thành công',
+                  `Đã cập nhật mức độ nhận thức cho ${updatedCount} câu hỏi theo đề xuất của AI Difficulty Advisor.`,
+                  'success'
+                );
+              }}
+            />
+          ) : (
+            <AnalyticsMatrixHubPage
+              hideShellHeader={true}
+              questions={questions}
+              defaultSubTab={overviewSubTab}
+              subTabTriggerNonce={overviewTriggerNonce}
+              onSubTabChange={(sub) => {
+                setInternalOverviewSubTab(sub);
+                onOverviewSubTabChange?.(sub);
+              }}
+              onFilterMatrixCell={(domain, level) => {
+                vibrateTap();
+                soundFx.playClick();
+                setFilterDomain(domain);
+                setFilterLevel(level);
+                openQuestionsView('REPOSITORY');
+              }}
+              onFilterHeatmapCell={(domain, level, category) => {
+                vibrateTap();
+                soundFx.playClick();
+                if (category) setFilterTopic(category);
+                else if (domain) setFilterDomain(domain);
+                if (level) setFilterLevel(level);
+                openQuestionsView('REPOSITORY');
+              }}
+              onNavigateToAIStudio={(prefill) => {
+                vibrateTap();
+                soundFx.playClick();
+                if (prefill?.domain) setFilterDomain(prefill.domain);
+                if (prefill?.level) setFilterLevel(prefill.level);
+                openAiStudioSubTab('GENERATOR');
+              }}
+              onOpenAddQuestion={(prefill) => {
+                if (prefill?.level) setFilterLevel(prefill.level);
+                openManualAuthoring({
+                  initialDomain: prefill?.domain,
+                  initialLevel: prefill?.level as CognitiveLevel | undefined
+                });
+              }}
+              onSwitchToQuestions={() => openQuestionsView('REPOSITORY')}
+              currentFilterDomain={filterDomain}
               currentFilterLevel={filterLevel}
-              currentFilterStatus={filterStatus}
-              currentFilterRoundGroup={filterRoundGroup}
-              onFilterLevel={(lvl) => setFilterLevel(lvl)}
-              onFilterStatus={(st) => setFilterStatus(st)}
-              onFilterRoundGroup={(r) => setFilterRoundGroup(r)}
-              onResetFilters={handleResetAllFilters}
-              onOpenDifficultyAdvisor={() => openManagementSection('DIFFICULTY')}
-              defaultExpanded={true}
             />
           )}
+        </div>
+      )}
 
-          {/* Enhanced Search & Filter Bar */}
+      {/* TAB 2: KHO ĐỀ, KIỂM DUYỆT & SOÁT CHẤT LƯỢNG */}
+      {visitedTabs.has('QUESTIONS') && (
+        <div className={activeTab === 'QUESTIONS' ? 'space-y-4' : 'hidden'}>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div role="tablist" aria-label="Chế độ Kho, Kiểm duyệt và Soát chất lượng" className="flex items-center gap-1 overflow-x-auto custom-scrollbar">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={questionsView === 'REPOSITORY'}
+                onClick={() => openQuestionsView('REPOSITORY')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-[4px] whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors cursor-pointer ${
+                  questionsView === 'REPOSITORY'
+                    ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                    : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>Kho Câu Hỏi</span>
+                <span className="font-mono tabular-nums text-[11px] opacity-80">{questions.length}</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={questionsView === 'MODERATION'}
+                onClick={() => openQuestionsView('MODERATION')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-[4px] whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors cursor-pointer ${
+                  questionsView === 'MODERATION'
+                    ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                    : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Hàng Chờ Kiểm Duyệt</span>
+                {pendingModerationCount > 0 && (
+                  <span className="font-mono tabular-nums text-[11px] text-amber-300 font-bold">
+                    {pendingModerationCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={questionsView === 'QUALITY'}
+                onClick={() => openQuestionsQuality(questionsQualitySubTab)}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-[4px] whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors cursor-pointer ${
+                  questionsView === 'QUALITY'
+                    ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                    : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+                <span>Soát Chất Lượng</span>
+              </button>
+            </div>
+          </div>
+
+          {questionsView === 'MODERATION' ? (
+            <ModeratorReviewView
+              onEditQuestion={(q) => openManualAuthoring({ question: q })}
+              onPreviewQuestion={(q) => openQuestionHub(q, 'PREVIEW')}
+              onShowToast={(msg) => addToast('Hệ thống', msg, 'success')}
+            />
+          ) : questionsView === 'QUALITY' ? (
+            <QuestionsQualityPanel
+              questions={questions}
+              defaultSubTab={questionsQualitySubTab}
+              subTabTriggerNonce={questionsQualityNonce}
+              onSubTabChange={(sub) => {
+                setInternalQuestionsQualitySubTab(sub);
+                onQuestionsQualityChange?.(sub);
+              }}
+              onEditQuestion={(q) => openManualAuthoring({ question: q })}
+              onQuestionsUpdated={() => {
+                setQuestions(questionBankManager.getQuestions());
+                setStats(questionBankManager.getMatrixStats());
+                addToast('Đồng bộ ngân hàng đề', 'Dữ liệu câu hỏi đã được cập nhật thành công.', 'success');
+              }}
+              onNavigateToAutopilot={(prefillPrompt) => {
+                if (prefillPrompt) setAutopilotPrefillPrompt(prefillPrompt);
+                openAiStudioSubTab('AUTOPILOT');
+              }}
+            />
+          ) : (
+            <div className="space-y-4">
+              {/* Consolidated 1-Row Search + Expandable Filter Panel */}
           <QuestionBankFilterBar
             isFocusMode={isFocusMode}
             questions={questions}
@@ -2050,14 +1963,14 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             onLevelChange={setFilterLevel}
             filterTopic={filterTopic}
             onTopicChange={setFilterTopic}
-            onManageCategoriesClick={() => openManagementSection('CATEGORIES')}
+            onManageCategoriesClick={() => openGovernanceSubTab('CATEGORIES')}
             filterTag={filterTag}
             onTagChange={setFilterTag}
             selectedTags={selectedTags}
             onTagsChange={setSelectedTags}
             tagMatchMode={tagMatchMode}
             onTagMatchModeChange={setTagMatchMode}
-            onManageTagsClick={() => openManagementSection('TAGS')}
+            onManageTagsClick={() => openGovernanceSubTab('TAGS')}
             filterStatus={filterStatus}
             onStatusChange={setFilterStatus}
             sortBy={sortBy}
@@ -2069,12 +1982,13 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             filterMatrixStatus={filterMatrixStatus}
             onMatrixStatusChange={setFilterMatrixStatus}
             onOpenAddQuestionForSlot={(dKey, lvl) => {
-              setEditorInitialDomain(dKey);
               setFilterLevel(lvl);
-              setSelectedQuestion(null);
-              setShowAddQuestionModal(true);
+              openManualAuthoring({
+                initialDomain: dKey,
+                initialLevel: lvl as CognitiveLevel
+              });
             }}
-            onNavigateToFullMatrix={() => setActiveTab('MATRIX')}
+            onNavigateToFullMatrix={() => openAnalyticsSubTab('MATRIX')}
             filterStage={filterStage}
             onStageChange={setFilterStage}
             onResetAllFilters={handleResetAllFilters}
@@ -2098,9 +2012,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               onBatchApprove={handleBatchApprove}
               onBatchRevert={handleBatchRevert}
               onBatchAutoTag={handleBatchAutoTag}
-              onBatchAutoPilot={() => setActiveTab('AUTOPILOT')}
-              onBatchDifficultySuggest={() => openManagementSection('DIFFICULTY')}
-              onDetectDuplicates={() => openManagementSection('DUPLICATES')}
+              onBatchAutoPilot={() => openAiStudioSubTab('AUTOPILOT')}
+              onBatchDifficultySuggest={() => openOverviewSubTab('DIFFICULTY')}
+              onDetectDuplicates={() => openQuestionsQuality('DUPLICATES')}
               onChangeStatus={handleBatchStatusChange}
               onExportSelected={handleExportSelected}
               onCompareSelected={() => setIsCompareModalOpen(true)}
@@ -2111,11 +2025,7 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 setInteractiveQuizQuestions(selectedList);
                 setShowInteractiveQuizModal(true);
               }}
-              onPrintSelected={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setShowPrintPreviewModal(true);
-              }}
+              onPrintSelected={() => openPublishHub('PRINT_A4')}
               currentRoundName={filterRoundGroup !== 'ALL' ? getRoundReindexInfo(filterRoundGroup)?.name : undefined}
               canApprove={true}
               canDelete={true}
@@ -2123,188 +2033,30 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           )}
 
           {/* Unified Compact Control & Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[6px] bg-[#190839]/90 border border-white/10 text-xs">
-            {/* Left side: View switcher, selection mode, drag-drop, item count */}
-            <div className="flex items-center gap-2 flex-wrap">
-              {/* View Mode Switcher */}
-              <div className="inline-flex rounded-[4px] bg-[#241148] p-0.5 border border-white/10">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('compact')}
-                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                    viewMode === 'compact'
-                      ? 'bg-[#F7CAC9] text-[#190839]'
-                      : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
-                  }`}
-                  title="Bảng Rút Gọn (Alt + V)"
-                >
-                  <List className="w-3.5 h-3.5" />
-                  <span>Bảng Gọn</span>
-                  <span className={`font-mono tabular-nums text-[11px] ${viewMode === 'compact' ? 'text-[#190839]/80 font-bold' : 'text-white/50'}`}>
-                    {filteredQuestions.length}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('detailed')}
-                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                    viewMode === 'detailed'
-                      ? 'bg-[#F7CAC9] text-[#190839]'
-                      : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
-                  }`}
-                  title="Chế độ Thẻ Chi Tiết (Alt + V)"
-                >
-                  <LayoutList className="w-3.5 h-3.5" />
-                  <span>Thẻ Chi Tiết</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('heatmap')}
-                  className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                    viewMode === 'heatmap'
-                      ? 'bg-amber-400 text-[#190839]'
-                      : 'text-amber-300/85 hover:text-amber-200 hover:bg-white/5'
-                  }`}
-                  title="Ma Trận Độ Phủ Heatmap 2D (Alt + H)"
-                >
-                  <Grid className="w-3.5 h-3.5" />
-                  <span>Heatmap 2D</span>
-                </button>
-              </div>
-
-              {/* Selection Mode Toggle */}
-              <button
-                type="button"
-                onClick={handleToggleSelectionMode}
-                className={`px-2.5 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
-                  isSelectionMode
-                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border-white/10'
-                }`}
-                title="Bật/Tắt chế độ chọn nhiều câu hỏi"
-              >
-                <CheckSquare className={`w-3.5 h-3.5 ${isSelectionMode ? 'text-slate-950' : 'text-[#F7CAC9]'}`} />
-                <span>{isSelectionMode ? `Chọn (${selectedIds.size})` : 'Chọn nhiều'}</span>
-              </button>
-
-              {/* Drag and Drop Lock/Unlock */}
-              <button
-                type="button"
-                onClick={handleToggleDragDrop}
-                className={`px-2.5 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
-                  isDragDropEnabled
-                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                    : 'bg-[#241148] hover:bg-[#2e155b] text-[#B6A6D8] hover:text-white border-white/10'
-                }`}
-                title={isDragDropEnabled ? 'Kéo thả đang BẬT: Nhấn để Khóa' : 'Kéo thả đang KHÓA: Nhấn để Mở khóa sắp xếp'}
-              >
-                {isDragDropEnabled ? (
-                  <Unlock className="w-3.5 h-3.5 text-slate-950" />
-                ) : (
-                  <Lock className="w-3.5 h-3.5 text-amber-400" />
-                )}
-                <span className="hidden sm:inline">{isDragDropEnabled ? 'Kéo: Mở' : 'Kéo: Khóa'}</span>
-              </button>
-
-              {/* Compact table expand/collapse all */}
-              {viewMode === 'compact' && filteredQuestions.length > 0 && (
-                <div className="flex items-center gap-1 border-l border-white/10 pl-2">
-                  <button
-                    type="button"
-                    onClick={handleExpandAllCompact}
-                    className="px-2 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer"
-                    title="Mở rộng tất cả dòng"
-                  >
-                    <Maximize2 className="w-3 h-3 text-[#F7CAC9]" />
-                    <span className="hidden md:inline">Mở rộng</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCollapseAllCompact}
-                    className="px-2 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[11px] flex items-center gap-1 transition cursor-pointer"
-                    title="Thu gọn tất cả dòng"
-                  >
-                    <Minimize2 className="w-3 h-3 text-slate-400" />
-                    <span className="hidden md:inline">Thu gọn</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Count indicator */}
-              <span className="text-xs font-mono tabular-nums text-[#B6A6D8]/80 pl-1 hidden lg:inline">
-                {filteredQuestions.length}/{questions.length} câu
-              </span>
-            </div>
-
-            {/* Right side: Reindex and quick filter reset actions */}
-            <div className="flex items-center gap-1.5 flex-wrap ml-auto">
-              {filterRoundGroup !== 'ALL' && getRoundReindexInfo(filterRoundGroup) && (
-                <button
-                  type="button"
-                  onClick={() => handleReindexRound(filterRoundGroup)}
-                  className={`px-2.5 py-1 border rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${getRoundReindexInfo(filterRoundGroup)?.color}`}
-                  title={`Đánh lại mã (${getRoundReindexInfo(filterRoundGroup)?.example})`}
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">Đánh lại mã</span>
-                </button>
-              )}
-
-              {/* Quick Analytics Toggle */}
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  setShowOverviewHeaderInQuestions(prev => !prev);
-                }}
-                className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer border ${
-                  showOverviewHeaderInQuestions
-                    ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border-white/10'
-                }`}
-                title="Bật/Tắt biểu đồ phân tích cơ cấu ngân hàng đề"
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{showOverviewHeaderInQuestions ? 'Ẩn biểu đồ' : 'Biểu đồ'}</span>
-              </button>
-
-              {(filteredQuestions.length !== questions.length || searchQuery || filterRoundGroup !== 'ALL' || filterLevel !== 'ALL' || filterStatus !== 'ALL') && (
-                <button
-                  type="button"
-                  onClick={handleResetAllFilters}
-                  className="px-2.5 py-1 rounded-[4px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs flex items-center gap-1.5 transition cursor-pointer"
-                  title="Xóa tất cả bộ lọc hiện tại để xem toàn bộ ngân hàng câu hỏi"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Đặt lại lọc</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Drag and Drop Active Banner */}
-          {isDragDropEnabled && (
-            <div className="mb-3 px-4 py-2.5 rounded-[4px] bg-amber-500/15 border border-amber-500/40 flex items-center justify-between gap-3 text-xs text-amber-200 shadow-sm animate-fadeIn">
-              <div className="flex items-center gap-2">
-                <Unlock className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>
-                  <strong>Đang mở khóa kéo thả:</strong> Bạn có thể giữ biểu tượng <GripVertical className="inline w-3.5 h-3.5 text-amber-400 -mt-0.5" /> hoặc kéo thả thẻ câu hỏi để thay đổi thứ tự sắp xếp tùy chỉnh.
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleToggleDragDrop}
-                className="px-2.5 py-1 rounded-[3px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shrink-0 flex items-center gap-1 cursor-pointer transition shadow-sm"
-                title="Khóa kéo thả lại"
-              >
-                <Lock className="w-3 h-3 text-slate-950" />
-                <span>Khóa lại</span>
-              </button>
-            </div>
-          )}
+          <QuestionBankControlToolbar
+            viewMode={viewMode}
+            onSwitchViewMode={handleSwitchViewMode}
+            filteredCount={filteredQuestions.length}
+            totalCount={questions.length}
+            isSelectionMode={isSelectionMode}
+            selectedCount={selectedIds.size}
+            onToggleSelectionMode={handleToggleSelectionMode}
+            isDragDropEnabled={isDragDropEnabled}
+            onToggleDragDrop={handleToggleDragDrop}
+            onExpandAllCompact={handleExpandAllCompact}
+            onCollapseAllCompact={handleCollapseAllCompact}
+            filterRoundGroup={filterRoundGroup}
+            roundReindexInfo={filterRoundGroup !== 'ALL' ? getRoundReindexInfo(filterRoundGroup) : null}
+            onReindexRound={handleReindexRound}
+            hasActiveFilters={
+              filteredQuestions.length !== questions.length ||
+              Boolean(searchQuery) ||
+              filterRoundGroup !== 'ALL' ||
+              filterLevel !== 'ALL' ||
+              filterStatus !== 'ALL'
+            }
+            onResetAllFilters={handleResetAllFilters}
+          />
 
           {/* Questions Grid / List (Compact Table OR Detailed Cards) */}
           {filteredQuestions.length === 0 ? (
@@ -2319,10 +2071,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
               searchQuery={searchQuery}
               totalQuestionsCount={questions.length}
               onAddQuestion={() => {
-                setSelectedQuestion(null);
-                setEditorInitialRound(filterRoundGroup !== 'ALL' ? filterRoundGroup : undefined);
-                setEditorInitialDomain(filterDomain !== 'ALL' ? filterDomain : undefined);
-                setShowAddQuestionModal(true);
+                openManualAuthoring({
+                  initialRound: filterRoundGroup !== 'ALL' ? filterRoundGroup : undefined,
+                  initialDomain: filterDomain !== 'ALL' ? filterDomain : undefined,
+                  initialLevel: filterLevel !== 'ALL' ? (filterLevel as CognitiveLevel) : undefined
+                });
               }}
               onOpenAIStudio={() => {
                 vibrateTap();
@@ -2330,15 +2083,9 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 setActiveTab('AI_STUDIO');
               }}
               onImportExcel={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setActiveTab('EXCEL_HUB');
+                openAiStudioSubTab('EXCEL_IMPORT');
               }}
-              onScanCamera={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setShowGeminiScannerModal(true);
-              }}
+              onScanCamera={() => openImportHub('SCANNER')}
               onResetFilters={handleResetAllFilters}
             />
           ) : viewMode === 'heatmap' ? (
@@ -2360,11 +2107,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
                 addToast('Đã lọc câu hỏi theo ô ma trận', `Đang hiển thị các câu hỏi thuộc ô ${domain || category} - ${level}`, 'info');
               }}
               onOpenAddQuestion={(prefill) => {
-                vibrateTap();
-                soundFx.playClick();
-                if (prefill.domain) setEditorInitialDomain(prefill.domain);
-                setSelectedQuestion(null);
-                setShowAddQuestionModal(true);
+                openManualAuthoring({
+                  initialDomain: prefill.domain,
+                  initialLevel: prefill.level as CognitiveLevel | undefined
+                });
               }}
               onNavigateToAIStudio={(prefill) => {
                 vibrateTap();
@@ -2379,1424 +2125,244 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
             />
           ) : viewMode === 'compact' ? (
             /* COMPACT HIGH-DENSITY TABLE VIEW */
-            <div className="fluent-surface overflow-hidden rounded-[6px] bg-[#190839]">
-              {/* Table Header */}
-              <div className="bg-[#241148] border-b border-white/10 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#B6A6D8]/85 grid grid-cols-12 gap-2 items-center select-none sticky top-0 z-10">
-                <div className="col-span-3 sm:col-span-2 md:col-span-2 flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.size === filteredQuestions.length && filteredQuestions.length > 0}
-                    onChange={handleSelectAllVisible}
-                    className="w-3.5 h-3.5 rounded-[4px] bg-[#190839] border-white/25 text-[#F7CAC9] accent-[#F7CAC9] focus:ring-0 cursor-pointer"
-                    title="Chọn tất cả câu hỏi trong danh sách lọc"
-                    data-testid="compact-select-all-checkbox"
-                    aria-label="Chọn tất cả câu hỏi trong danh sách"
-                  />
-                  <span>Mã câu</span>
-                </div>
-                <div className="col-span-2 hidden md:block">Phần thi</div>
-                <div className="col-span-2 hidden lg:block">Miền &amp; Mức độ</div>
-                <div className="col-span-9 sm:col-span-6 md:col-span-5 lg:col-span-3">Nội dung câu hỏi</div>
-                <div className="col-span-2 hidden sm:block text-center">Đáp án</div>
-                <div className="col-span-1 hidden xl:block text-center">Trạng thái</div>
-                <div className="col-span-3 sm:col-span-2 md:col-span-1 text-right pr-1">Thao tác</div>
-              </div>
-
-              {/* Table Body */}
-              <div className="divide-y divide-white/5">
-                {filteredQuestions.map((q, idx) => {
-                  const isSelected = selectedIds.has(q.id);
-                  const isExpanded = expandedCompactIds.has(q.id);
-                  const roundGrp = getQuestionRoundGroup(q);
-                  const isVcnv = roundGrp === 'VCNV' || q.round_type === 'VCNV' || Boolean(q.round_format?.includes('VCNV')) || Boolean(q.options && ('clue1' in q.options || 'obstacleImage' in q.options));
-                  const isTrueFalse4 = q.round_type === 'TRUE_FALSE_4' || q.round_format === 'BGD_TRUE_FALSE_4';
-
-                  return (
-                    <div 
-                      key={q.id}
-                      draggable={isDragDropEnabled}
-                      onDragStart={(e) => handleDragStart(e, q.id)}
-                      onDragOver={(e) => handleDragOver(e, q.id)}
-                      onDragLeave={(e) => handleDragLeave(e, q.id)}
-                      onDrop={(e) => handleDrop(e, q.id)} 
-                      className={`transition-colors duration-150 ${
-                        isDragDropEnabled ? 'cursor-grab active:cursor-grabbing' : ''
-                      } ${
-                        isSelected 
-                          ? 'bg-[#3E1D74]/45 ring-1 ring-inset ring-[#F7CAC9]/40' 
-                          : idx % 2 === 0 
-                            ? 'bg-transparent hover:bg-[#241148]/70' 
-                            : 'bg-white/[0.015] hover:bg-[#241148]/70'
-                      } ${
-                        dragOverId === q.id ? 'border-y-2 border-fuchsia-400 opacity-80 bg-fuchsia-950/30' : ''
-                      } ${
-                        draggedId === q.id ? 'opacity-30' : ''
-                      }`}
-                    >
-                      {/* Compact Row */}
-                      <div 
-                        onClick={() => {
-                          if (isSelectionMode) {
-                            handleToggleSelect(q.id);
-                          } else {
-                            handleToggleExpandCompact(q.id);
-                          }
-                        }}
-                        className={`px-3 py-2 text-xs grid grid-cols-12 gap-2 items-center cursor-pointer select-none group transition-colors ${
-                          isSelectionMode && isSelected
-                            ? 'bg-[#3E1D74]/70 ring-1 ring-theme-accent/50'
-                            : ''
-                        }`}
-                      >
-                        {/* Drag Handle + Checkbox + Caret + ID */}
-                        <div className="col-span-3 sm:col-span-2 md:col-span-2 flex items-center gap-1.5 font-mono" onClick={e => e.stopPropagation()}>
-                          {isDragDropEnabled && (
-                            <span className="text-amber-400 hover:text-amber-300 cursor-grab active:cursor-grabbing shrink-0" title="Kéo thả để sắp xếp">
-                              <GripVertical className="w-3.5 h-3.5" />
-                            </span>
-                          )}
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => handleToggleSelect(q.id)}
-                            className={`rounded-[3px] bg-[#190839] border-theme-accent/40 text-theme-accent accent-theme-accent focus:ring-0 cursor-pointer shrink-0 transition-transform ${
-                              isSelectionMode ? 'w-4 h-4 ring-1 ring-theme-accent/70' : 'w-3.5 h-3.5'
-                            }`}
-                            data-testid={`compact-checkbox-${q.id}`}
-                            aria-label={`Chọn câu hỏi ${q.id}`}
-                          />
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleToggleExpandCompact(q.id);
-                            }}
-                            className="p-0.5 text-slate-400 hover:text-theme-accent transition cursor-pointer shrink-0"
-                            title={isExpanded ? 'Thu gọn' : 'Xem chi tiết câu hỏi'}
-                          >
-                            <ChevronRight className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-90 text-theme-accent' : 'text-slate-400'}`} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopyId(q.id, e)}
-                            className="font-bold text-theme-accent hover:text-white hover:underline text-[11px] truncate flex items-center gap-1 cursor-pointer"
-                            title="Bấm để sao chép mã câu hỏi"
-                          >
-                            <span className="truncate">{q.id}</span>
-                            {copiedId === q.id ? (
-                              <Check className="w-3 h-3 text-emerald-400 shrink-0" />
-                            ) : (
-                              <Copy className="w-2.5 h-2.5 text-slate-500 opacity-0 group-hover:opacity-100 transition shrink-0" />
-                            )}
-                          </button>
-                        </div>
-
-                        {/* Round / Format */}
-                        <div className="col-span-2 hidden md:flex items-center gap-1.5 truncate">
-                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] border truncate ${
-                            isVcnv ? 'bg-amber-950/40 text-amber-300 border-amber-500/30' :
-                            q.id.startsWith('KD') ? 'bg-sky-950/40 text-sky-300 border-sky-500/30' :
-                            q.id.startsWith('TT') ? 'bg-purple-950/40 text-purple-300 border-purple-500/30' :
-                            q.id.startsWith('VD') ? 'bg-rose-950/40 text-rose-300 border-rose-500/30' :
-                            'bg-[#241148] text-theme-accent border-theme-accent/20'
-                          }`}>
-                            {q.round_name || q.stage || 'BTI 2026'}
-                          </span>
-                        </div>
-
-                        {/* Domain & Level */}
-                        <div className="col-span-2 hidden lg:flex items-center gap-1.5 text-[10.5px] font-mono text-[#B6A6D8] truncate">
-                          <DifficultyBadgeAndMeter
-                            level={q.cognitive_level}
-                            showMeter={true}
-                            showTierRange={false}
-                            size="xs"
-                            interactive={true}
-                            onClick={() => setFilterLevel(q.cognitive_level || 'THONG_HIEU')}
-                            tooltipText={`Mức độ: ${q.cognitive_level || 'THONG_HIEU'}. Bấm để lọc toàn bộ câu hỏi theo mức độ này.`}
-                          />
-                          <span className="truncate text-slate-400 text-[10px]" title={q.digital_competency_domain}>
-                            {q.digital_competency_domain ? (DIGITAL_COMPETENCY_DOMAINS[q.digital_competency_domain]?.name || q.digital_competency_domain) : 'Năng lực số'}
-                          </span>
-                        </div>
-
-                        {/* Question Text */}
-                        <div className="col-span-9 sm:col-span-6 md:col-span-5 lg:col-span-3 pr-2">
-                          <p className="text-slate-100 font-medium text-xs truncate leading-snug group-hover:text-white" title={q.question_text}>
-                            <HighlightedText text={q.question_text} searchQuery={searchQuery} />
-                          </p>
-                        </div>
-
-                        {/* Correct Key */}
-                        <div className="col-span-2 hidden sm:flex items-center justify-center font-mono">
-                          <span className="px-2 py-0.5 rounded-[3px] bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] truncate max-w-[130px]" title={q.correct_key}>
-                            {isVcnv ? (q.correct_key ? `🔑 ${q.correct_key}` : '🔑 VCNV') : (q.correct_key || '—')}
-                          </span>
-                        </div>
-
-                        {/* Status */}
-                        <div className="col-span-1 hidden xl:flex items-center justify-center font-mono">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
-                              setQuickReviewQuestion(q);
-                            }}
-                            className={`text-[10px] px-1.5 py-0.5 rounded-[3px] font-semibold border truncate cursor-pointer hover:brightness-125 transition ${getStatusInfo(q.approval_status).badgeClass}`}
-                            title={`Trạng thái: ${getStatusInfo(q.approval_status).label}. Nhấp để Review nhanh (Firestore)`}
-                          >
-                            {getStatusInfo(q.approval_status).label}
-                          </button>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="col-span-3 sm:col-span-2 md:col-span-1 flex items-center justify-end gap-1" onClick={e => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSmartTaggingTargetQuestion(q);
-                              setSmartTaggingSelectedQuestions([q]);
-                              openManagementSection('SMART_TAGGING');
-                            }}
-                            className="p-1 text-slate-400 hover:text-purple-300 hover:bg-purple-950/40 rounded transition cursor-pointer"
-                            title="Smart Tagging AI (Agent Antigravity): Gợi ý thẻ tri thức & ma trận TT 02/2025"
-                          >
-                            <Tag className="w-3.5 h-3.5 text-purple-400" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
-                              setSelectedQualityReviewQuestion(q);
-                              setShowQualityReviewModal(true);
-                            }}
-                            className="p-1 text-slate-400 hover:text-amber-300 hover:bg-amber-950/40 rounded transition cursor-pointer"
-                            title="Thẩm định Deep Research Pro: Đối soát văn bản pháp quy & phát hiện lỗi thời"
-                          >
-                            <Scale className="w-3.5 h-3.5 text-amber-400" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
-                              setQuickReviewQuestion(q);
-                            }}
-                            className="p-1 text-slate-400 hover:text-amber-300 hover:bg-amber-950/40 rounded transition cursor-pointer"
-                            title="Review nhanh: Thay đổi trạng thái & Ghi chú vào Firestore"
-                          >
-                            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
-                              setPreviewQuestion(q);
-                            }}
-                            className="p-1 text-slate-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded transition cursor-pointer"
-                            title="Xem trước câu hỏi & Thử nghiệm (Quick Preview)"
-                          >
-                            <PlayCircle className="w-3.5 h-3.5 text-emerald-400" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              vibrateTap();
-                              soundFx.playClick();
-                              setSelectedQuestion(q);
-                              setShowAddQuestionModal(true);
-                            }}
-                            className="p-1 text-slate-400 hover:text-theme-accent hover:bg-white/10 rounded transition cursor-pointer"
-                            title="Chỉnh sửa câu hỏi"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setHistoryQuestion(q)}
-                            className="p-1 text-slate-400 hover:text-sky-300 hover:bg-sky-950/40 rounded transition cursor-pointer"
-                            title="Xem lịch sử thay đổi"
-                          >
-                            <History className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Accordion Expanded Preview */}
-                      {isExpanded && (
-                        <div className="p-3.5 sm:p-4 bg-[#14062E]/95 border-t border-b border-theme-accent/25 space-y-3 animate-in fade-in duration-150">
-                          {/* Full Question Text */}
-                          <div className="text-xs sm:text-sm font-semibold text-white leading-relaxed bg-[#190839] p-3 rounded-[4px] border border-theme-accent/25 flex items-start justify-between gap-3">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap mb-1">
-                                <span className="text-theme-accent font-mono font-bold bg-[#241148] px-2 py-0.5 rounded border border-theme-accent/30 text-xs">
-                                  {q.id}
-                                </span>
-                                <span className="text-[11px] font-mono text-slate-300 bg-white/5 px-2 py-0.5 rounded">
-                                  {q.stage || 'BTI 2026'} • {q.round_name}
-                                </span>
-                                <span className="text-[11px] font-mono text-amber-300 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-500/30">
-                                  {q.cognitive_level}
-                                </span>
-                              </div>
-                              <p className="text-slate-100 font-sans text-xs sm:text-sm">
-                                <HighlightedText text={q.question_text} searchQuery={searchQuery} />
-                              </p>
-
-                              {/* Question Smart Tag Chips */}
-                              {q.tags && q.tags.length > 0 && (
-                                <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                                  {q.tags.map(t => {
-                                    const scheme = getTagColorScheme(t);
-                                    const isSelected = selectedTags.includes(t);
-                                    return (
-                                      <button
-                                        key={t}
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          vibrateTap();
-                                          soundFx.playClick();
-                                          if (selectedTags.includes(t)) {
-                                            setSelectedTags(selectedTags.filter(st => st !== t));
-                                          } else {
-                                            setSelectedTags([...selectedTags, t]);
-                                          }
-                                        }}
-                                        className={`px-2 py-0.5 rounded text-[10.5px] font-semibold border transition cursor-pointer flex items-center gap-1 ${
-                                          isSelected ? scheme.activeClass : `${scheme.badgeStyle} hover:scale-[1.03]`
-                                        }`}
-                                        title={`Lọc theo nhãn "${t}"`}
-                                      >
-                                        <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ backgroundColor: scheme.hex }} />
-                                        <span>#{t}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  vibrateTap();
-                                  soundFx.playClick();
-                                  setSelectedQualityReviewQuestion(q);
-                                  setShowQualityReviewModal(true);
-                                }}
-                                className="px-2.5 py-1.5 rounded-[4px] bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-200 border border-amber-500/40 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-                                title="Thẩm định chất lượng & Đối soát pháp quy với Deep Research Pro"
-                              >
-                                <Scale className="w-3.5 h-3.5 text-amber-300" />
-                                <span>Thẩm định Deep Research</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  vibrateTap();
-                                  soundFx.playClick();
-                                  setQuickReviewQuestion(q);
-                                }}
-                                className="px-2.5 py-1.5 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
-                                title="Review nhanh: Thay đổi trạng thái & Ghi chú (Lưu Firestore)"
-                              >
-                                <ShieldCheck className="w-3.5 h-3.5" />
-                                <span>Review nhanh</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  vibrateTap();
-                                  soundFx.playClick();
-                                  setPreviewQuestion(q);
-                                }}
-                                className="px-2.5 py-1.5 rounded-[4px] bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
-                                title="Xem trước nội dung câu hỏi & Thử nghiệm đồng hồ"
-                              >
-                                <PlayCircle className="w-3.5 h-3.5" />
-                                <span>Xem trước câu hỏi</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  vibrateTap();
-                                  soundFx.playClick();
-                                  setSelectedQuestion(q);
-                                  setShowAddQuestionModal(true);
-                                }}
-                                className="px-2.5 py-1.5 rounded-[4px] bg-theme-accent/15 hover:bg-theme-accent/25 text-theme-accent border border-theme-accent/30 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" />
-                                <span>Sửa</span>
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Options / VCNV Course / True-False Section */}
-                          {(() => {
-                            // CASE 1: VCNV
-                            if (isVcnv) {
-                              const kw = (q.correct_key || q.options?.riskAnswer || q.options?.centerAnswer || 'DEEPFAKE').toUpperCase();
-                              const kwLen = kw.replace(/\s/g, '').length;
-                              const rQ = q.options?.riskQuestion;
-                              const rA = q.options?.riskAnswer;
-                              const centerText = q.options?.centerText;
-                              const centerAns = q.options?.centerAnswer;
-                              const imgUrl = q.options?.obstacleImage || q.obstacle_info?.obstacleImage || (q.media_type === 'IMAGE' ? q.media_url : '');
-                              const hasAnyClues = Boolean(q.options?.clue1 && q.options?.ans1);
-
-                              return (
-                                <div className="space-y-2.5 pt-1">
-                                  <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-[4px] bg-[#190839] border border-theme-accent/40 shadow-inner">
-                                    <div className="flex items-center gap-2">
-                                      <Layers className="w-4 h-4 text-amber-400 shrink-0" />
-                                      <span className="font-mono font-bold text-xs text-amber-200">
-                                        CẤU TRÚC 7 HÀNG VCNV CHUẨN BTI 2026
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 bg-[#241148] px-2.5 py-1 rounded-[4px] border border-amber-500/40">
-                                      <span className="text-[11px] text-[#B6A6D8] font-mono">🔑 TỪ KHÓA:</span>
-                                      <span className="font-mono font-black text-xs text-amber-300 tracking-wider">
-                                        {kw}
-                                      </span>
-                                      <span className="text-[10px] font-mono text-amber-400 bg-amber-500/20 px-1.5 py-0.5 rounded">
-                                        {kwLen} chữ cái
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {/* Risk Row */}
-                                  <div className="p-2.5 rounded-[4px] border bg-rose-950/20 border-rose-500/40 text-xs space-y-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-mono font-bold text-rose-300 text-xs">
-                                        ⚡ HÀNG 2: Ô MẠO HIỂM (+120đ / -50% điểm)
-                                      </span>
-                                      {rA && (
-                                        <span className="bg-rose-950/80 text-rose-200 font-mono font-bold px-2 py-0.5 rounded text-[11px] border border-rose-500/50">
-                                          Đáp án: {rA}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-xs text-slate-200 leading-relaxed font-sans">{rQ || <span className="text-slate-400 italic">Chưa thiết lập câu hỏi Ô mạo hiểm</span>}</p>
-                                  </div>
-
-                                  {/* 4 Horizontal Clues */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                    {[1, 2, 3, 4].map(cNum => {
-                                      const clue = q.options?.[`clue${cNum}`];
-                                      const ans = q.options?.[`ans${cNum}`];
-                                      return (
-                                        <div key={cNum} className="p-2 rounded-[4px] border bg-[#190839]/90 border-theme-accent/25 text-slate-200 space-y-1">
-                                          <div className="flex items-center justify-between gap-2">
-                                            <span className="font-mono font-bold text-amber-300 text-[11px]">Hàng ngang {cNum}</span>
-                                            {ans && <span className="bg-emerald-950/70 text-emerald-300 font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] border border-emerald-500/40">{ans}</span>}
-                                          </div>
-                                          <p className="text-slate-300 text-[11px] leading-relaxed font-sans">{clue || <span className="text-slate-500 italic">Chưa có câu hỏi</span>}</p>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-
-                                  {/* Center Clue */}
-                                  <div className="p-2.5 rounded-[4px] border bg-purple-950/25 border-purple-500/40 text-xs space-y-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-mono font-bold text-purple-300 text-xs">🌟 HÀNG 7: Ô TRUNG TÂM</span>
-                                      {centerAns && <span className="bg-purple-950/80 text-purple-200 font-mono font-bold px-2 py-0.5 rounded text-[11px] border border-purple-500/50">Đáp án: {centerAns}</span>}
-                                    </div>
-                                    <p className="text-xs text-slate-200 leading-relaxed font-sans">{centerText || <span className="text-slate-400 italic">Chưa có gợi ý trung tâm</span>}</p>
-                                  </div>
-                                </div>
-                              );
-                            }
-
-                            // CASE 2: TRUE_FALSE_4
-                            if (isTrueFalse4) {
-                              return (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                                  {['a', 'b', 'c', 'd'].map(key => {
-                                    const text = q.options?.[key] || q.options?.[key.toUpperCase()];
-                                    if (!text) return null;
-                                    const correctStr = q.correct_key || '';
-                                    const isTrue = correctStr.includes(`${key}:Đ`) || correctStr.includes(`${key}:T`) || correctStr.includes(`${key}:1`) || correctStr.includes(`${key.toUpperCase()}:Đ`);
-                                    const isFalse = correctStr.includes(`${key}:S`) || correctStr.includes(`${key}:F`) || correctStr.includes(`${key}:0`) || correctStr.includes(`${key.toUpperCase()}:S`);
-                                    return (
-                                      <div key={key} className="p-2 rounded-[4px] border bg-[#190839]/80 border-theme-accent/25 flex items-start justify-between gap-2 text-xs">
-                                        <div className="flex items-start gap-2">
-                                          <span className="font-mono font-bold text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded text-[11px] shrink-0">{key})</span>
-                                          <span className="text-slate-200 font-sans mt-0.5">{text}</span>
-                                        </div>
-                                        <span className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold shrink-0 border ${
-                                          isTrue ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' : isFalse ? 'bg-rose-950/80 text-rose-300 border-rose-500/40' : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12'
-                                        }`}>
-                                          {isTrue ? '✓ ĐÚNG' : isFalse ? '✗ SAI' : 'Đ/S'}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              );
-                            }
-
-                            // CASE 3: Multiple choice or Short-Answer
-                            const INTERNAL_OPTION_KEYS = new Set([
-                              'kdTurn', 'obstacleImage', 'riskQuestion', 'riskAnswer',
-                              'clue1', 'ans1', 'clue2', 'ans2', 'clue3', 'ans3', 'clue4', 'ans4',
-                              'centerText', 'centerAnswer', '_raw'
-                            ]);
-                            const validOptions = Object.entries(q.options || {}).filter(([k, v]) => !INTERNAL_OPTION_KEYS.has(k) && v !== '' && v !== undefined && v !== null);
-
-                            if (validOptions.length === 0) {
-                              return (
-                                <div className="p-3 rounded-[4px] bg-[#190839]/90 border border-theme-accent/30 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-                                  <span className="text-[11px] font-mono text-[#B6A6D8]">
-                                    Hình thức: <strong>Tự luận / Trả lời ngắn</strong>
-                                  </span>
-                                  <div className="flex items-center gap-1.5 bg-emerald-950/70 px-2.5 py-1 rounded-[4px] border border-emerald-500/40">
-                                    <span className="text-[11px] text-emerald-400 font-mono font-bold">🔑 ĐÁP ÁN:</span>
-                                    <span className="font-mono font-bold text-xs text-emerald-300 tracking-wide">
-                                      {q.correct_key || 'Chưa thiết lập'}
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            }
-
-                            return (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                                {validOptions.map(([k, v]) => {
-                                  const isCorrect = q.correct_key === k || q.correct_key?.includes(k);
-                                  return (
-                                    <div
-                                      key={k}
-                                      className={`p-2.5 rounded-[4px] border flex items-start gap-2 transition ${
-                                        isCorrect
-                                          ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200 font-semibold shadow-sm'
-                                          : 'bg-[#0D0420]/60 border-white/12 text-[#E5DDF5]'
-                                      }`}
-                                    >
-                                      <span className={`min-w-[20px] h-5 px-1.5 rounded-[3px] flex items-center justify-center font-bold text-[10.5px] shrink-0 font-mono ${
-                                        isCorrect ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-[#160A2A] text-[#E5DDF5] border border-white/15'
-                                      }`}>
-                                        {k}
-                                      </span>
-                                      <span className="leading-relaxed mt-0.5 break-words">
-                                    <HighlightedText text={String(v)} searchQuery={searchQuery} />
-                                  </span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            );
-                          })()}
-
-                          {/* Footer with full explanation & legal citation (No truncation) */}
-                          <div className="pt-2.5 border-t border-white/10 space-y-2 text-xs">
-                            <div className="text-slate-200 leading-relaxed break-words">
-                              <span className="text-emerald-400 font-mono font-bold mr-1.5">
-                                Đáp án: {q.correct_key || '—'}
-                              </span>
-                              {q.explanation && (
-                                <span className="text-slate-300 font-sans">
-                                  — <HighlightedText text={q.explanation} searchQuery={searchQuery} />
-                                </span>
-                              )}
-                            </div>
-
-                            {q.legal_reference && (
-                              <div className="inline-flex items-start gap-1.5 bg-amber-500/10 text-amber-300/95 px-2.5 py-1 rounded-[4px] border border-amber-500/25 text-[11px] font-mono leading-relaxed break-words">
-                                <Scale className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                                <span><HighlightedText text={q.legal_reference} searchQuery={searchQuery} /></span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <QuestionCompactTableView
+              questions={filteredQuestions}
+              selectedIds={selectedIds}
+              expandedCompactIds={expandedCompactIds}
+              isSelectionMode={isSelectionMode}
+              isDragDropEnabled={isDragDropEnabled}
+              draggedId={draggedId}
+              dragOverId={dragOverId}
+              copiedId={copiedId}
+              searchQuery={searchQuery}
+              selectedTags={selectedTags}
+              getQuestionRoundGroup={getQuestionRoundGroup}
+              onSelectAllVisible={handleSelectAllVisible}
+              onToggleSelect={handleToggleSelect}
+              onToggleExpandCompact={handleToggleExpandCompact}
+              onCopyId={handleCopyId}
+              onFilterLevel={(lvl) => setFilterLevel(lvl)}
+              onToggleTagFilter={(tag) => {
+                vibrateTap();
+                soundFx.playClick();
+                setSelectedTags((prev) =>
+                  prev.includes(tag) ? prev.filter((st) => st !== tag) : [...prev, tag]
+                );
+              }}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onSmartTag={(q) => {
+                setSmartTaggingTargetQuestion(q);
+                setSmartTaggingSelectedQuestions([q]);
+                openGovernanceSubTab('SMART_TAGGING');
+              }}
+              onOpenAiAudit={(q) => openQuestionHub(q, 'AI_AUDIT')}
+              onOpenQuickReview={(q) => openQuestionHub(q, 'REVIEW')}
+              onOpenPreview={(q) => openQuestionHub(q, 'PREVIEW')}
+              onEditQuestion={(q) => openManualAuthoring({ question: q })}
+              onOpenHistory={(q) => openQuestionHub(q, 'HISTORY')}
+            />
           ) : (
             /* DETAILED CARDS VIEW (2 Columns Layout) */
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
-              {filteredQuestions.map((q, idx) => {
-                const isSelected = selectedIds.has(q.id);
-                const isVcnv = getQuestionRoundGroup(q) === 'VCNV' || 
-                  q.round_type === 'VCNV' || 
-                  Boolean(q.round_format?.includes('VCNV')) || 
-                  Boolean(q.options && ('clue1' in q.options || 'ans1' in q.options || 'obstacleImage' in q.options || 'riskQuestion' in q.options));
-
-                return (
-                  <div
-                    key={q.id}
-                    draggable={isDragDropEnabled}
-                    onDragStart={(e) => handleDragStart(e, q.id)}
-                    onDragOver={(e) => handleDragOver(e, q.id)}
-                    onDragLeave={(e) => handleDragLeave(e, q.id)}
-                    onDrop={(e) => handleDrop(e, q.id)}
-                    onClick={() => {
-                      if (isSelectionMode) {
-                        handleToggleSelect(q.id);
-                      }
-                    }}
-                    className={`fluent-question-box p-4 sm:p-5 space-y-3 transition-all flex flex-col justify-between ${
-                      isVcnv ? 'lg:col-span-2' : ''
-                    } ${
-                      isDragDropEnabled ? 'cursor-grab active:cursor-grabbing hover:border-amber-400/50' : ''
-                    } ${
-                      isSelected 
-                        ? 'border-theme-accent bg-[#3E1D74]/45 shadow-lg' 
-                        : isSelectionMode
-                          ? 'hover:border-theme-accent/50 hover:bg-[#2e155b]/40 cursor-pointer'
-                          : ''
-                    } ${
-                      dragOverId === q.id ? 'border-dashed border-2 border-fuchsia-400 opacity-70 bg-fuchsia-950/30' : ''
-                    } ${
-                      draggedId === q.id ? 'opacity-30' : ''
-                    }`}
-                  >
-                    {/* Meta row */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {isDragDropEnabled && (
-                          <span className="text-amber-400 hover:text-amber-300 cursor-grab active:cursor-grabbing shrink-0" title="Kéo thả để đổi thứ tự câu hỏi">
-                            <GripVertical className="w-4 h-4" />
-                          </span>
-                        )}
-                        <label
-                          className="flex items-center gap-1.5 cursor-pointer select-none group/chk"
-                          onClick={(e) => e.stopPropagation()}
-                          title={isSelected ? "Bỏ chọn câu hỏi này" : "Tích chọn để xóa hoặc đổi trạng thái hàng loạt"}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => handleToggleSelect(q.id)}
-                            className={`rounded-[3px] bg-[#190839] border-theme-accent/50 text-theme-accent accent-theme-accent focus:ring-1 focus:ring-theme-accent cursor-pointer transition-transform ${
-                              isSelectionMode ? 'w-4 h-4 scale-110 ring-1 ring-theme-accent/70' : 'w-4 h-4'
-                            }`}
-                            aria-label={`Chọn câu hỏi ${q.id}`}
-                            data-testid={`checkbox-question-${q.id}`}
-                          />
-                          {isSelected && (
-                            <span className="px-1.5 py-0.2 rounded text-[9.5px] font-mono font-bold bg-theme-accent text-[#190839] shadow-xs">
-                              ĐÃ CHỌN
-                            </span>
-                          )}
-                        </label>
-                        <button
-                          type="button"
-                          onClick={(e) => handleCopyId(q.id, e)}
-                          className="font-mono font-bold text-theme-accent hover:text-white text-xs bg-[#241148] border border-theme-accent/30 px-2 py-0.5 rounded-[4px] flex items-center gap-1 cursor-pointer"
-                          title="Sao chép mã câu hỏi"
-                        >
-                          <span>{q.id}</span>
-                          {copiedId === q.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-2.5 h-2.5 text-slate-400" />}
-                        </button>
-                        <span className="text-[11px] font-mono text-[#B6A6D8] bg-[#241148]/70 px-2 py-0.5 rounded-[4px] border border-theme-accent/20">
-                          {q.stage || 'BAN_KET_1'}
-                        </span>
-                        {q.round_format && QUESTION_ROUND_FORMATS[q.round_format] && (
-                          <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/40 px-2 py-0.5 rounded-[4px] border border-emerald-500/30">
-                            {QUESTION_ROUND_FORMATS[q.round_format].shortName}
-                          </span>
-                        )}
-                        <DifficultyBadgeAndMeter
-                          level={q.cognitive_level}
-                          showMeter={true}
-                          showTierRange={true}
-                          size="sm"
-                          interactive={true}
-                          onClick={() => setFilterLevel(q.cognitive_level || 'THONG_HIEU')}
-                          tooltipText={`Mức độ: ${q.cognitive_level || 'THONG_HIEU'}. Bấm để lọc toàn bộ câu hỏi theo mức độ này.`}
-                        />
-                        <span className="text-[11px] font-mono text-[#B6A6D8]">
-                          {q.round_name}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSmartTaggingTargetQuestion(q);
-                            setSmartTaggingSelectedQuestions([q]);
-                            openManagementSection('SMART_TAGGING');
-                          }}
-                          className="px-2.5 py-1 rounded-[4px] bg-purple-900/40 hover:bg-purple-800/60 text-purple-200 border border-purple-500/40 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                          title="Smart Tagging (Agent Antigravity): Gắn thẻ tri thức & phân tầng năng lực số"
-                        >
-                          <Tag className="w-3.5 h-3.5 text-purple-300" />
-                          <span>Smart Tag AI</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
-                            setSelectedQualityReviewQuestion(q);
-                            setShowQualityReviewModal(true);
-                          }}
-                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                          title="Thẩm định Deep Research Pro: Đối soát pháp quy & Phát hiện mâu thuẫn/lỗi thời"
-                        >
-                          <Scale className="w-3.5 h-3.5 text-amber-300" />
-                          <span>Thẩm định Deep Research</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
-                            setQuickReviewQuestion(q);
-                          }}
-                          className={`text-[10px] font-sans font-semibold px-2 py-0.5 rounded-[4px] border cursor-pointer hover:brightness-125 transition ${getStatusInfo(q.approval_status).badgeClass}`}
-                          title="Bấm để Review nhanh trạng thái & ghi chú (Lưu Firestore)"
-                        >
-                          {getStatusInfo(q.approval_status).label}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
-                            setQuickReviewQuestion(q);
-                          }}
-                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                          title="Review nhanh: Thay đổi trạng thái & Ghi chú nhanh vào Firestore"
-                        >
-                          <ShieldCheck className="w-3.5 h-3.5" />
-                          <span>Review nhanh</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
-                            setPreviewQuestion(q);
-                          }}
-                          className="p-1.5 text-[#B6A6D8] hover:text-emerald-300 hover:bg-emerald-950/40 rounded-[4px] transition cursor-pointer"
-                          title="Xem trước câu hỏi & Thử nghiệm (Quick Preview)"
-                        >
-                          <PlayCircle className="w-3.5 h-3.5 text-emerald-400" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            vibrateTap();
-                            soundFx.playClick();
-                            setSelectedQuestion(q);
-                            setShowAddQuestionModal(true);
-                          }}
-                          className="p-1.5 text-[#B6A6D8] hover:text-theme-accent hover:bg-[#241148] rounded-[4px] transition cursor-pointer"
-                          title="Chỉnh sửa câu hỏi"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setHistoryQuestion(q);
-                          }}
-                          className="p-1.5 text-[#B6A6D8] hover:text-sky-300 hover:bg-white/10 rounded-[4px] transition cursor-pointer"
-                          title="Xem lịch sử thay đổi"
-                        >
-                          <History className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Question text */}
-                    <p className="text-sm font-semibold text-slate-100 leading-relaxed">
-                      <HighlightedText text={q.question_text} searchQuery={searchQuery} />
-                    </p>
-
-                    {/* Question Smart Tag Chips */}
-                    {q.tags && q.tags.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        {q.tags.map(t => {
-                          const scheme = getTagColorScheme(t);
-                          const isSelected = selectedTags.includes(t);
-                          return (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                vibrateTap();
-                                soundFx.playClick();
-                                if (selectedTags.includes(t)) {
-                                  setSelectedTags(selectedTags.filter(st => st !== t));
-                                } else {
-                                  setSelectedTags([...selectedTags, t]);
-                                }
-                              }}
-                              className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1 ${
-                                isSelected ? scheme.activeClass : `${scheme.badgeStyle} hover:scale-[1.03]`
-                              }`}
-                              title={`Lọc theo nhãn "${t}"`}
-                            >
-                              <span className="w-2 h-2 rounded-full inline-block shrink-0 shadow-xs" style={{ backgroundColor: scheme.hex }} />
-                              <span>#{t}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* QUESTION CONTENT / OPTIONS / VCNV BOARD */}
-                    {(() => {
-                      const isVcnv = getQuestionRoundGroup(q) === 'VCNV' || 
-                        q.round_type === 'VCNV' || 
-                        Boolean(q.round_format?.includes('VCNV')) || 
-                        Boolean(q.options && ('clue1' in q.options || 'ans1' in q.options || 'obstacleImage' in q.options || 'riskQuestion' in q.options));
-                      
-                      const isTrueFalse4 = q.round_type === 'TRUE_FALSE_4' || q.round_format === 'BGD_TRUE_FALSE_4';
-
-                      // CASE 1: VCNV (Cấu trúc 7 Hàng Vượt Chướng Ngại Vật & Ảnh Gợi Ý BTI 2026)
-                      if (isVcnv) {
-                        const kw = (q.correct_key || q.options?.riskAnswer || q.options?.centerAnswer || 'DEEPFAKE').toUpperCase();
-                        const kwLen = kw.replace(/\s/g, '').length;
-                        const rQ = q.options?.riskQuestion;
-                        const rA = q.options?.riskAnswer;
-                        const centerText = q.options?.centerText;
-                        const centerAns = q.options?.centerAnswer;
-                        const imgUrl = q.options?.obstacleImage || q.obstacle_info?.obstacleImage || (q.media_type === 'IMAGE' ? q.media_url : '');
-                        const hasAnyClues = Boolean(q.options?.clue1 && q.options?.ans1);
-
-                        return (
-                          <div className="space-y-3 pt-1">
-                            {/* VCNV Main Banner */}
-                            <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-[4px] bg-[#190839] border border-theme-accent/40 shadow-inner">
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-7 h-7 rounded-[4px] bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-500/40 shrink-0">
-                                  <Layers className="w-4 h-4" />
-                                </div>
-                                <div>
-                                  <span className="font-mono font-bold text-xs text-amber-200 block">
-                                    BỘ ĐỀ VƯỢT CHƯỚNG NGẠI VẬT — ĐỦ 7 HÀNG CHUẨN BTI 2026
-                                  </span>
-                                  <span className="text-[10.5px] text-[#B6A6D8] font-mono block">
-                                    Từ khóa CNV (Hàng 1) • Ô Mạo hiểm (Hàng 2) • 4 Hàng ngang (Hàng 3-6) • Ô Trung tâm (Hàng 7) &amp; Ảnh gợi ý
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <button
-                                  type="button"
-                                  onClick={() => handlePopulateSampleVcnv(q)}
-                                  className="px-2.5 py-1 rounded-[4px] bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-mono font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                                  title="Điền đầy đủ dữ liệu 7 hàng chuẩn BTI 2026"
-                                >
-                                  <Zap className="w-3.5 h-3.5 text-amber-300" />
-                                  <span>{hasAnyClues ? 'Khôi phục 7 hàng chuẩn BTI' : '⚡ Nạp mẫu đầy đủ 7 hàng'}</span>
-                                </button>
-
-                                <div className="flex items-center gap-1.5 bg-[#241148] px-3 py-1 rounded-[4px] border border-amber-500/40 shadow-sm">
-                                  <span className="text-[11px] text-[#B6A6D8] font-mono">🔑 HÀNG 1 (TỪ KHÓA):</span>
-                                  <span className="font-mono font-black text-xs text-amber-300 tracking-wider">
-                                    {kw}
-                                  </span>
-                                  <span className="text-[10px] font-mono text-amber-400 bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/30">
-                                    {kwLen} chữ cái
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* HÀNG 2: Ô MẠO HIỂM (+120đ / -50% điểm) */}
-                            <div className="p-3 rounded-[4px] border bg-rose-950/20 border-rose-500/40 text-xs space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono font-bold text-rose-300 text-xs flex items-center gap-1.5">
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-rose-500/20 text-rose-300 font-bold text-[10px] border border-rose-500/30">
-                                    HÀNG 2
-                                  </span>
-                                  ⚡ Ô MẠO HIỂM (+120đ nếu đúng / -50% tổng điểm nếu sai)
-                                </span>
-                                {rA ? (
-                                  <span className="bg-rose-950/80 text-rose-200 font-mono font-bold px-2.5 py-0.5 rounded-[3px] border border-rose-500/50 text-[11px]">
-                                    Đáp án: {rA}
-                                  </span>
-                                ) : (
-                                  <span className="text-rose-400/60 text-[10px] italic font-mono">(Chưa có đáp án)</span>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                                {rQ || <span className="text-slate-400 italic">Chưa thiết lập câu hỏi tình huống Ô mạo hiểm. Nhấn nút [⚡ Nạp mẫu đầy đủ 7 hàng] hoặc icon cây bút [Chỉnh sửa] để bổ sung.</span>}
-                              </p>
-                            </div>
-
-                            {/* HÀNG 3 - HÀNG 6: 4 HÀNG NGANG GỢI Ý (15s - 10đ) */}
-                            <div className="space-y-1.5">
-                              <div className="text-[11px] font-mono font-bold text-sky-300 flex items-center justify-between border-b border-sky-500/20 pb-1">
-                                <span>🧩 4 HÀNG NGANG GỢI Ý MỞ 4 MẢNH GHÉP ẢNH (HÀNG 3 - 6)</span>
-                                <span className="text-[10px] text-sky-300/70 font-mono">15 giây suy nghĩ • +10 điểm / hàng</span>
-                              </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {[
-                                  { rowNum: 3, clueNum: 1 },
-                                  { rowNum: 4, clueNum: 2 },
-                                  { rowNum: 5, clueNum: 3 },
-                                  { rowNum: 6, clueNum: 4 },
-                                ].map(({ rowNum, clueNum }) => {
-                                  const clue = q.options?.[`clue${clueNum}`];
-                                  const ans = q.options?.[`ans${clueNum}`];
-                                  const hasData = Boolean(clue || ans);
-                                  const ansLen = ans ? ans.replace(/\s/g, '').length : 0;
-                                  return (
-                                    <div
-                                      key={clueNum}
-                                      className={`p-2.5 rounded-[4px] border transition ${
-                                        hasData
-                                          ? 'bg-[#190839]/90 border-theme-accent/25 text-slate-200'
-                                          : 'bg-[#0D0420]/60 border-white/10 text-[#B6A6D8]/70'
-                                      }`}
-                                    >
-                                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                                        <span className="font-mono font-bold text-amber-300 text-[11px] flex items-center gap-1.5">
-                                          <span className="px-1.5 py-0.5 rounded-[2px] bg-sky-500/20 text-sky-300 font-bold text-[10px] border border-sky-500/30">
-                                            HÀNG {rowNum}
-                                          </span>
-                                          Hàng ngang {clueNum}
-                                        </span>
-                                        {ans ? (
-                                          <span className="bg-emerald-950/70 text-emerald-300 font-mono font-bold px-2 py-0.5 rounded-[3px] border border-emerald-500/40 text-[11px]">
-                                            {ans} ({ansLen} chữ)
-                                          </span>
-                                        ) : (
-                                          <span className="text-slate-500 text-[10px] italic font-mono">(Chưa có đáp án)</span>
-                                        )}
-                                      </div>
-                                      <p className="text-xs text-slate-300 leading-relaxed font-sans">
-                                        {clue ? clue : <span className="text-slate-500 italic">Chưa thiết lập câu hỏi gợi ý cho hàng ngang {clueNum}</span>}
-                                      </p>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            {/* HÀNG 7: Ô TRUNG TÂM (Gợi ý cuối cùng - 15s - 10đ) */}
-                            <div className="p-3 rounded-[4px] border bg-purple-950/25 border-purple-500/40 text-xs space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono font-bold text-purple-300 text-xs flex items-center gap-1.5">
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-purple-500/20 text-purple-300 font-bold text-[10px] border border-purple-500/30">
-                                    HÀNG 7
-                                  </span>
-                                  🌟 Ô TRUNG TÂM (Gợi ý quyết định mở sau 4 hàng ngang - 15s - 10đ)
-                                </span>
-                                {centerAns ? (
-                                  <span className="bg-purple-950/80 text-purple-200 font-mono font-bold px-2.5 py-0.5 rounded-[3px] border border-purple-500/50 text-[11px]">
-                                    Đáp án: {centerAns} ({centerAns.replace(/\s/g, '').length} chữ)
-                                  </span>
-                                ) : (
-                                  <span className="text-purple-400/60 text-[10px] italic font-mono">(Chưa có đáp án)</span>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                                {centerText || <span className="text-slate-400 italic">Chưa thiết lập câu hỏi gợi ý Ô Trung Tâm. Mảnh ghép trung tâm sẽ lật mở gợi ý này.</span>}
-                              </p>
-                            </div>
-
-                            {/* ẢNH GỢI Ý CHƯỚNG NGẠI VẬT (BỊ CHE BỞI CÁC MẢNH GHÉP HÀNG NGANG & TRUNG TÂM) */}
-                            <div className="p-2.5 rounded-[4px] border bg-[#190839]/70 border-cyan-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                              <div className="flex items-center gap-2.5 text-cyan-300 font-mono">
-                                <div className="w-6 h-6 rounded bg-cyan-500/20 flex items-center justify-center text-cyan-400 border border-cyan-500/30 shrink-0">
-                                  <ImageIcon className="w-3.5 h-3.5" />
-                                </div>
-                                <div>
-                                  <span className="font-bold block text-cyan-200">
-                                    ẢNH GỢI Ý CHƯỚNG NGẠI VẬT (MẢNH GHÉP CHE HÌNH)
-                                  </span>
-                                  <span className="text-[10px] text-white/50 block">
-                                    Bị che bởi 4 mảnh ghép Hàng ngang (Hàng 3-6) và 1 Ô Trung tâm (Hàng 7)
-                                  </span>
-                                </div>
-                              </div>
-                              {imgUrl ? (
-                                <div className="flex items-center gap-2 shrink-0">
-                                  <img
-                                    src={imgUrl}
-                                    alt="Minh họa CNV"
-                                    className="w-12 h-8 object-cover rounded border border-cyan-500/40 bg-black"
-                                  />
-                                  <span className="text-[11px] font-mono text-cyan-200 truncate max-w-[200px] bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
-                                    {imgUrl.startsWith('data:') ? 'Ảnh đính kèm sẵn' : imgUrl}
-                                  </span>
-                                </div>
-                              ) : (
-                                <span className="text-[10.5px] font-mono text-cyan-400/60 italic bg-cyan-950/40 px-2.5 py-1 rounded border border-cyan-500/20">
-                                  (Chưa có ảnh gợi ý. Vào [Chỉnh sửa] để tải ảnh lên)
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      // CASE 2: TRUE_FALSE_4 (Đúng / Sai 4 ý - Bộ GD&ĐT)
-                      if (isTrueFalse4) {
-                        return (
-                          <div className="space-y-1.5 pt-1">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                              {['a', 'b', 'c', 'd'].map(key => {
-                                const text = q.options?.[key] || q.options?.[key.toUpperCase()];
-                                if (!text) return null;
-                                const correctStr = q.correct_key || '';
-                                const isTrue = correctStr.includes(`${key}:Đ`) || correctStr.includes(`${key}:T`) || correctStr.includes(`${key}:1`) || correctStr.includes(`${key.toUpperCase()}:Đ`);
-                                const isFalse = correctStr.includes(`${key}:S`) || correctStr.includes(`${key}:F`) || correctStr.includes(`${key}:0`) || correctStr.includes(`${key.toUpperCase()}:S`);
-                                return (
-                                  <div
-                                    key={key}
-                                    className="p-2.5 rounded-[4px] border bg-[#190839]/80 border-theme-accent/25 flex items-start justify-between gap-2 text-xs"
-                                  >
-                                    <div className="flex items-start gap-2">
-                                      <span className="font-mono font-bold text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded text-[11px] shrink-0">
-                                        {key})
-                                      </span>
-                                      <span className="text-slate-200 leading-relaxed font-sans mt-0.5">
-                                        <HighlightedText text={text} searchQuery={searchQuery} />
-                                      </span>
-                                    </div>
-                                    <span className={`px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-bold shrink-0 border ${
-                                      isTrue
-                                        ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40'
-                                        : isFalse
-                                          ? 'bg-rose-950/80 text-rose-300 border-rose-500/40'
-                                          : 'bg-[#0D0420]/70 text-[#B6A6D8] border-white/12'
-                                    }`}>
-                                      {isTrue ? '✓ ĐÚNG' : isFalse ? '✗ SAI' : 'Đ/S'}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      // CASE 3: Standard Multiple Choice / Options or Short-Answer
-                      const INTERNAL_OPTION_KEYS = new Set([
-                        'kdTurn', 'obstacleImage', 'riskQuestion', 'riskAnswer',
-                        'clue1', 'ans1', 'clue2', 'ans2', 'clue3', 'ans3', 'clue4', 'ans4',
-                        'centerText', 'centerAnswer', '_raw'
-                      ]);
-
-                      const validOptions = Object.entries(q.options || {}).filter(([k, v]) => {
-                        if (INTERNAL_OPTION_KEYS.has(k)) return false;
-                        if (v === '' || v === undefined || v === null) return false;
-                        return true;
-                      });
-
-                      if (validOptions.length === 0) {
-                        return (
-                          <div className="p-3 rounded-[4px] bg-[#190839]/90 border border-theme-accent/30 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-                            <span className="text-[11px] font-sans text-[#B6A6D8]">
-                              Hình thức: <strong>Tự luận / Trả lời ngắn</strong>
-                            </span>
-                            <div className="flex items-center gap-1.5 bg-emerald-950/70 px-3 py-1 rounded-[4px] border border-emerald-500/40">
-                              <span className="text-[11px] text-emerald-400 font-sans font-bold">Đáp án:</span>
-                              <span className="font-mono font-bold text-xs text-emerald-300 tracking-wide">
-                                {q.correct_key || 'Chưa thiết lập'}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
-                          {validOptions.map(([k, v]) => {
-                            const isCorrect = q.correct_key === k || q.correct_key?.includes(k);
-                            return (
-                              <div
-                                key={k}
-                                className={`p-2.5 rounded-[4px] border flex items-start gap-2.5 transition ${
-                                  isCorrect
-                                    ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200 font-semibold shadow-sm'
-                                    : 'bg-[#0D0420]/60 border-white/12 text-[#E5DDF5]'
-                                }`}
-                              >
-                                <span className={`min-w-[22px] h-5 px-1.5 rounded-[4px] flex items-center justify-center font-bold text-[11px] shrink-0 font-mono ${
-                                  isCorrect ? 'bg-emerald-500 text-slate-950 shadow-sm font-bold' : 'bg-[#160A2A] text-[#E5DDF5] border border-white/15'
-                                }`}>
-                                  {k}
-                                </span>
-                                <span className="leading-relaxed mt-0.5 break-words">{String(v)}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
-                    })()}
-
-                    {/* Explanation & Legal footer (Full Content - No Truncation) */}
-                    <div className="pt-2.5 border-t border-white/10 space-y-2 text-xs">
-                      <div className="text-slate-200 leading-relaxed break-words">
-                        {(getQuestionRoundGroup(q) === 'VCNV' || q.round_type === 'VCNV' || q.round_format?.includes('VCNV')) ? (
-                          <span className="text-amber-300 font-mono font-bold bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-[4px] mr-2 inline-block">
-                            🔑 Từ khóa CNV: <strong className="text-amber-200 tracking-wider text-xs">{q.correct_key || 'DEEPFAKE'}</strong>
-                            {q.correct_key && ` (${q.correct_key.replace(/\s/g, '').length} chữ cái)`}
-                          </span>
-                        ) : (
-                          <span className="text-emerald-400 font-mono font-bold mr-1.5">
-                            Đáp án: {q.correct_key || '—'}
-                          </span>
-                        )}
-                        {q.explanation && (
-                          <span className="text-slate-300 font-sans">
-                            — <HighlightedText text={q.explanation} searchQuery={searchQuery} />
-                          </span>
-                        )}
-                      </div>
-
-                      {q.legal_reference && (
-                        <div className="inline-flex items-start gap-1.5 bg-amber-500/10 text-amber-300/95 px-2.5 py-1 rounded-[4px] border border-amber-500/25 text-[11px] font-mono leading-relaxed break-words">
-                          <Scale className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                          <span><HighlightedText text={q.legal_reference} searchQuery={searchQuery} /></span>
-                        </div>
-                      )}
-
-                      {q.review_notes && (
-                        <div className="flex items-start gap-2 p-2.5 rounded-[4px] bg-amber-950/30 border border-amber-500/30 text-amber-200 text-xs">
-                          <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                          <div>
-                            <span className="font-mono font-bold text-amber-300 block text-[11px]">
-                              Ghi chú review ({getStatusInfo(q.approval_status).label}):
-                            </span>
-                            <p className="italic font-sans text-amber-100/90 mt-0.5 leading-relaxed">
-                              "{q.review_notes}"
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+            <QuestionDetailedCardGridView
+              questions={filteredQuestions}
+              selectedIds={selectedIds}
+              isSelectionMode={isSelectionMode}
+              isDragDropEnabled={isDragDropEnabled}
+              draggedId={draggedId}
+              dragOverId={dragOverId}
+              copiedId={copiedId}
+              searchQuery={searchQuery}
+              selectedTags={selectedTags}
+              getQuestionRoundGroup={getQuestionRoundGroup}
+              onToggleSelect={handleToggleSelect}
+              onCopyId={handleCopyId}
+              onFilterLevel={(lvl) => setFilterLevel(lvl)}
+              onToggleTagFilter={(tag) => {
+                vibrateTap();
+                soundFx.playClick();
+                setSelectedTags((prev) =>
+                  prev.includes(tag) ? prev.filter((st) => st !== tag) : [...prev, tag]
                 );
-              })}
+              }}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onSmartTag={(q) => {
+                setSmartTaggingTargetQuestion(q);
+                setSmartTaggingSelectedQuestions([q]);
+                openGovernanceSubTab('SMART_TAGGING');
+              }}
+              onOpenAiAudit={(q) => openQuestionHub(q, 'AI_AUDIT')}
+              onOpenQuickReview={(q) => openQuestionHub(q, 'REVIEW')}
+              onOpenPreview={(q) => openQuestionHub(q, 'PREVIEW')}
+              onEditQuestion={(q) => openManualAuthoring({ question: q })}
+              onOpenHistory={(q) => openQuestionHub(q, 'HISTORY')}
+              onPopulateSampleVcnv={handlePopulateSampleVcnv}
+            />
+          )}
             </div>
           )}
         </div>
       )}
 
-      {/* TAB 1.5: MODERATION REVIEW */}
-      {activeTab === 'MODERATION' && (
-        <ModeratorReviewView
-          onEditQuestion={(q) => {
-            setSelectedQuestion(q);
-            setShowAddQuestionModal(true);
-          }}
-          onPreviewQuestion={(q) => setPreviewQuestion(q)}
-          onShowToast={(msg) => addToast('Hệ thống', msg, 'success')}
-        />
-      )}
-
-      {/* TAB 2: AI STUDIO */}
-      {activeTab === 'AI_STUDIO' && (
-        <AIQuestionStudio
-          onOpenGeminiStudio={onOpenGeminiStudio}
-          onOpenAuthoringSuite={() => {
-            if (onOpenAuthoringSuite) onOpenAuthoringSuite();
-            else setActiveTab('AUTOPILOT');
-          }}
-          onQuestionCreated={() => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Đã thêm câu hỏi từ AI Studio', 'Câu hỏi tạo tự động đã được lưu thành công vào ngân hàng đề.', 'add');
-          }} 
-          onEditQuestion={(q) => {
-            setSelectedQuestion(q);
-            setShowAddQuestionModal(true);
-          }}
-        />
-      )}
-
-      {/* TAB: AUTOPILOT SOẠN ĐỀ */}
-      {activeTab === 'AUTOPILOT' && (
-        <AutopilotAuthoringPage
-          initialPrompt={autopilotPrefillPrompt}
-          onConsumeInitialPrompt={() => setAutopilotPrefillPrompt(null)}
-          onSuccessAdded={(count) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Hoàn tất thêm đề thi', `Đã thêm thành công ${count} câu hỏi vào ngân hàng đề BTI 2026.`, 'success');
-          }}
-          onShowToast={(title, msg, type) => addToast(title, msg, type)}
-          onNavigateToQuestions={() => setActiveTab('QUESTIONS')}
-        />
-      )}
-
-      {/* TAB: NGHIỆP VỤ KHẢO THÍ */}
-      {activeTab === 'OPERATIONS' && (
-        <BankOperationsPage
-          defaultTab={operationsSuiteDefaultTab}
-          onQuestionsUpdated={() => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Đồng bộ ngân hàng đề', 'Dữ liệu ngân hàng câu hỏi đã được cập nhật thành công.', 'success');
-          }}
-          onNavigateToAutopilot={(prefillPrompt) => {
-            if (prefillPrompt) setAutopilotPrefillPrompt(prefillPrompt);
-            setActiveTab('AUTOPILOT');
-          }}
-        />
-      )}
-
-      {/* TAB: QUẢN LÝ NGHIỆP VỤ */}
-      {activeTab === 'MANAGEMENT' && (
-        <BankManagementPage
-          defaultSection={managementSection}
-          sectionTriggerNonce={managementTriggerNonce}
-          questions={questions}
-          smartTagTargetQuestion={smartTaggingTargetQuestion}
-          smartTagSelectedQuestions={smartTaggingSelectedQuestions}
-          onQuestionsUpdated={() => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-          onEditQuestion={(q) => {
-            setSelectedQuestion(q);
-            setShowAddQuestionModal(true);
-          }}
-          onShowToast={(title, msg, type) => addToast(title, msg, type)}
-          onExamCreated={(exam) => {
-            addToast(
-              'Đã tạo đề thi thử AI thành công',
-              `Bộ đề "${exam.title}" (${exam.totalQuestions} câu) đã được tạo với tỷ lệ phân hóa cân bằng.`,
-              'success'
-            );
-          }}
-          onUserChanged={onUserChanged}
-          onLogout={onAdminLogout}
-        />
-      )}
-
-      {/* TAB 3: EXCEL HUB */}
-      {activeTab === 'EXCEL_HUB' && (
-        <ExcelTemplateHub onImportComplete={() => {
-          setQuestions(questionBankManager.getQuestions());
-          setStats(questionBankManager.getMatrixStats());
-          addToast('Nhập Excel hoàn tất', 'Dữ liệu câu hỏi từ bảng tính Excel đã được đồng bộ vào ngân hàng.', 'success');
-        }} />
-      )}
-
-      {/* TAB 4: INTERACTIVE SCENARIOS */}
-      {activeTab === 'SCENARIOS' && (
-        <InteractiveScenarioEditor />
-      )}
-
-      {/* TAB 5: LEGAL DOCUMENTS */}
-      {activeTab === 'LEGAL_DOCS' && (
-        <LegalDocumentLibrary 
-          onSelectForAI={(doc) => {
-            setActiveTab('AI_STUDIO');
-          }}
-        />
-      )}
-
-      {/* TAB 6: BTI 2026 COMPETENCY MATRIX DASHBOARD */}
-      {activeTab === 'MATRIX' && (
-        <BtiCompetencyMatrixDashboard
-          questions={questions}
-          onFilterMatrixCell={(domain, level) => {
-            vibrateTap();
-            soundFx.playClick();
-            setFilterDomain(domain);
-            setFilterLevel(level);
-            setActiveTab('QUESTIONS');
-          }}
-          onNavigateToAIStudio={(prefill) => {
-            vibrateTap();
-            soundFx.playClick();
-            if (prefill?.domain) setFilterDomain(prefill.domain);
-            if (prefill?.level) setFilterLevel(prefill.level);
-            setActiveTab('AI_STUDIO');
-          }}
-          onOpenAddQuestion={(prefill) => {
-            vibrateTap();
-            soundFx.playClick();
-            setSelectedQuestion(null);
-            setShowAddQuestionModal(true);
-          }}
-        />
-      )}
-
-      {/* TAB: STATS - Thống Kê Ngân Hàng Đề */}
-      {activeTab === 'STATS' && (
-        <QuestionBankStatsView />
-      )}
-
-      {/* TAB: PRACTICE - Thi Thử BTI 2026 */}
-      {activeTab === 'PRACTICE' && (
-        <PracticeExamView onClose={() => setActiveTab('OVERVIEW')} />
-      )}
-
-      {/* Print Preview Modal */}
-      <PrintPreviewModal
-        isOpen={showPrintPreviewModal}
-        onClose={() => setShowPrintPreviewModal(false)}
-        questions={filteredQuestions}
-        selectedQuestions={questions.filter(q => selectedIds.has(q.id))}
-        filterContextLabel={[
-          filterRoundGroup !== 'ALL' ? `Vòng ${filterRoundGroup}` : '',
-          filterDomain !== 'ALL' ? `Miền ${filterDomain}` : '',
-          filterLevel !== 'ALL' ? filterLevel : '',
-          searchQuery ? `"${searchQuery}"` : ''
-        ].filter(Boolean).join(' • ')}
-      />
-
-      {/* Question Export Modal (PDF & JSON) */}
-      <QuestionExportModal
-        isOpen={showExportModal}
-        onClose={() => setShowExportModal(false)}
-        allQuestions={questions}
-        filteredQuestions={filteredQuestions}
-        selectedQuestions={questions.filter(q => selectedIds.has(q.id))}
-        onOpenPrintPreview={() => setShowPrintPreviewModal(true)}
-        onToast={(title, msg, type) => addToast(title, msg, type)}
-      />
-
-      {/* Manual Question Creator / Editor Modal */}
-      {showAddQuestionModal && (
-        <QuestionEditorModal
-          isOpen={showAddQuestionModal}
-          questionToEdit={selectedQuestion}
-          initialRoundGroup={editorInitialRound}
-          initialDomain={editorInitialDomain}
-          onClose={() => {
-            setShowAddQuestionModal(false);
-            setSelectedQuestion(null);
-            setEditorInitialRound(undefined);
-            setEditorInitialDomain(undefined);
-          }}
-          onSaved={(savedQuestion) => {
-            if (selectedQuestion) {
-              notifyEditQuestion(savedQuestion?.id || selectedQuestion.id, savedQuestion?.question_text || selectedQuestion.question_text);
-            } else if (savedQuestion) {
-              notifyAddQuestion(savedQuestion.id, savedQuestion.question_text);
-            } else {
-              addToast('Đã lưu câu hỏi thành công', 'Thông tin câu hỏi đã được đồng bộ vào ngân hàng đề.', 'success');
+      {/* TAB 3: SOẠN ĐỀ & TRỢ LÝ AI (Soạn Thủ Công [mặc định] + AutoPilot + Kịch Bản + Excel + NotebookLM + Gemini Tools) */}
+      {visitedTabs.has('AI_STUDIO') && (
+        <div className={activeTab === 'AI_STUDIO' ? 'block' : 'hidden'}>
+          <AIQuestionStudio
+            defaultMode={aiStudioMode}
+            modeTriggerNonce={aiStudioTriggerNonce}
+            onModeChange={(mode) => {
+              setInternalAiStudioTab(mode);
+              onAiStudioSubTabChange?.(mode);
+            }}
+            defaultToolTab={geminiToolTab}
+            toolTabTriggerNonce={geminiToolTriggerNonce}
+            onToolTabChange={(tool) => {
+              setInternalGeminiToolTab(tool);
+              onGeminiToolTabChange?.(tool);
+            }}
+            autopilotInitialPrompt={autopilotPrefillPrompt}
+            onConsumeAutopilotPrompt={() => setAutopilotPrefillPrompt(null)}
+            onAutopilotSuccessAdded={(count) => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              addToast('Hoàn tất thêm đề thi', `Đã thêm thành công ${count} câu hỏi vào ngân hàng đề BTI 2026.`, 'success');
+            }}
+            onShowToast={(title, msg, type) => addToast(title, msg, type)}
+            onNavigateToQuestions={() => openQuestionsView('REPOSITORY')}
+            onOpenGeminiStudio={
+              onOpenGeminiStudio ||
+              ((tab) => {
+                setInternalGeminiToolTab(tab || 'CHAT');
+                setInternalGeminiToolTriggerNonce((prev) => prev + 1);
+                openAiStudioSubTab('TOOLS');
+              })
             }
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-        />
+            onOpenAuthoringSuite={onOpenAuthoringSuite}
+            onOpenImportHub={(tab) => openImportHub(tab || 'EXCEL_TEXT')}
+            onExcelImportComplete={() => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              addToast('Nhập Excel hoàn tất', 'Dữ liệu câu hỏi từ bảng tính Excel đã được đồng bộ vào ngân hàng.', 'success');
+            }}
+            onQuestionCreated={() => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              addToast('Đã thêm câu hỏi mới', 'Câu hỏi mới đã được lưu thành công vào ngân hàng đề.', 'add');
+            }}
+            authoringQuestion={authoringQuestion}
+            authoringInitialRound={authoringInitialRound}
+            authoringInitialDomain={authoringInitialDomain}
+            authoringInitialLevel={authoringInitialLevel}
+            authoringDefaultTab={authoringDefaultTab}
+            authoringSessionNonce={authoringSessionNonce}
+            authoringReturnLabel={authoringReturnTab?.label || null}
+            onCancelAuthoringReturn={handleCancelAuthoringReturn}
+            onClearAuthoringTarget={() => setAuthoringQuestion(null)}
+            isActiveMainTab={activeTab === 'AI_STUDIO'}
+            onQuestionSaved={(savedQuestion, wasEdit) => {
+              if (wasEdit) {
+                notifyEditQuestion(savedQuestion.id, savedQuestion.question_text);
+              } else {
+                notifyAddQuestion(savedQuestion.id, savedQuestion.question_text);
+              }
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+            }}
+          />
+        </div>
       )}
 
-      {/* Bulk Question Generator Modal (Agent Antigravity) */}
-      {showBulkGeneratorModal && (
-        <BulkQuestionGeneratorModal
-          isOpen={showBulkGeneratorModal}
-          onClose={() => setShowBulkGeneratorModal(false)}
-          onQuestionsAdded={(newQuestions) => {
-            notifyBulkImport(newQuestions.length);
-            addToast(
-              '⚡ Agent Antigravity sinh thành công!',
-              `Đã thêm ${newQuestions.length} câu hỏi trắc nghiệm chất lượng cao vào ngân hàng câu hỏi.`,
-              'success'
-            );
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-        />
-      )}
-
-      {/* Bulk Question Import Modal (Text & Excel Copy-Paste) */}
-      {showBulkImportModal && (
-        <BulkQuestionImportModal
-          isOpen={showBulkImportModal}
-          initialDriveFile={selectedDriveFile}
-          onClose={() => {
-            setShowBulkImportModal(false);
-            setSelectedDriveFile(null);
-          }}
-          onImportSuccess={(count) => {
-            notifyBulkImport(count);
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-        />
-      )}
-
-      {/* Google Drive Picker Modal */}
-      {showGooglePickerModal && (
-        <GoogleDrivePickerModal
-          isOpen={showGooglePickerModal}
-          onClose={() => setShowGooglePickerModal(false)}
-          onFilePicked={async (file) => {
-            console.log('Selected file metadata:', file);
-            console.log('[Google Drive Picker] Selected file metadata:', {
-              id: file.id,
-              name: file.name,
-              mimeType: file.mimeType,
-              url: file.url,
-              sizeBytes: file.sizeBytes,
-              lastEditedUtc: file.lastEditedUtc
-            });
-            setSelectedDriveFile(file);
-            setShowGooglePickerModal(false);
-
-            // Process file metadata with driveImportProcessorService
-            const processResult = await driveImportProcessorService.handlePickerMetadata(file, false);
-            console.log('[DriveImportProcessor] Modal picked result:', processResult);
-
-            if (processResult.actionTriggered === 'SCAN_DOCUMENT_AI') {
-              setShowGeminiScannerModal(true);
-            } else if (
-              processResult.importedQuestions.length > 0 ||
-              file.mimeType.includes('spreadsheet') || 
-              file.name.endsWith('.xlsx') || 
-              file.name.endsWith('.csv') || 
-              file.name.endsWith('.txt') ||
-              file.name.endsWith('.json') ||
-              file.mimeType.includes('document')
-            ) {
-              setShowBulkImportModal(true);
-            } else {
+      {/* TAB 4: ĐÓNG GÓI & THI THỬ */}
+      {visitedTabs.has('PACKAGING') && (
+        <div className={activeTab === 'PACKAGING' ? 'block' : 'hidden'}>
+          <ExamPackagingHubPage
+            defaultSubTab={packagingTab}
+            subTabTriggerNonce={packagingTriggerNonce}
+            onSubTabChange={(sub) => {
+              setInternalPackagingTab(sub);
+              onPackagingSubTabChange?.(sub);
+            }}
+            questions={questions}
+            filteredQuestions={filteredQuestions}
+            selectedQuestions={questions.filter(q => selectedIds.has(q.id))}
+            filteredCount={filteredQuestions.length}
+            selectedCount={selectedIds.size}
+            onOpenPublishHub={(tab) => openPublishHub(tab)}
+            onQuestionsUpdated={() => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              addToast('Đồng bộ ngân hàng đề', 'Dữ liệu ngân hàng câu hỏi đã được cập nhật thành công.', 'success');
+            }}
+            onExamCreated={(exam) => {
               addToast(
-                'Đã chọn tệp từ Google Drive',
-                `Đã nhận tệp "${file.name}". Metadata đã được ghi nhận vào console.`,
+                'Đã tạo đề thi thử AI thành công',
+                `Bộ đề "${exam.title}" (${exam.totalQuestions} câu) đã được tạo với tỷ lệ phân hóa cân bằng.`,
                 'success'
               );
-            }
-          }}
+            }}
+            onNavigateToAutopilot={(prefillPrompt) => {
+              if (prefillPrompt) setAutopilotPrefillPrompt(prefillPrompt);
+              openAiStudioSubTab('AUTOPILOT');
+            }}
+            onExitPractice={() => openOverviewSubTab('SUMMARY')}
+            onShowToast={(title, msg, type) => addToast(title, msg, type)}
+          />
+        </div>
+      )}
+
+      {/* TAB 5: QUẢN TRỊ & HỌC LIỆU */}
+      {visitedTabs.has('GOVERNANCE') && (
+        <div className={activeTab === 'GOVERNANCE' ? 'block' : 'hidden'}>
+          <GovernanceResourcesHubPage
+            defaultSubTab={governanceTab}
+            subTabTriggerNonce={governanceTriggerNonce}
+            onSubTabChange={(sub) => {
+              setInternalGovernanceTab(sub);
+              onGovernanceSubTabChange?.(sub);
+            }}
+            questions={questions}
+            smartTagTargetQuestion={smartTaggingTargetQuestion}
+            smartTagSelectedQuestions={smartTaggingSelectedQuestions}
+            onQuestionsUpdated={() => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              addToast('Đồng bộ ngân hàng đề', 'Dữ liệu ngân hàng câu hỏi đã được cập nhật thành công.', 'success');
+            }}
+            onShowToast={(title, msg, type) => addToast(title, msg, type)}
+            onSelectLegalDocForAI={() => openAiStudioSubTab('GENERATOR')}
+            onUserChanged={onUserChanged}
+            onLogout={onAdminLogout}
+          />
+        </div>
+      )}
+
+      {/* Unified Publish & Print Hub Modal (Print A4 + Export Word/HTML/JSON) */}
+      {publishHubTab && (
+        <QuestionPublishExportHubModal
+          isOpen={true}
+          onClose={() => setPublishHubTab(null)}
+          allQuestions={questions}
+          filteredQuestions={filteredQuestions}
+          selectedQuestions={questions.filter(q => selectedIds.has(q.id))}
+          defaultTab={publishHubTab}
+          filterContextLabel={filterContextLabel}
+          onToast={(title, msg, type) => addToast(title, msg, type)}
         />
       )}
 
-      {/* Gemini Camera & Document Scanner Modal */}
-      {showGeminiScannerModal && (
-        <GeminiCameraDocumentScannerModal
-          isOpen={showGeminiScannerModal}
-          onClose={() => setShowGeminiScannerModal(false)}
+      {/* Unified Import Hub Modal (Excel/Text + AI Generator + Camera/OCR + Google Drive) */}
+      {importHubTab && (
+        <QuestionImportHubModal
+          isOpen={true}
+          onClose={() => setImportHubTab(null)}
+          initialTab={importHubTab}
           onImportSuccess={(count) => {
             notifyBulkImport(count);
-            addToast(
-              'Số hóa thành công bằng Gemini!',
-              `Đã tự động trích xuất và nhập ${count} câu hỏi vào ngân hàng đề thi.`,
-              'success'
-            );
             setQuestions(questionBankManager.getQuestions());
             setStats(questionBankManager.getMatrixStats());
           }}
@@ -3828,33 +2394,68 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Quick Preview Modal for Contestant Experience & Timer Simulation */}
-      <QuestionQuickPreviewModal
-        isOpen={previewQuestion !== null}
-        question={previewQuestion}
-        onClose={() => setPreviewQuestion(null)}
-        onEdit={(q) => {
-          setSelectedQuestion(q);
-          setShowAddQuestionModal(true);
-        }}
-        onQuickReview={(q) => {
-          setPreviewQuestion(null);
-          setQuickReviewQuestion(q);
-        }}
-      />
-
-      {/* Question History & Version Audit Modal */}
-      <QuestionHistoryModal
-        isOpen={!!historyQuestion}
-        onClose={() => setHistoryQuestion(null)}
-        question={historyQuestion}
-        onRevertSuccess={(updatedQ) => {
-          setQuestions(questionBankManager.getQuestions());
-          setStats(questionBankManager.getMatrixStats());
-          setHistoryQuestion(updatedQ);
-          addToast('Đã khôi phục phiên bản', `Câu hỏi ${updatedQ.id} đã được khôi phục thành công.`, 'success');
-        }}
-      />
+      {/* Unified Question Detail Hub Modal (Preview, Review, AI Audit, History) */}
+      {(() => {
+        const activeHubQuestion =
+          (showQualityReviewModal ? selectedQualityReviewQuestion : null) ||
+          quickReviewQuestion ||
+          historyQuestion ||
+          previewQuestion;
+        const activeHubTab: QuestionDetailHubTab =
+          showQualityReviewModal && selectedQualityReviewQuestion
+            ? 'AI_AUDIT'
+            : quickReviewQuestion
+              ? 'REVIEW'
+              : historyQuestion
+                ? 'HISTORY'
+                : 'PREVIEW';
+        return (
+          <QuestionDetailHubModal
+            isOpen={Boolean(activeHubQuestion)}
+            question={activeHubQuestion}
+            initialTab={activeHubTab}
+            onClose={() => {
+              setPreviewQuestion(null);
+              setQuickReviewQuestion(null);
+              setHistoryQuestion(null);
+              setShowQualityReviewModal(false);
+              setSelectedQualityReviewQuestion(null);
+            }}
+            onEdit={(q) => {
+              setPreviewQuestion(null);
+              setQuickReviewQuestion(null);
+              setHistoryQuestion(null);
+              setShowQualityReviewModal(false);
+              setSelectedQualityReviewQuestion(null);
+              openManualAuthoring({ question: q });
+            }}
+            onReviewSaved={(updatedQ, status) => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              setQuickReviewQuestion(updatedQ);
+              addToast(
+                'Review nhanh thành công',
+                `Câu hỏi ${updatedQ.id} đã chuyển trạng thái [${getStatusInfo(status).label}] và lưu trực tiếp vào Firestore.`,
+                'success'
+              );
+            }}
+            onQuestionUpdated={(updatedQ) => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              setSelectedQualityReviewQuestion(updatedQ);
+            }}
+            onRevertSuccess={(updatedQ) => {
+              setQuestions(questionBankManager.getQuestions());
+              setStats(questionBankManager.getMatrixStats());
+              setHistoryQuestion(updatedQ);
+              addToast('Đã khôi phục phiên bản', `Câu hỏi ${updatedQ.id} đã được khôi phục thành công.`, 'success');
+            }}
+            onShowToast={(title, msg, type) => {
+              addToast(title, msg, (type as any) || 'success');
+            }}
+          />
+        );
+      })()}
 
       {/* Bulk Delete Confirm Modal */}
       {showBulkDeleteModal && (
@@ -3866,26 +2467,18 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Global Shortcut Mapping & Help Modal */}
-      {showShortcutsModal && (
-        <ShortcutMappingModal
-          isOpen={showShortcutsModal}
-          onClose={() => setShowShortcutsModal(false)}
-          initialCategory="QUESTION_BANK"
-          defaultQbOnly={true}
-        />
-      )}
-
       {/* Quick BTI Competency Matrix Popup */}
       <BtiCompetencyMatrixQuickPopup
         isOpen={showBtiMatrixQuickPopup}
         onClose={() => setShowBtiMatrixQuickPopup(false)}
         questions={questions}
         onOpenAddQuestionForSlot={(dKey, level) => {
-          setEditorInitialDomain(dKey);
+          setShowBtiMatrixQuickPopup(false);
           setFilterLevel(level);
-          setSelectedQuestion(null);
-          setShowAddQuestionModal(true);
+          openManualAuthoring({
+            initialDomain: dKey,
+            initialLevel: level as CognitiveLevel
+          });
         }}
         onFilterQuestions={(domain, level) => {
           setFilterDomain(domain);
@@ -3894,45 +2487,10 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
           setFilterMatrixStatus('ALL');
           setActiveTab('QUESTIONS');
         }}
-        onNavigateToFullMatrix={() => setActiveTab('MATRIX')}
+        onNavigateToFullMatrix={() => openAnalyticsSubTab('MATRIX')}
       />
 
-      {/* Quick Review Modal */}
-      {quickReviewQuestion && (
-        <QuestionQuickReviewModal
-          isOpen={Boolean(quickReviewQuestion)}
-          question={quickReviewQuestion}
-          onClose={() => setQuickReviewQuestion(null)}
-          onReviewSaved={(updatedQ, status, notes) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast(
-              'Review nhanh thành công',
-              `Câu hỏi ${updatedQ.id} đã chuyển trạng thái [${getStatusInfo(status).label}] và lưu trực tiếp vào Firestore.`,
-              'success'
-            );
-          }}
-        />
-      )}
 
-      {/* Feature: Question Quality Review with Deep Research Pro */}
-      {showQualityReviewModal && (
-        <QuestionQualityReviewModal
-          isOpen={showQualityReviewModal}
-          question={selectedQualityReviewQuestion}
-          onClose={() => {
-            setShowQualityReviewModal(false);
-            setSelectedQualityReviewQuestion(null);
-          }}
-          onQuestionUpdated={(updatedQ) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-          }}
-          onShowToast={(title, msg, type) => {
-            addToast(title, msg, type as any || 'success');
-          }}
-        />
-      )}
 
       {/* Feature: Interactive Quiz Preview Simulator Modal */}
       {showInteractiveQuizModal && (
@@ -3948,69 +2506,11 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Feature 2: Question Variants & Distractor Generator Modal */}
-      {showVariantModal && (
-        <QuestionVariantsModal
-          isOpen={showVariantModal}
-          question={selectedVariantQuestion}
-          onClose={() => {
-            setShowVariantModal(false);
-            setSelectedVariantQuestion(null);
-          }}
-          onVariantsAdded={(count) => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Sinh biến thể thành công!', `Đã tạo và thêm ${count} mã đề biến thể vào ngân hàng đề thi.`, 'success');
-          }}
-        />
-      )}
-
-      {/* Feature 2: Psychometric Item Analysis & IRT Diagnostics Modal */}
-      {showPsychometricModal && (
-        <PsychometricItemAnalysisModal
-          isOpen={showPsychometricModal}
-          question={selectedPsychometricQuestion}
-          onClose={() => {
-            setShowPsychometricModal(false);
-            setSelectedPsychometricQuestion(null);
-          }}
-        />
-      )}
-
       {/* Feature 3: Interactive Cyber Safety Simulator Modal */}
       {showSimulatorModal && (
         <InteractiveScenarioSimulatorModal
           isOpen={showSimulatorModal}
           onClose={() => setShowSimulatorModal(false)}
-        />
-      )}
-
-      {/* Feature 3: AI MC Voice Reader Modal */}
-      {showVoiceReaderModal && (
-        <AiVoiceReaderModal
-          isOpen={showVoiceReaderModal}
-          question={selectedVoiceQuestion}
-          onClose={() => {
-            setShowVoiceReaderModal(false);
-            setSelectedVoiceQuestion(null);
-          }}
-        />
-      )}
-
-      {/* Feature 4: Multi-Tier Approval & Digital Signature Modal */}
-      {showApprovalModal && (
-        <MultiTierApprovalWorkflowModal
-          isOpen={showApprovalModal}
-          question={selectedApprovalQuestion}
-          onClose={() => {
-            setShowApprovalModal(false);
-            setSelectedApprovalQuestion(null);
-          }}
-          onUpdated={() => {
-            setQuestions(questionBankManager.getQuestions());
-            setStats(questionBankManager.getMatrixStats());
-            addToast('Phê duyệt thành công', 'Câu hỏi đã được ký số và phê duyệt vào ngân hàng đề.', 'success');
-          }}
         />
       )}
 
@@ -4022,56 +2522,33 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
         />
       )}
 
-      {/* Mobile Compact Bottom Navigation Bar (4 concise views, <= 15% mobile height budget) */}
+      {/* Mobile Compact Bottom Navigation Bar (5 concise workflow stages) */}
       <nav
         aria-label="Thanh điều hướng di động"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 h-11 bg-[#0c031d]/95 backdrop-blur-xl border-t border-white/10 px-2 flex items-center justify-around"
+        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 h-12 bg-[#0c031d]/95 backdrop-blur-xl border-t border-white/10 px-1.5 flex items-center justify-around"
       >
         <button
           type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setActiveTab('QUESTIONS');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
-            activeTab === 'QUESTIONS' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span className="text-[10px] leading-tight">Câu Hỏi</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setActiveTab('OVERVIEW');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
+          onClick={() => openOverviewSubTab('SUMMARY')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-[4px] transition cursor-pointer ${
             activeTab === 'OVERVIEW' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <LayoutDashboard className="w-4 h-4" />
-          <span className="text-[10px] leading-tight">Tổng Quan</span>
+          <span className="text-[10px] leading-tight">Phân tích</span>
         </button>
 
         <button
           type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setActiveTab('MODERATION');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] relative transition cursor-pointer ${
-            activeTab === 'MODERATION' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
+          onClick={() => openQuestionsView('REPOSITORY')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-[4px] relative transition cursor-pointer ${
+            activeTab === 'QUESTIONS' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
-          <ShieldCheck className="w-4 h-4" />
-          <span className="text-[10px] leading-tight">Kiểm Duyệt</span>
+          <Layers className="w-4 h-4" />
+          <span className="text-[10px] leading-tight">Kho đề</span>
           {pendingModerationCount > 0 && (
-            <span className="absolute top-0.5 right-1.5 font-mono tabular-nums text-[9px] font-bold text-amber-300">
+            <span className="absolute top-0.5 right-0.5 font-mono tabular-nums text-[9px] font-bold text-amber-300">
               {pendingModerationCount}
             </span>
           )}
@@ -4079,17 +2556,35 @@ export const QuestionBankDashboard: React.FC<QuestionBankDashboardProps> = ({
 
         <button
           type="button"
-          onClick={() => {
-            vibrateTap();
-            soundFx.playClick();
-            setActiveTab('AI_STUDIO');
-          }}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-[4px] transition cursor-pointer ${
+          onClick={() => openAiStudioSubTab('GENERATOR')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-[4px] transition cursor-pointer ${
             activeTab === 'AI_STUDIO' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span className="text-[10px] leading-tight">AI Studio</span>
+          <span className="text-[10px] leading-tight">Soạn đề</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openPackagingSubTab('EXAM_GENERATOR')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-[4px] transition cursor-pointer ${
+            activeTab === 'PACKAGING' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
+          }`}
+        >
+          <PackageCheck className="w-4 h-4" />
+          <span className="text-[10px] leading-tight">Đóng gói</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openGovernanceSubTab('CATEGORIES')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-[4px] transition cursor-pointer ${
+            activeTab === 'GOVERNANCE' ? 'text-[#F7CAC9] font-semibold' : 'text-[#B6A6D8]/80 hover:text-white'
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          <span className="text-[10px] leading-tight">Quản trị</span>
         </button>
       </nav>
 

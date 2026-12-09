@@ -1,225 +1,220 @@
-import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  Send, 
-  CheckCircle2, 
-  AlertCircle, 
-  BookOpen, 
-  Clock, 
-  Scale, 
-  Layers, 
-  Plus, 
-  RefreshCw, 
-  Copy, 
-  Eye, 
-  FileCheck2,
-  ShieldCheck,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
+import React, { useState, useEffect } from 'react';
+import {
+  BookOpen,
   Image as ImageIcon,
-  Target,
-  Lightbulb,
   MessageSquare,
   Film,
-  Globe,
-  ExternalLink,
-  Award,
   Zap,
-  Info,
   Terminal,
   Compass,
-  Cpu
+  Cpu,
+  Theater,
+  FileSpreadsheet,
+  Camera,
+  HardDrive,
+  PenSquare,
+  Layers
 } from 'lucide-react';
-import { 
-  CompetitionStage, 
-  CognitiveLevel, 
-  DigitalCompetencyDomainKey, 
-  QuestionRoundFormat, 
-  QuestionItem 
+import {
+  AiStudioSubTab,
+  CognitiveLevel,
+  QuestionItem
 } from '../../types';
-import { 
-  DIGITAL_COMPETENCY_DOMAINS, 
-  COGNITIVE_LEVELS, 
-  COMPETITION_STAGES,
-  QUESTION_ROUND_FORMATS,
-  BTI_ROUND_GROUPS,
-  BtiRoundGroupKey,
-  getActiveFormatsForRoundGroup,
-  getRoundGroupByFormat,
-  getRoundGroupsForStage
-} from '../../data/digitalCompetencyData';
-import { questionBankManager } from '../../services/questionBankManager';
+import type { BtiRoundGroupKey } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
-import { vibrateTap, vibrateSuccess, vibrateError } from '../../utils/hapticUtils';
+import { vibrateTap, vibrateSuccess } from '../../utils/hapticUtils';
 import { NotebookLMChatView } from './NotebookLMChatView';
 import { BulkQuestionGeneratorModal } from './BulkQuestionGeneratorModal';
+import { AutopilotAuthoringPage } from './AutopilotAuthoringPage';
+import { InteractiveScenarioEditor } from './InteractiveScenarioEditor';
+import { ExcelTemplateHub } from './ExcelTemplateHub';
+import type { ImportHubTab } from './QuestionImportHubModal';
+import { GeminiChatTab } from '../gemini/GeminiChatTab';
+import { GeminiImageStudioTab } from '../gemini/GeminiImageStudioTab';
+import { VeoVideoStudioTab } from '../gemini/VeoVideoStudioTab';
+import { AntigravityStudioTab } from '../gemini/AntigravityStudioTab';
+import { DeepResearchStudioTab } from '../gemini/DeepResearchStudioTab';
+import { AutopilotStudioTab } from '../gemini/AutopilotStudioTab';
+import {
+  AiTopicPrefill,
+  QuestionEditorTab,
+  UnifiedQuestionAuthoringView
+} from './UnifiedQuestionAuthoringView';
 
-interface AIQuestionStudioProps {
-  onQuestionCreated?: () => void;
-  onEditQuestion?: (q: QuestionItem) => void;
-  onOpenGeminiStudio?: (tab?: 'CHAT' | 'ANTIGRAVITY' | 'DEEP_RESEARCH' | 'IMAGE' | 'VIDEO') => void;
-  onOpenAuthoringSuite?: () => void;
-}
+export type GeminiStudioTabKey =
+  | 'CHAT'
+  | 'AUTOPILOT'
+  | 'ANTIGRAVITY'
+  | 'DEEP_RESEARCH'
+  | 'IMAGE'
+  | 'VIDEO';
 
-const AI_KEYWORD_SUGGESTIONS: Record<string, string[]> = {
-  'MIEN_1': [
-    'Phân biệt tin giả (Fake news) mạo danh cơ quan nhà nước',
-    'Kỹ năng tìm kiếm tài liệu chuẩn học thuật',
-    'Nhận diện thông tin lừa đảo trên TikTok, Facebook',
-    'Xác thực nguồn gốc hình ảnh bằng công cụ AI'
-  ],
-  'MIEN_2': [
-    'Bạo lực mạng (Cyberbullying) chốn học đường',
-    'Quy tắc ứng xử văn minh trong nhóm chat lớp học',
-    'Tác hại của phát ngôn thù ghét trên mạng xã hội',
-    'Bảo vệ hình ảnh cá nhân khi chia sẻ trực tuyến'
-  ],
-  'MIEN_3': [
-    'Nhận diện Deepfake audio lừa đảo mượn tiền',
-    'Sử dụng ChatGPT không vi phạm liêm chính học thuật',
-    'Bản quyền hình ảnh khi dùng AI tạo sinh (Midjourney, Canva)',
-    'Rủi ro pháp lý khi chế ảnh, meme người khác'
-  ],
-  'MIEN_4': [
-    'Lừa đảo chiếm đoạt tài khoản ngân hàng trực tuyến',
-    'Cài đặt bảo mật 2 lớp (2FA) chống hack tài khoản',
-    'Phòng chống mã độc tống tiền (Ransomware)',
-    'Nhận diện đường link lạ (Phishing) và tệp đính kèm độc hại'
-  ],
-  'MIEN_5': [
-    'Cân bằng thời gian sử dụng thiết bị số (Screen time)',
-    'Tác động của ánh sáng xanh đến giấc ngủ',
-    'Phòng tránh nghiện game online và mạng xã hội',
-    'Bảo vệ cột sống và thị lực khi dùng máy tính lâu'
-  ],
-  'MIEN_6': [
-    'Định hướng nghề nghiệp số thời đại AI',
-    'Kỹ năng học tập suốt đời (Lifelong learning)',
-    'Xây dựng thương hiệu cá nhân tích cực trên mạng',
-    'Tư duy giải quyết vấn đề bằng ứng dụng công nghệ'
-  ]
-};
+type ConsolidatedAiToolKey = 'NOTEBOOKLM' | 'CHAT' | 'ANTIGRAVITY' | 'DEEP_RESEARCH' | 'IMAGE' | 'VIDEO';
+type ConsolidatedTabKey = 'MANUAL' | 'AUTOMATION' | 'SCENARIO_IMPORT' | 'AI_TOOLS';
 
-const COGNITIVE_PILLS: { level: CognitiveLevel; short: string; label: string; activeClass: string; badgeClass: string }[] = [
-  { level: 'NHAN_BIET', short: 'NB', label: 'Nhận biết', activeClass: 'bg-sky-500 text-slate-950 font-bold border-sky-400 shadow-sm', badgeClass: 'text-sky-300' },
-  { level: 'THONG_HIEU', short: 'TH', label: 'Thông hiểu', activeClass: 'bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-sm', badgeClass: 'text-emerald-300' },
-  { level: 'VAN_DUNG', short: 'VD', label: 'Vận dụng', activeClass: 'bg-amber-500 text-slate-950 font-bold border-amber-400 shadow-sm', badgeClass: 'text-amber-300' },
-  { level: 'VAN_DUNG_CAO', short: 'VDC', label: 'VD Cao', activeClass: 'bg-rose-500 text-white font-bold border-rose-400 shadow-sm', badgeClass: 'text-rose-300' },
+export const AI_STUDIO_SUBTABS: ReadonlyArray<{
+  key: AiStudioSubTab;
+  label: string;
+  shortLabel: string;
+}> = [
+  { key: 'GENERATOR', label: 'Soạn Thủ Công', shortLabel: 'Soạn đề' },
+  { key: 'AUTOPILOT', label: 'AutoPilot & Hàng Loạt', shortLabel: 'AutoPilot' },
+  { key: 'SCENARIOS', label: 'Kịch Bản & Nhập Đề', shortLabel: 'Kịch bản & Nhập' },
+  { key: 'TOOLS', label: 'Trợ Lý & Studio AI', shortLabel: 'Studio AI' }
 ];
 
-export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCreated, onEditQuestion, onOpenGeminiStudio, onOpenAuthoringSuite }) => {
-  const documents = questionBankManager.getDocuments();
+const CONSOLIDATED_AI_TOOLS: ReadonlyArray<{
+  key: ConsolidatedAiToolKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { key: 'NOTEBOOKLM', label: 'NotebookLM Pháp Lý', icon: BookOpen },
+  { key: 'CHAT', label: 'Chatbot Cố Vấn', icon: MessageSquare },
+  { key: 'ANTIGRAVITY', label: 'Agent Antigravity', icon: Terminal },
+  { key: 'DEEP_RESEARCH', label: 'Deep Research', icon: Compass },
+  { key: 'IMAGE', label: 'Tạo & Sửa Ảnh', icon: ImageIcon },
+  { key: 'VIDEO', label: 'Video Veo 3.1', icon: Film }
+];
 
-  const [stage, setStage] = useState<CompetitionStage>('BAN_KET_1');
-  const [roundGroup, setRoundGroup] = useState<BtiRoundGroupKey>('KHOI_DONG');
-  const [roundFormat, setRoundFormat] = useState<QuestionRoundFormat>('KHOI_DONG_RIENG');
-  const [domain, setDomain] = useState<DigitalCompetencyDomainKey>('MIEN_4');
-  const [subCompetency, setSubCompetency] = useState<string>('4.2');
-  const [cognitiveLevel, setCognitiveLevel] = useState<CognitiveLevel>('THONG_HIEU');
-  const [selectedDocId, setSelectedDocId] = useState<string>(documents[0]?.id || '');
-  const [topicPrompt, setTopicPrompt] = useState<string>('Bẫy lừa đảo mạng xã hội mạo danh nhà trường và cách nhận biết');
-  const [questionCount, setQuestionCount] = useState<number>(1);
-  const [useSearchGrounding, setUseSearchGrounding] = useState<boolean>(true);
-  const [groundingSources, setGroundingSources] = useState<{ title: string; uri: string }[]>([]);
-  const [searchQueries, setSearchQueries] = useState<string[]>([]);
-  const [showRuleDetails, setShowRuleDetails] = useState<boolean>(false);
-  const [studioMode, setStudioMode] = useState<'GENERATOR' | 'CHAT'>('GENERATOR');
+const resolveConsolidatedTab = (mode: AiStudioSubTab): ConsolidatedTabKey => {
+  if (mode === 'GENERATOR') return 'MANUAL';
+  if (mode === 'AUTOPILOT') return 'AUTOMATION';
+  if (mode === 'SCENARIOS' || mode === 'EXCEL_IMPORT') return 'SCENARIO_IMPORT';
+  return 'AI_TOOLS';
+};
+
+interface AIQuestionStudioProps {
+  defaultMode?: AiStudioSubTab;
+  modeTriggerNonce?: number;
+  onModeChange?: (mode: AiStudioSubTab) => void;
+  defaultToolTab?: GeminiStudioTabKey;
+  toolTabTriggerNonce?: number;
+  onToolTabChange?: (tab: GeminiStudioTabKey) => void;
+  autopilotInitialPrompt?: string | null;
+  onConsumeAutopilotPrompt?: () => void;
+  onAutopilotSuccessAdded?: (count: number) => void;
+  onShowToast?: (title: string, message: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
+  onNavigateToQuestions?: () => void;
+  onQuestionCreated?: () => void;
+  onOpenGeminiStudio?: (tab?: GeminiStudioTabKey) => void;
+  onOpenAuthoringSuite?: () => void;
+  onOpenImportHub?: (tab?: ImportHubTab) => void;
+  onExcelImportComplete?: () => void;
+  // Unified Manual-First Authoring Props
+  authoringQuestion?: QuestionItem | null;
+  authoringInitialRound?: BtiRoundGroupKey;
+  authoringInitialDomain?: string;
+  authoringInitialLevel?: CognitiveLevel;
+  authoringDefaultTab?: QuestionEditorTab;
+  authoringSessionNonce?: number;
+  authoringReturnLabel?: string | null;
+  onCancelAuthoringReturn?: () => void;
+  onClearAuthoringTarget?: () => void;
+  onQuestionSaved?: (savedQuestion: QuestionItem, wasEdit: boolean) => void;
+  isActiveMainTab?: boolean;
+}
+
+export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({
+  defaultMode = 'GENERATOR',
+  modeTriggerNonce = 0,
+  onModeChange,
+  defaultToolTab = 'CHAT',
+  toolTabTriggerNonce = 0,
+  onToolTabChange,
+  autopilotInitialPrompt,
+  onConsumeAutopilotPrompt,
+  onAutopilotSuccessAdded,
+  onShowToast,
+  onNavigateToQuestions,
+  onQuestionCreated,
+  onOpenAuthoringSuite,
+  onOpenImportHub,
+  onExcelImportComplete,
+  authoringQuestion = null,
+  authoringInitialRound,
+  authoringInitialDomain,
+  authoringInitialLevel,
+  authoringDefaultTab = authoringQuestion ? 'CONTENT' : 'MATRIX',
+  authoringSessionNonce = 0,
+  authoringReturnLabel = null,
+  onCancelAuthoringReturn,
+  onClearAuthoringTarget,
+  onQuestionSaved,
+  isActiveMainTab = true
+}) => {
+  const [studioMode, setStudioMode] = useState<AiStudioSubTab>(defaultMode);
+  const [visitedTabs, setVisitedTabs] = useState<Set<ConsolidatedTabKey>>(
+    () => new Set([resolveConsolidatedTab(defaultMode)])
+  );
+  const [automationSubMode, setAutomationSubMode] = useState<'ONE_CLICK' | 'STUDIO'>('ONE_CLICK');
+  const [scenarioImportSubMode, setScenarioImportSubMode] = useState<'SCENARIOS' | 'EXCEL_IMPORT'>(() =>
+    defaultMode === 'EXCEL_IMPORT' ? 'EXCEL_IMPORT' : 'SCENARIOS'
+  );
+  const [activeAiTool, setActiveAiTool] = useState<ConsolidatedAiToolKey>(() => {
+    if (defaultMode === 'CHAT') return 'NOTEBOOKLM';
+    return defaultToolTab === 'AUTOPILOT' ? 'CHAT' : defaultToolTab;
+  });
+  const [passedImageForVideo, setPassedImageForVideo] = useState<string | null>(null);
   const [showBulkGeneratorModal, setShowBulkGeneratorModal] = useState<boolean>(false);
+  const [aiTopicPrefill, setAiTopicPrefill] = useState<AiTopicPrefill | null>(null);
 
-  const [isGenerating, setIsGenerating] = useState<boolean>(false);
-  const [generatedQuestions, setGeneratedQuestions] = useState<any[]>([]);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    setStudioMode(defaultMode);
+    if (defaultMode === 'SCENARIOS' || defaultMode === 'EXCEL_IMPORT') {
+      setScenarioImportSubMode(defaultMode);
+    } else if (defaultMode === 'CHAT') {
+      setActiveAiTool('NOTEBOOKLM');
+    } else if (defaultMode === 'TOOLS' && activeAiTool === 'NOTEBOOKLM') {
+      setActiveAiTool(defaultToolTab === 'AUTOPILOT' ? 'CHAT' : defaultToolTab);
+    }
+  }, [defaultMode, modeTriggerNonce]);
 
-  // Auditing state
-  const [auditResults, setAuditResults] = useState<Record<number, any>>({});
-  const [auditingIdx, setAuditingIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (defaultToolTab === 'AUTOPILOT') {
+      setAutomationSubMode('STUDIO');
+      if (toolTabTriggerNonce > 0) {
+        setStudioMode('AUTOPILOT');
+      }
+    } else {
+      setActiveAiTool(defaultToolTab);
+    }
+  }, [defaultToolTab, toolTabTriggerNonce]);
 
-  const handleDomainChange = (newDomain: DigitalCompetencyDomainKey) => {
-    setDomain(newDomain);
-    const subList = DIGITAL_COMPETENCY_DOMAINS[newDomain].subCompetencies;
-    if (subList && subList.length > 0) {
-      setSubCompetency(subList[0].code);
+  const activeConsolidatedTab = resolveConsolidatedTab(studioMode);
+
+  useEffect(() => {
+    setVisitedTabs((prev) => {
+      if (prev.has(activeConsolidatedTab)) return prev;
+      const next = new Set(prev);
+      next.add(activeConsolidatedTab);
+      return next;
+    });
+  }, [activeConsolidatedTab]);
+
+  const handleSwitchStudioMode = (mode: AiStudioSubTab) => {
+    vibrateTap();
+    soundFx.playClick();
+    setStudioMode(mode);
+    onModeChange?.(mode);
+  };
+
+  const handleSwitchAiTool = (tool: ConsolidatedAiToolKey) => {
+    vibrateTap();
+    soundFx.playClick();
+    setActiveAiTool(tool);
+    if (tool === 'NOTEBOOKLM') {
+      setStudioMode('CHAT');
+      onModeChange?.('CHAT');
+    } else {
+      setStudioMode('TOOLS');
+      onModeChange?.('TOOLS');
+      onToolTabChange?.(tool);
     }
   };
 
-  const handleGenerate = async () => {
-    vibrateTap();
-    soundFx.playClick();
-    setIsGenerating(true);
-    setErrorMsg(null);
-    setSavedIds(new Set());
-    setAuditResults({});
-    setGroundingSources([]);
-    setSearchQueries([]);
-
-    try {
-      const selectedDoc = documents.find(d => d.id === selectedDocId);
-      const legalContext = selectedDoc 
-        ? `${selectedDoc.title} (${selectedDoc.documentNumber}). Tóm tắt: ${selectedDoc.summary}. Các điều khoản chính: ${selectedDoc.keyArticles?.map(a => `${a.article}: ${a.content}`).join('; ')}`
-        : 'Thông tư 02/2025/TT-BGDĐT Khung năng lực số cho người học';
-
-      const formatDetails = QUESTION_ROUND_FORMATS[roundFormat];
-
-      const res = await fetch('/api/ai/generate-advanced-question', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          stage,
-          roundFormat,
-          formatDetails,
-          domain,
-          subCompetency,
-          cognitiveLevel,
-          legalReference: `${selectedDoc?.title || 'Thông tư 02/2025/TT-BGDĐT'} (${subCompetency})`,
-          contextDoc: legalContext,
-          topicPrompt,
-          count: questionCount,
-          useSearchGrounding
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Lỗi khi gọi API AI biên soạn câu hỏi.');
-      }
-
-      setGeneratedQuestions(data.questions || []);
-      setGroundingSources(data.groundingSources || []);
-      setSearchQueries(data.searchQueries || []);
-      soundFx.playCorrect();
-      vibrateSuccess();
-    } catch (err: any) {
-      console.error('AI Generation Error:', err);
-      setErrorMsg(err.message || 'Không thể kết nối với máy chủ AI.');
-      soundFx.playError();
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleAuditQuestion = async (q: any, idx: number) => {
-    vibrateTap();
-    soundFx.playClick();
-    setAuditingIdx(idx);
-
-    try {
-      const res = await fetch('/api/ai/audit-question', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q })
-      });
-      const data = await res.json();
-      if (data.success && data.audit) {
-        setAuditResults(prev => ({ ...prev, [idx]: data.audit }));
-        soundFx.playCorrect();
-      }
-    } catch (e) {
-      console.error('Audit Error:', e);
-    } finally {
-      setAuditingIdx(null);
-    }
+  const handleSendImageToVideo = (base64Image: string) => {
+    setPassedImageForVideo(base64Image);
+    handleSwitchAiTool('VIDEO');
   };
 
   const handleUseNotebookLMContext = (params: {
@@ -228,183 +223,158 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
     docId?: string;
     contextText?: string;
   }) => {
-    if (params.topic) {
-      setTopicPrompt(params.topic);
-    }
-    if (params.docId) {
-      setSelectedDocId(params.docId);
-    }
-    setStudioMode('GENERATOR');
+    setAiTopicPrefill({
+      topic: params.topic || '',
+      legalReference: params.legalReference,
+      docId: params.docId,
+      nonce: Date.now()
+    });
+    handleSwitchStudioMode('GENERATOR');
     soundFx.playCorrect();
     vibrateSuccess();
   };
 
-  const createQuestionItemFromAI = (q: any, idx: number): QuestionItem => {
-    const formatMeta = QUESTION_ROUND_FORMATS[roundFormat];
-    
-    let roundName = formatMeta?.roundGroupName || 'Câu hỏi AI Sinh';
-    
-    if (stage === 'VONG_LOAI') {
-      roundName = formatMeta?.name || 'Vòng Loại';
-    }
-
-    const resolvedTimeLimit = q.timeLimit || formatMeta?.defaultTimeLimit || 20;
-    const resolvedPoints = q.points || formatMeta?.defaultPoints || 10;
-
-    return {
-      id: `AI_${Date.now().toString(36)}_${idx + 1}`,
-      round_name: roundName,
-      round_type: q.roundType || formatMeta?.defaultRoundType || (Object.keys(q.options || {}).length > 0 ? 'MULTIPLE_CHOICE' : 'SHORT_ANSWER'),
-      round_format: roundFormat,
-      category: `${DIGITAL_COMPETENCY_DOMAINS[domain].code}: ${DIGITAL_COMPETENCY_DOMAINS[domain].name}`,
-      question_text: q.questionText,
-      options: q.options || {},
-      correct_key: q.correctKey,
-      explanation: q.explanation || '',
-      time_limit: resolvedTimeLimit,
-      points: resolvedPoints,
-      stage,
-      cognitive_level: (q.cognitiveLevel as CognitiveLevel) || cognitiveLevel,
-      digital_competency_domain: domain,
-      digital_sub_competency: subCompetency,
-      legal_reference: q.legalReference || `Thông tư 02/2025/TT-BGDĐT (${subCompetency})`,
-      tags: q.tags || [],
-      media_type: q.mediaType || 'NONE',
-      obstacle_info: q.obstacleInfo ? {
-        obstacleKey: (q.obstacleInfo as any).answerText || (q.obstacleInfo as any).obstacleKey || q.correctKey,
-        obstacleImage: (q.obstacleInfo as any).obstacleImage || '',
-        explanation: (q.obstacleInfo as any).clueText || (q.obstacleInfo as any).explanation || ''
-      } : undefined,
-      approval_status: questionBankManager.canAutoApprove() ? 'APPROVED' : 'PENDING_REVIEW',
-      created_by: `Trợ lý AI (${questionBankManager.getCurrentUser().name})`,
-      created_at: Date.now(),
-      ai_disclosure: {
-        isAiAssisted: true,
-        model: 'Gemini AI Studio',
-        generatedAt: new Date().toISOString(),
-        lawRef: 'Luật Trí tuệ nhân tạo 134/2025/QH15 (Điều 11)'
-      }
-    };
-  };
-
-  const handleEditBeforeSave = (q: any, idx: number) => {
-    if (onEditQuestion) {
-      const draftItem = createQuestionItemFromAI(q, idx);
-      onEditQuestion(draftItem);
-      setSavedIds(prev => new Set(prev).add(idx));
-    }
-  };
-
-  const handleSaveToBank = (q: any, idx: number) => {
-    const newItem = createQuestionItemFromAI(q, idx);
-    questionBankManager.addQuestion(newItem);
-    setSavedIds(prev => new Set(prev).add(idx));
-    if (onQuestionCreated) onQuestionCreated();
-  };
-
-  const handleSaveAll = () => {
-    generatedQuestions.forEach((q, idx) => {
-      if (!savedIds.has(idx)) {
-        handleSaveToBank(q, idx);
-      }
-    });
-  };
-
-  const handleStageChange = (newStage: CompetitionStage) => {
-    setStage(newStage);
-    if (newStage === 'VONG_LOAI') {
-      setRoundGroup('VONG_LOAI');
-      setRoundFormat('BGD_MULTIPLE_CHOICE');
-    } else if (roundGroup === 'VONG_LOAI') {
-      setRoundGroup('KHOI_DONG');
-      setRoundFormat('KHOI_DONG_RIENG');
-    }
-  };
-
-  const handleRoundGroupChange = (newGroup: BtiRoundGroupKey) => {
-    setRoundGroup(newGroup);
-    if (newGroup === 'VONG_LOAI' && stage !== 'VONG_LOAI') {
-      setStage('VONG_LOAI');
-    } else if (newGroup !== 'VONG_LOAI' && stage === 'VONG_LOAI') {
-      setStage('BAN_KET_1');
-    }
-    const formats = getActiveFormatsForRoundGroup(newGroup);
-    if (formats.length > 0) {
-      setRoundFormat(formats[0].format);
-    }
-  };
-
-  const handleFormatChange = (fmt: QuestionRoundFormat) => {
-    setRoundFormat(fmt);
-    const grp = getRoundGroupByFormat(fmt);
-    setRoundGroup(grp);
-  };
-
-  const currentFormatMeta = QUESTION_ROUND_FORMATS[roundFormat];
-
   return (
     <div className="space-y-4 animate-fadeIn">
-      {/* 1. COMPACT TOP HEADER STRIP & MODE TOGGLE */}
-      <div className="fluent-card px-4 py-3 border border-theme-accent/25 rounded-[6px] shadow-md flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[4px] bg-theme-accent/15 border border-theme-accent/30 flex items-center justify-center text-theme-accent shrink-0 shadow-sm">
-            <Sparkles className="w-4 h-4 text-theme-accent" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-white tracking-wide">
-                Trợ Lý AI Soạn Thảo & Khảo Thí BTI 2026
-              </h2>
-              <span className="fluent-badge fluent-badge-accent text-[10px]">
-                TT 02/2025/TT-BGDĐT
-              </span>
-            </div>
-            <p className="text-[11px] text-[#B6A6D8] font-sans">
-              Biên soạn câu hỏi phân hóa cao & Trò chuyện cố vấn chuyên sâu cùng Trợ lý AI BTI
-            </p>
-          </div>
+      {/* 1. STREAMLINED 4-TAB WORKSPACE BAR */}
+      <div className="pb-2 border-b border-white/10">
+        <div
+          role="tablist"
+          aria-label="Phân khu Soạn Đề và Trợ Lý AI"
+          className="flex items-center gap-1 overflow-x-auto custom-scrollbar"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsolidatedTab === 'MANUAL'}
+            onClick={() => handleSwitchStudioMode('GENERATOR')}
+            className={`px-3.5 py-2 text-xs font-sans font-semibold rounded-[4px] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              activeConsolidatedTab === 'MANUAL'
+                ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <PenSquare className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
+            <span>Soạn Thủ Công</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsolidatedTab === 'AUTOMATION'}
+            onClick={() => {
+              handleSwitchStudioMode('AUTOPILOT');
+              onOpenAuthoringSuite?.();
+            }}
+            className={`px-3.5 py-2 text-xs font-sans font-semibold rounded-[4px] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              activeConsolidatedTab === 'AUTOMATION'
+                ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>AutoPilot &amp; Hàng Loạt</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsolidatedTab === 'SCENARIO_IMPORT'}
+            onClick={() => handleSwitchStudioMode(scenarioImportSubMode)}
+            className={`px-3.5 py-2 text-xs font-sans font-semibold rounded-[4px] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              activeConsolidatedTab === 'SCENARIO_IMPORT'
+                ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span>Kịch Bản &amp; Nhập Đề</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsolidatedTab === 'AI_TOOLS'}
+            onClick={() => handleSwitchStudioMode(activeAiTool === 'NOTEBOOKLM' ? 'CHAT' : 'TOOLS')}
+            className={`px-3.5 py-2 text-xs font-sans font-semibold rounded-[4px] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              activeConsolidatedTab === 'AI_TOOLS'
+                ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border border-[#F7CAC9]/40'
+                : 'text-[#B6A6D8] border border-transparent hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Cpu className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+            <span>Trợ Lý &amp; Studio AI</span>
+          </button>
         </div>
+      </div>
 
-        {/* Tab Mode Switcher: Studio Generator vs Chat NotebookLM Grounded */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center p-0.5 rounded-[6px] bg-[#0D0420] border border-white/12">
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setStudioMode('GENERATOR');
-              }}
-              className={`fluent-subtab-btn text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                studioMode === 'GENERATOR'
-                  ? 'fluent-btn-primary shadow-md'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <Sparkles className={`w-3.5 h-3.5 ${studioMode === 'GENERATOR' ? 'text-[#190839]' : 'text-amber-300'}`} />
-              <span>Soạn Thảo Đề Thi AI</span>
-            </button>
+      {/* 2. TAB 1 DEFAULT: UNIFIED MANUAL-FIRST AUTHORING + COLLAPSIBLE AI ASSISTANT */}
+      {visitedTabs.has('MANUAL') && (
+        <div className={activeConsolidatedTab === 'MANUAL' ? 'block' : 'hidden'}>
+          <UnifiedQuestionAuthoringView
+            questionToEdit={authoringQuestion}
+            initialRoundGroup={authoringInitialRound}
+            initialDomain={authoringInitialDomain}
+            initialCognitiveLevel={authoringInitialLevel}
+            defaultTab={authoringDefaultTab}
+            sessionNonce={authoringSessionNonce}
+            returnLabel={authoringReturnLabel}
+            onCancelReturn={onCancelAuthoringReturn}
+            onClearEditTarget={onClearAuthoringTarget}
+            aiTopicPrefill={aiTopicPrefill}
+            onConsumeAiPrefill={() => setAiTopicPrefill(null)}
+            isActiveView={isActiveMainTab && activeConsolidatedTab === 'MANUAL'}
+            onOpenBulkGenerator={() => setShowBulkGeneratorModal(true)}
+            onSaved={(savedQ) => {
+              if (onQuestionSaved) {
+                onQuestionSaved(savedQ, Boolean(authoringQuestion));
+              } else if (onQuestionCreated) {
+                onQuestionCreated();
+              }
+            }}
+          />
+        </div>
+      )}
 
-            <button
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setStudioMode('CHAT');
-              }}
-              className={`fluent-subtab-btn text-xs font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                studioMode === 'CHAT'
-                  ? 'fluent-btn-primary shadow-md'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <BookOpen className={`w-3.5 h-3.5 ${studioMode === 'CHAT' ? 'text-[#190839]' : 'text-amber-300'}`} />
-              <span>Chat NotebookLM (Nguồn Luật)</span>
-            </button>
-          </div>
+      {/* 3. TAB 2: UNIFIED AUTOPILOT & BULK BATCH WORKSPACE */}
+      {visitedTabs.has('AUTOMATION') && (
+        <div className={activeConsolidatedTab === 'AUTOMATION' ? 'block space-y-4' : 'hidden'}>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div className="flex items-center gap-1 p-1 rounded-[4px] bg-[#16082E] border border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  vibrateTap();
+                  soundFx.playClick();
+                  setAutomationSubMode('ONE_CLICK');
+                }}
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  automationSubMode === 'ONE_CLICK'
+                    ? 'bg-white/12 text-white'
+                    : 'text-[#B6A6D8] hover:text-white'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>AutoPilot 1-Click</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  vibrateTap();
+                  soundFx.playClick();
+                  setAutomationSubMode('STUDIO');
+                }}
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  automationSubMode === 'STUDIO'
+                    ? 'bg-white/12 text-white'
+                    : 'text-[#B6A6D8] hover:text-white'
+                }`}
+              >
+                <Cpu className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                <span>AutoPilot Studio (Theo Luồng)</span>
+              </button>
+            </div>
 
-          {/* Gemini AI Studio Quick Shortcuts */}
-          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
               onClick={() => {
@@ -412,662 +382,153 @@ export const AIQuestionStudio: React.FC<AIQuestionStudioProps> = ({ onQuestionCr
                 soundFx.playClick();
                 setShowBulkGeneratorModal(true);
               }}
-              className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer hover:border-sky-400/50"
-              title="Mở hộp thoại Sinh câu hỏi hàng loạt tự động bằng Agent Antigravity"
+              className="fluent-btn-primary px-3.5 py-1.5 rounded-[4px] text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              title="Sinh bộ câu hỏi hàng loạt theo ma trận năng lực số"
             >
-              <Zap className="w-3.5 h-3.5 text-sky-300 fill-current" />
-              <span>Sinh Hàng Loạt (Antigravity)</span>
+              <Layers className="w-3.5 h-3.5 text-[#190839] shrink-0" />
+              <span>Sinh Hàng Loạt Theo Ma Trận</span>
             </button>
+          </div>
 
-            {onOpenAuthoringSuite && (
+          {automationSubMode === 'ONE_CLICK' ? (
+            <AutopilotAuthoringPage
+              initialPrompt={autopilotInitialPrompt}
+              onConsumeInitialPrompt={onConsumeAutopilotPrompt}
+              onSuccessAdded={onAutopilotSuccessAdded}
+              onShowToast={onShowToast}
+              onNavigateToQuestions={onNavigateToQuestions}
+            />
+          ) : (
+            <div className="fluent-card rounded-[6px] border border-white/12 p-3 sm:p-4 min-h-[580px] flex flex-col">
+              <AutopilotStudioTab />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. TAB 3: SCENARIOS & MULTI-FORMAT IMPORT */}
+      {visitedTabs.has('SCENARIO_IMPORT') && (
+        <div className={activeConsolidatedTab === 'SCENARIO_IMPORT' ? 'block space-y-4' : 'hidden'}>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div className="flex items-center gap-1 p-1 rounded-[4px] bg-[#16082E] border border-white/10">
               <button
                 type="button"
                 onClick={() => {
-                  vibrateTap();
-                  soundFx.playClick();
-                  onOpenAuthoringSuite();
+                  setScenarioImportSubMode('SCENARIOS');
+                  handleSwitchStudioMode('SCENARIOS');
                 }}
-                className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-amber-200 text-[11px] font-sans font-semibold flex items-center gap-1.5 transition cursor-pointer hover:border-amber-400/50"
-                title="Mở AutoPilot Soạn Đề Toàn Diện 1-Click"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>AutoPilot Soạn Đề</span>
-              </button>
-            )}
-
-            {onOpenGeminiStudio && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    soundFx.playClick();
-                    setStudioMode('CHAT');
-                  }}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-purple-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-purple-400/50"
-                  title="Mở Chat NotebookLM tra cứu căn cứ pháp lý & trích dẫn điều khoản"
-                >
-                  <BookOpen className="w-3 h-3 text-amber-300" />
-                  <span className="hidden sm:inline">NotebookLM</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenGeminiStudio('ANTIGRAVITY')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-sky-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-sky-400/50"
-                  title="Thẩm định mã nguồn & thuật toán trong Remote Sandbox với Agent Antigravity"
-                >
-                  <Terminal className="w-3 h-3 text-sky-400" />
-                  <span className="hidden sm:inline">Agent Antigravity</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenGeminiStudio('DEEP_RESEARCH')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-emerald-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-emerald-400/50"
-                  title="Khảo cứu học thuật & đối sánh pháp quy Thông tư 02 với Agent Deep Research Pro"
-                >
-                  <Compass className="w-3 h-3 text-emerald-400" />
-                  <span className="hidden sm:inline">Deep Research</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenGeminiStudio('IMAGE')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-theme-accent text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-theme-accent/50"
-                  title="Tạo ảnh minh họa câu hỏi với Gemini Flash Image"
-                >
-                  <ImageIcon className="w-3 h-3 text-theme-accent" />
-                  <span className="hidden sm:inline">Tạo Ảnh</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenGeminiStudio('VIDEO')}
-                  className="fluent-btn-secondary px-2.5 py-1.5 rounded-[4px] text-cyan-200 text-[11px] font-sans font-medium flex items-center gap-1.5 transition cursor-pointer hover:border-cyan-400/50"
-                  title="Tạo video minh họa với Veo 3.1"
-                >
-                  <Film className="w-3 h-3 text-cyan-300" />
-                  <span className="hidden sm:inline">Video Veo</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. NOTEBOOKLM CHAT MODE OR GENERATOR MODE */}
-      {studioMode === 'CHAT' ? (
-        <div className="fluent-card p-4 sm:p-5 rounded-[6px] border border-theme-accent/25 shadow-xl animate-fadeIn min-h-[620px]">
-          <NotebookLMChatView onUseForExamQuestion={handleUseNotebookLMContext} />
-        </div>
-      ) : (
-        /* MAIN 2-COLUMN WORKSPACE GRID (GENERATOR) */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* LEFT COLUMN (5 COLS): STREAMLINED CONFIGURATION PANEL */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="fluent-card p-3.5 sm:p-4 rounded-[6px] space-y-3">
-            {/* Group Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-white/10 text-xs">
-              <span className="font-bold text-white font-sans flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-theme-accent" />
-                Cấu Hình Khảo Thí &amp; Ma Trận
-              </span>
-              <span className="fluent-badge fluent-badge-accent text-[10px]">BTI Studio</span>
-            </div>
-
-            {/* Row 1: Giai đoạn & Vòng thi (2 cols) */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
-                  1. Giai đoạn:
-                </label>
-                <select
-                  value={stage}
-                  onChange={e => handleStageChange(e.target.value as CompetitionStage)}
-                  className="fluent-input fluent-select w-full px-2 py-1.5 text-xs text-white focus:outline-none truncate font-medium"
-                >
-                  {Object.values(COMPETITION_STAGES).map(s => (
-                    <option key={s.stage} value={s.stage} className="bg-[#190839] text-white">
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-sans text-sky-300 mb-1 font-semibold">
-                  2. Phần thi / Vòng:
-                </label>
-                {stage === 'VONG_LOAI' ? (
-                  <div className="fluent-box-nested px-2 py-1.5 text-xs text-sky-300 font-sans truncate font-medium">
-                    Chuẩn <span className="font-mono tabular-nums">28</span> câu
-                  </div>
-                ) : (
-                  <select
-                    value={roundGroup}
-                    onChange={e => handleRoundGroupChange(e.target.value as BtiRoundGroupKey)}
-                    className="fluent-input fluent-select w-full px-2 py-1.5 text-xs text-sky-200 focus:outline-none truncate font-medium"
-                  >
-                    {getRoundGroupsForStage(stage).map(g => (
-                      <option key={g.key} value={g.key} className="bg-[#190839] text-sky-200">
-                        {g.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            </div>
-
-            {/* Row 2: Dạng đề thi & Rule summary strip */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-sans text-amber-300 font-semibold">
-                  3. Dạng câu hỏi / Thể thức:
-                </label>
-                {currentFormatMeta && (
-                  <button
-                    type="button"
-                    onClick={() => setShowRuleDetails(!showRuleDetails)}
-                    className="text-[10.5px] text-amber-300/80 hover:text-amber-200 underline font-sans cursor-pointer flex items-center gap-0.5"
-                  >
-                    <span>{showRuleDetails ? 'Ẩn luật' : 'Xem luật'}</span>
-                    {showRuleDetails ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
-                  </button>
-                )}
-              </div>
-              <select
-                value={roundFormat}
-                onChange={e => handleFormatChange(e.target.value as QuestionRoundFormat)}
-                className="fluent-input fluent-select w-full px-2.5 py-1.5 text-xs text-amber-200 focus:outline-none font-medium truncate"
-              >
-                {getActiveFormatsForRoundGroup(stage === 'VONG_LOAI' ? 'VONG_LOAI' : roundGroup).map(fmt => (
-                  <option key={fmt.format} value={fmt.format} className="bg-[#190839] text-amber-200">
-                    {fmt.name}
-                  </option>
-                ))}
-              </select>
-
-              {/* Compact Format Rules Pill Strip */}
-              {currentFormatMeta && (
-                <div className="mt-1.5 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono tabular-nums text-[#B6A6D8] flex-wrap">
-                    <span className="fluent-badge text-sky-300">
-                      {currentFormatMeta.defaultTimeLimit}s
-                    </span>
-                    <span className="fluent-badge text-amber-300 font-sans">
-                      <span className="font-mono tabular-nums">{currentFormatMeta.defaultPoints}</span> điểm
-                    </span>
-                    <span className="fluent-badge text-rose-300 font-sans truncate max-w-[180px]">
-                      {currentFormatMeta.ruleSection}
-                    </span>
-                  </div>
-
-                  {showRuleDetails && (
-                    <div className="fluent-box-nested p-2 text-[10.5px] text-white/80 space-y-1 animate-fadeIn border-amber-500/25">
-                      <p><strong className="text-white">Mô tả:</strong> {currentFormatMeta.description}</p>
-                      <p className="text-emerald-300"><strong className="text-emerald-400">Cách chấm:</strong> {currentFormatMeta.scoringRule}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Row 3: Miền Năng Lực & Năng Lực Thành Phần (2 cols) */}
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/5">
-              <div>
-                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
-                  4. Miền năng lực (TT 02):
-                </label>
-                <select
-                  value={domain}
-                  onChange={e => handleDomainChange(e.target.value as DigitalCompetencyDomainKey)}
-                  className="fluent-input fluent-select w-full px-2 py-1.5 text-xs text-white focus:outline-none truncate font-medium"
-                >
-                  {Object.values(DIGITAL_COMPETENCY_DOMAINS).map(d => (
-                    <option key={d.key} value={d.key} className="bg-[#190839] text-white">
-                      {d.code}: {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold">
-                  5. Năng lực thành phần:
-                </label>
-                <select
-                  value={subCompetency}
-                  onChange={e => setSubCompetency(e.target.value)}
-                  className="fluent-input fluent-select w-full px-2 py-1.5 text-xs text-purple-200 focus:outline-none truncate font-medium"
-                >
-                  {DIGITAL_COMPETENCY_DOMAINS[domain].subCompetencies.map(sub => (
-                    <option key={sub.code} value={sub.code} className="bg-[#190839] text-purple-200">
-                      {sub.code}: {sub.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Row 4: Mức Độ Nhận Thức (4-Pill Segmented Buttons) */}
-            <div>
-              <label className="block text-[11px] font-sans text-white/75 mb-1.5 font-semibold">
-                6. Mức độ nhận thức (Độ khó):
-              </label>
-              <div className="grid grid-cols-4 gap-1.5">
-                {COGNITIVE_PILLS.map(p => {
-                  const isSelected = cognitiveLevel === p.level;
-                  return (
-                    <button
-                      key={p.level}
-                      type="button"
-                      onClick={() => {
-                        vibrateTap();
-                        soundFx.playClick();
-                        setCognitiveLevel(p.level);
-                      }}
-                      className={`fluent-subtab-btn py-1.5 px-1 rounded-[4px] border text-center transition cursor-pointer text-xs select-none flex-col justify-center ${
-                        isSelected
-                          ? p.activeClass
-                          : 'fluent-box-nested text-white/70 hover:text-white hover:border-white/20'
-                      }`}
-                      title={p.label}
-                    >
-                      <span className="block font-mono font-bold">{p.short}</span>
-                      <span className="text-[9.5px] font-sans block opacity-85 truncate">{p.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Row 5: Văn Bản Pháp Lý Tham Chiếu */}
-            <div>
-              <label className="block text-[11px] font-sans text-white/75 mb-1 font-semibold flex items-center justify-between">
-                <span className="flex items-center gap-1">
-                  <Scale className="w-3 h-3 text-emerald-400" />
-                  <span>7. Căn cứ văn bản pháp lý:</span>
-                </span>
-                <span className="fluent-badge fluent-badge-success text-[10px]">
-                  <span className="font-mono tabular-nums mr-1">{documents.length}</span> văn bản
-                </span>
-              </label>
-              <select
-                value={selectedDocId}
-                onChange={e => setSelectedDocId(e.target.value)}
-                className="fluent-input fluent-select w-full px-2 py-1.5 text-xs text-white focus:outline-none truncate font-medium"
-              >
-                {documents.map(doc => (
-                  <option key={doc.id} value={doc.id} className="bg-[#190839] text-white">
-                    {doc.documentNumber} - {doc.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Row 6: Chủ Đề / Gợi Ý Prompt */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-sans text-white/75 font-semibold">
-                  8. Gợi ý chủ đề / Tình huống thực tế:
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    vibrateTap();
-                    soundFx.playClick();
-                    const suggestions = AI_KEYWORD_SUGGESTIONS[domain as string] || AI_KEYWORD_SUGGESTIONS['MIEN_4'];
-                    const randomKeyword = suggestions[Math.floor(Math.random() * suggestions.length)];
-                    setTopicPrompt(randomKeyword);
-                  }}
-                  className="fluent-btn-secondary text-[10.5px] text-amber-300 hover:text-amber-200 font-sans flex items-center gap-1 px-2 py-0.5 rounded-[4px] cursor-pointer transition"
-                >
-                  <Lightbulb className="w-3 h-3 text-amber-300" />
-                  <span>Gợi ý ngẫu nhiên</span>
-                </button>
-              </div>
-
-              <textarea
-                value={topicPrompt}
-                onChange={e => setTopicPrompt(e.target.value)}
-                rows={2}
-                placeholder="Nhập tình huống, công nghệ thực tế, hoặc gợi ý cụ thể..."
-                className="fluent-input fluent-textarea w-full p-2 text-xs text-white placeholder-white/30 focus:outline-none leading-relaxed font-sans"
-              />
-
-              {/* Keyword Chips */}
-              <div className="flex flex-wrap gap-1 mt-1.5">
-                {(AI_KEYWORD_SUGGESTIONS[domain as string] || []).slice(0, 3).map((keyword, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => {
-                      vibrateTap();
-                      setTopicPrompt(keyword);
-                    }}
-                    className="fluent-badge text-sky-200 hover:text-white hover:border-sky-400/50 transition cursor-pointer truncate max-w-full text-left font-sans"
-                    title={keyword}
-                  >
-                    #{keyword}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Row 7: Google Search Grounding Inline Switch */}
-            <div className="fluent-box-nested flex items-center justify-between p-2.5 rounded-[4px] text-xs">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-emerald-300">
-                <input
-                  type="checkbox"
-                  checked={useSearchGrounding}
-                  onChange={e => setUseSearchGrounding(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded-[2px] border-emerald-500 bg-black text-emerald-500 focus:ring-emerald-400 accent-emerald-500 cursor-pointer"
-                />
-                <span className="flex items-center gap-1.5 font-sans text-[11px]">
-                  <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Tra cứu Google Search Grounding</span>
-                </span>
-              </label>
-              <span className="fluent-badge fluent-badge-success text-[9.5px] font-mono">
-                Web 2026
-              </span>
-            </div>
-
-            {/* Row 8: Question Count & Primary Submit Button */}
-            <div className="flex items-center gap-2 pt-1 border-t border-white/10">
-              <div className="w-24 shrink-0">
-                <select
-                  value={questionCount}
-                  onChange={e => setQuestionCount(Number(e.target.value))}
-                  className="fluent-input fluent-select w-full px-2 py-2 text-xs text-white text-center focus:outline-none font-mono font-bold"
-                  title="Số lượng câu hỏi cần sinh"
-                >
-                  <option value={1} className="bg-[#190839]">1 câu</option>
-                  <option value={2} className="bg-[#190839]">2 câu</option>
-                  <option value={3} className="bg-[#190839]">3 câu</option>
-                  <option value={5} className="bg-[#190839]">5 câu</option>
-                </select>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleGenerate}
-                disabled={isGenerating}
-                className="fluent-btn-primary flex-1 py-2 px-3 text-xs font-bold font-sans flex items-center justify-center gap-2 shadow-lg transition disabled:opacity-50 cursor-pointer"
-              >
-                {isGenerating ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#190839]" />
-                    <span>AI Đang Soạn Đề...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#190839]" />
-                    <span>Khởi Tạo Bằng AI</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN (7 COLS): GENERATED RESULTS & AUDIT CARDS */}
-        <div className="lg:col-span-7 space-y-3">
-          {/* Header Row */}
-          <div className="flex items-center justify-between pb-1">
-            <h3 className="text-xs font-bold text-white font-sans flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-emerald-400" />
-              <span>Kết Quả AI Soạn Thảo (<span className="font-mono tabular-nums">{generatedQuestions.length}</span>)</span>
-            </h3>
-            {generatedQuestions.length > 0 && (
-              <button
-                type="button"
-                onClick={handleSaveAll}
-                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold font-sans rounded-[4px] transition flex items-center gap-1.5 shadow-sm cursor-pointer"
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Lưu Tất Cả (<span className="font-mono tabular-nums">{generatedQuestions.length - savedIds.size}</span>)</span>
-              </button>
-            )}
-          </div>
-
-          {/* Error Banner */}
-          {errorMsg && (
-            <div className="fluent-card p-3 border-rose-500/40 bg-rose-950/30 text-rose-300 text-xs rounded-[4px] flex items-start gap-2.5 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold">Lỗi biên soạn câu hỏi:</p>
-                <p className="text-white/80 mt-0.5">{errorMsg}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Search Grounding Sources Display */}
-          {groundingSources.length > 0 && (
-            <div className="fluent-card p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-[4px] space-y-1.5 animate-fadeIn">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-emerald-300 flex items-center gap-1.5 font-sans text-[11px]">
-                  <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Nguồn Trích Dẫn Thực Tế (<span className="font-mono tabular-nums">{groundingSources.length}</span>):</span>
-                </span>
-                {searchQueries.length > 0 && (
-                  <span className="text-[10px] text-white/50 font-mono truncate max-w-xs">
-                    {searchQueries.join(', ')}
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                {groundingSources.map((source, idx) => (
-                  <a
-                    key={idx}
-                    href={source.uri}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 bg-black/40 hover:bg-black/70 border border-emerald-500/20 hover:border-emerald-400/50 rounded flex items-center justify-between text-emerald-200 transition text-[11px] group"
-                  >
-                    <span className="truncate pr-2 font-medium group-hover:underline">{source.title || source.uri}</span>
-                    <ExternalLink className="w-3 h-3 text-emerald-400 shrink-0" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Loading State */}
-          {isGenerating && (
-            <div className="fluent-card p-6 rounded-[6px] border border-sky-500/30 text-center space-y-2.5 bg-[#190839]">
-              <RefreshCw className="w-6 h-6 text-sky-400 animate-spin mx-auto" />
-              <p className="text-xs font-bold text-white font-sans">Đang kết nối Gemini Pro &amp; Khảo thí TT 02/2025...</p>
-              <p className="text-[11px] text-white/50 max-w-md mx-auto font-sans">
-                Đối chiếu căn cứ pháp lý, tính điểm phân hóa và tạo phương án nhiễu khoa học...
-              </p>
-            </div>
-          )}
-
-          {/* Empty State */}
-          {!isGenerating && generatedQuestions.length === 0 && !errorMsg && (
-            <div className="fluent-card p-8 rounded-[6px] border border-white/10 text-center space-y-2 bg-[#160A2A]">
-              <div className="w-10 h-10 rounded-[6px] bg-white/5 border border-white/12 flex items-center justify-center mx-auto text-theme-accent">
-                <Sparkles className="w-5 h-5 text-theme-accent" />
-              </div>
-              <p className="text-xs font-bold text-white font-sans">Chưa có câu hỏi nào được sinh</p>
-              <p className="text-[11px] text-white/55 max-w-md mx-auto font-sans">
-                Chọn giai đoạn thi, miền năng lực số và bấm &quot;Khởi Tạo Bằng AI&quot; để trợ lý tự động biên soạn câu hỏi chuẩn xác kèm căn cứ pháp lý.
-              </p>
-            </div>
-          )}
-
-          {/* Generated Question Cards */}
-          {generatedQuestions.map((q, idx) => {
-            const isSaved = savedIds.has(idx);
-            const audit = auditResults[idx];
-            const isAuditing = auditingIdx === idx;
-
-            return (
-              <div 
-                key={idx} 
-                className={`fluent-question-box p-3.5 sm:p-4 rounded-[6px] transition-all space-y-2.5 ${
-                  isSaved ? 'border-emerald-500/50 bg-emerald-950/15' : ''
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  scenarioImportSubMode === 'SCENARIOS'
+                    ? 'bg-white/12 text-white'
+                    : 'text-[#B6A6D8] hover:text-white'
                 }`}
               >
-                {/* Header Meta */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-                  <div className="flex items-center flex-wrap gap-1.5">
-                    <span className="fluent-badge fluent-badge-accent text-[11px] font-mono tabular-nums font-bold">
-                      #{idx + 1}
-                    </span>
-                    <span className="fluent-badge text-purple-300 font-sans">
-                      {q.cognitiveLevel || cognitiveLevel}
-                    </span>
-                    {q.mediaType && q.mediaType !== 'NONE' && (
-                      <span className="fluent-badge text-pink-300 flex items-center gap-1 font-mono">
-                        <ImageIcon className="w-2.5 h-2.5" /> {q.mediaType}
-                      </span>
-                    )}
-                    {q.tags && q.tags.map((tag: string, i: number) => (
-                      <span key={i} className="fluent-badge text-amber-300/90 font-sans">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
+                <Theater className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+                <span>Kịch Bản Tương Tác</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setScenarioImportSubMode('EXCEL_IMPORT');
+                  handleSwitchStudioMode('EXCEL_IMPORT');
+                }}
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  scenarioImportSubMode === 'EXCEL_IMPORT'
+                    ? 'bg-white/12 text-white'
+                    : 'text-[#B6A6D8] hover:text-white'
+                }`}
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                <span>Nhập &amp; Mẫu Excel</span>
+              </button>
+            </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleAuditQuestion(q, idx)}
-                      disabled={isAuditing}
-                      className="fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans font-semibold text-amber-300 flex items-center gap-1 transition cursor-pointer"
-                      title="Chấm điểm thẩm định hội đồng khảo thí"
-                    >
-                      {isAuditing ? <RefreshCw className="w-3 h-3 animate-spin" /> : <ShieldCheck className="w-3 h-3 text-amber-400" />}
-                      <span>Thẩm Định</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleEditBeforeSave(q, idx)}
-                      disabled={isSaved}
-                      className={`fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans font-semibold flex items-center gap-1 transition cursor-pointer ${
-                        isSaved ? 'opacity-60 cursor-not-allowed text-purple-300' : 'text-white'
-                      }`}
-                      title="Mở trình soạn thảo chi tiết trước khi lưu"
-                    >
-                      <Sparkles className="w-3 h-3 text-theme-accent" />
-                      <span>Sửa &amp; Lưu</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSaveToBank(q, idx)}
-                      disabled={isSaved}
-                      className={`fluent-btn-primary px-3 py-1 text-[11px] font-sans font-bold flex items-center gap-1 transition cursor-pointer ${
-                        isSaved ? 'opacity-70 cursor-not-allowed' : 'shadow-sm'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>{isSaved ? 'Đã Lưu' : 'Lưu Nhanh'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Obstacle Info if VCNV */}
-                {q.obstacleInfo && (
-                  <div className="fluent-box-nested p-2.5 rounded-[4px] text-xs space-y-0.5 font-sans border-amber-500/20">
-                    <div className="flex items-center gap-1.5 text-amber-300 font-bold mb-0.5">
-                      <Target className="w-3 h-3" />
-                      <span>Thông tin Vượt Chướng Ngại Vật</span>
-                    </div>
-                    <p className="text-white/80">
-                      Hàng ngang: <strong className="text-white font-mono tabular-nums">{q.obstacleInfo.rowNumber}</strong> (<span className="font-mono tabular-nums">{q.obstacleInfo.rowLength}</span> ký tự)
-                    </p>
-                    <p className="text-white/70">Gợi ý: {q.obstacleInfo.clueText}</p>
-                  </div>
-                )}
-
-                {/* Question Text */}
-                <p className="text-sm font-semibold font-sans text-white leading-relaxed">
-                  {q.questionText}
-                </p>
-
-                {/* Options Grid */}
-                {q.options && Object.keys(q.options).length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-                    {Object.entries(q.options).map(([optKey, optText]) => {
-                      const isCorrect = q.correctKey === optKey || q.correctKey?.includes(optKey);
-                      return (
-                        <div
-                          key={optKey}
-                          className={`fluent-option-btn p-2 rounded-[4px] text-xs flex items-start gap-2 ${
-                            isCorrect ? 'selected font-semibold' : ''
-                          }`}
-                        >
-                          <span className={`fluent-option-badge w-4 h-4 flex items-center justify-center font-bold text-[10px] shrink-0 font-mono ${
-                            isCorrect ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black' : 'text-white/80'
-                          }`}>
-                            {optKey}
-                          </span>
-                          <span className="leading-snug text-white/90 font-sans">{String(optText)}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Answer, Explanation & Legal Reference */}
-                <div className="fluent-box-nested p-2.5 rounded-[4px] space-y-1.5 text-xs font-sans">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-emerald-400 font-bold">Đáp án:</span>
-                    <span className="fluent-badge fluent-badge-success text-[11px] font-mono font-bold">
-                      {q.correctKey}
-                    </span>
-                  </div>
-                  <p className="text-white/80 text-[11.5px] leading-relaxed">
-                    <span className="font-semibold text-white/95">Giải thích:</span> {q.explanation}
-                  </p>
-                  {q.legalReference && (
-                    <p className="text-amber-300/90 text-[11px] flex items-center gap-1 pt-1 border-t border-white/5">
-                      <Scale className="w-3 h-3 text-amber-400 shrink-0" />
-                      <span>Căn cứ: <strong>{q.legalReference}</strong></span>
-                    </p>
-                  )}
-                </div>
-
-                {/* Audit Feedback Panel */}
-                {audit && (
-                  <div className="fluent-box-nested p-2.5 border-amber-500/40 rounded-[4px] space-y-1.5 text-xs animate-fadeIn font-sans">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-300 flex items-center gap-1.5 text-[11px]">
-                        <FileCheck2 className="w-3.5 h-3.5" />
-                        Đánh Giá Thẩm Định Hội Đồng Khảo Thí:
-                      </span>
-                      <span className="fluent-badge fluent-badge-success text-[11px] font-mono tabular-nums font-bold">
-                        {audit.qualityScore}/100 Điểm
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-white/80 pt-0.5">
-                      <div>
-                        <span className="text-emerald-400 font-bold block">Ưu điểm:</span>
-                        <ul className="list-disc pl-4 space-y-0.5 text-white/75">
-                          {audit.strengths?.map((s: string, i: number) => <li key={i}>{s}</li>)}
-                        </ul>
-                      </div>
-                      <div>
-                        <span className="text-rose-400 font-bold block">Lưu ý / Cải thiện:</span>
-                        <ul className="list-disc pl-4 space-y-0.5 text-white/75">
-                          {audit.weaknesses?.map((w: string, i: number) => <li key={i}>{w}</li>)}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                )}
+            {onOpenImportHub && scenarioImportSubMode === 'EXCEL_IMPORT' && (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onOpenImportHub('EXCEL_TEXT')}
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span>Nhập Text / Excel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenImportHub('SCANNER')}
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Camera className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Quét Ảnh / PDF (OCR)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenImportHub('DRIVE')}
+                  className="fluent-btn-secondary px-3 py-1.5 rounded-[4px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <HardDrive className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Google Drive</span>
+                </button>
               </div>
-            );
-          })}
+            )}
+          </div>
+
+          {scenarioImportSubMode === 'SCENARIOS' ? (
+            <InteractiveScenarioEditor />
+          ) : (
+            <ExcelTemplateHub onImportComplete={onExcelImportComplete} />
+          )}
         </div>
-      </div>
+      )}
+
+      {/* 5. TAB 4: UNIFIED NOTEBOOKLM & GEMINI STUDIO TOOLS */}
+      {visitedTabs.has('AI_TOOLS') && (
+        <div className={activeConsolidatedTab === 'AI_TOOLS' ? 'block' : 'hidden'}>
+          <div className="fluent-card rounded-[6px] border border-white/12 overflow-hidden flex flex-col min-h-[640px] animate-fadeIn">
+            <div
+              role="tablist"
+              aria-label="Công cụ Trợ lý AI và Gemini mở rộng"
+              className="px-3 sm:px-4 py-2 bg-[#120529] border-b border-white/10 flex items-center gap-1.5 overflow-x-auto custom-scrollbar shrink-0"
+            >
+              {CONSOLIDATED_AI_TOOLS.map((tool) => {
+                const Icon = tool.icon;
+                const isSelected = activeAiTool === tool.key;
+                return (
+                  <button
+                    key={tool.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSwitchAiTool(tool.key)}
+                    className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+                      isSelected
+                        ? 'fluent-btn-primary font-bold'
+                        : 'text-[#E5DBF7]/75 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[#190839]' : 'text-[#F7CAC9]/85'}`} />
+                    <span>{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex-1 min-h-[580px] p-3 sm:p-4 flex flex-col">
+              {activeAiTool === 'NOTEBOOKLM' && (
+                <NotebookLMChatView onUseForExamQuestion={handleUseNotebookLMContext} />
+              )}
+              {activeAiTool === 'CHAT' && <GeminiChatTab />}
+              {activeAiTool === 'ANTIGRAVITY' && <AntigravityStudioTab />}
+              {activeAiTool === 'DEEP_RESEARCH' && <DeepResearchStudioTab />}
+              {activeAiTool === 'IMAGE' && (
+                <GeminiImageStudioTab onSendToVideo={handleSendImageToVideo} />
+              )}
+              {activeAiTool === 'VIDEO' && (
+                <VeoVideoStudioTab initialImage={passedImageForVideo} />
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Bulk Question Generator Modal */}

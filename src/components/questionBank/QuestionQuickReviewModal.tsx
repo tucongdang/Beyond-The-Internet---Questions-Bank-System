@@ -26,17 +26,14 @@ import { difficultySuggestionService, DifficultySuggestionResult } from '../../s
 import { COGNITIVE_LEVELS } from '../../data/digitalCompetencyData';
 import { soundFx } from '../../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateWarning } from '../../utils/hapticUtils';
-import { ResponsiveModal } from '../ui/ResponsiveModal';
 
-interface QuestionQuickReviewModalProps {
-  isOpen: boolean;
+export interface QuestionQuickReviewPanelProps {
   question: QuestionItem | null;
-  onClose: () => void;
+  onClose?: () => void;
   onReviewSaved: (updatedQuestion: QuestionItem, status: ApprovalStatus, notes: string) => void;
 }
 
-export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> = ({
-  isOpen,
+export const QuestionQuickReviewPanel: React.FC<QuestionQuickReviewPanelProps> = ({
   question,
   onClose,
   onReviewSaved
@@ -116,8 +113,8 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
 
         setTimeout(() => {
           onReviewSaved(updatedQ, selectedStatus, notes.trim());
-          onClose();
-        }, 400);
+          onClose?.();
+        }, 350);
       } else {
         vibrateWarning();
         setErrorMessage(result.error || 'Có lỗi khi lưu vào Firestore');
@@ -135,92 +132,44 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
   const historyList = existingReview?.history || [];
 
   return (
-    <ResponsiveModal
-      isOpen={isOpen}
-      onClose={() => {
-        if (isSaving) return;
-        vibrateTap();
-        soundFx.playClick();
-        onClose();
-      }}
-      closeOnBackdrop={!isSaving}
-      maxWidth="2xl"
-      title={
-        <span className="flex items-center gap-2 flex-wrap">
-          <span>Review Nhanh Câu Hỏi</span>
-          <span className="text-xs font-mono tabular-nums text-[#F7CAC9]">· {question.id}</span>
-          <span className="text-xs font-normal text-[#B6A6D8]">· {question.round_name || 'BTI 2026'}</span>
-        </span>
-      }
-      subtitle="Cập nhật trạng thái phê duyệt & ghi chú thẩm định đồng bộ tức thì vào Firestore"
-      icon={<ShieldCheck className="w-4 h-4 text-[#0D0420]" />}
-      bodyClassName="space-y-4 font-sans"
-      footer={
-        <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8]">
-            <Cloud className="w-4 h-4 text-sky-400" />
-            <span>
-              Bộ sưu tập: <strong className="text-white">/question_reviews/{question.id}</strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 ml-auto">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSaving}
-              className="fluent-btn-secondary px-3.5 py-1.5 text-xs font-sans font-semibold cursor-pointer"
-            >
-              Hủy
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="fluent-btn-primary px-4 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>{isSaving ? 'Đang lưu Firestore...' : 'Lưu & Đồng Bộ Firestore'}</span>
-            </button>
-          </div>
-        </div>
-      }
-    >
+    <div className="flex-1 flex flex-col overflow-hidden font-sans bg-[#130826]/60">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar">
       {/* Question Summary Banner */}
       <div className="fluent-box-nested p-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-theme-accent font-semibold flex items-center gap-1.5 font-mono">
+              <span className="text-theme-accent font-semibold flex items-center gap-1.5 font-sans">
                 <FileEdit className="w-3.5 h-3.5 text-theme-accent" />
-                Nội dung câu hỏi:
+                Nội dung câu hỏi
               </span>
-              <span className={`text-[10.5px] font-mono font-bold px-2 py-0.5 rounded border ${getStatusInfo(question.approval_status).badgeClass}`}>
+              <span className="text-[11px] font-sans font-semibold text-[#E5DBF7]">
                 Hiện tại: {getStatusInfo(question.approval_status).label}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans font-medium line-clamp-3">
               {question.question_text}
             </p>
-            <div className="flex items-center gap-2 flex-wrap pt-1 text-[11px] font-mono text-[#B6A6D8]">
-              <span className="bg-[#241148] px-2 py-0.5 rounded border border-theme-accent/20">
-                Đáp án: <strong className="text-emerald-300">{question.correct_key || '—'}</strong>
+            <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[11px] font-sans text-[#B6A6D8]">
+              <span>
+                Đáp án: <strong className="font-mono text-emerald-300">{question.correct_key || '—'}</strong>
               </span>
               {question.cognitive_level && (
-                <span className="bg-amber-950/40 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
-                  Mức độ: {question.cognitive_level}
-                </span>
+                <>
+                  <span>·</span>
+                  <span className="text-amber-300">Mức độ: {question.cognitive_level}</span>
+                </>
               )}
               {question.category && (
-                <span className="bg-purple-950/40 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded truncate max-w-[200px]">
-                  {question.category}
-                </span>
+                <>
+                  <span>·</span>
+                  <span className="text-purple-300 truncate max-w-[220px]">{question.category}</span>
+                </>
               )}
             </div>
           </div>
 
           {/* AI DIFFICULTY ADVISOR & COMPLEXITY COMPARISON */}
           {diffSuggestion && (
-            <div className="p-3.5 rounded-[4px] bg-gradient-to-r from-[#20093f] via-[#16072D] to-[#20093f] border border-amber-500/40 space-y-2 text-xs font-mono shadow-sm">
+            <div className="p-3.5 rounded-[4px] bg-gradient-to-r from-[#20093f] via-[#16072D] to-[#20093f] border border-amber-500/40 space-y-2 text-xs font-sans shadow-sm">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-[4px] bg-amber-500/20 text-amber-300 border border-amber-400/30">
@@ -228,35 +177,36 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
                   </div>
                   <div>
                     <span className="font-bold text-amber-300">
-                      AI Difficulty Advisor (Phân Tích Độ Phức Tạp)
+                      AI Difficulty Advisor · Phân tích độ phức tạp
                     </span>
-                    <span className="text-[10px] text-white/50 block font-sans">
+                    <span className="text-[11px] text-white/60 block font-sans">
                       Đối chiếu cú pháp, động từ Bloom &amp; các câu hỏi đã thẩm định trong ngân hàng đề
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                    Điểm phức hợp: {diffSuggestion.complexityIndex} / 4.00
+                <div className="flex items-center gap-2 text-[11px] text-[#E5DBF7]">
+                  <span>
+                    Điểm phức hợp: <strong className="font-mono tabular-nums text-amber-300">{diffSuggestion.complexityIndex} / 4.00</strong>
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                    Độ tin cậy: {diffSuggestion.confidenceScore}% ({diffSuggestion.confidenceLevel})
+                  <span>·</span>
+                  <span>
+                    Độ tin cậy: <strong className="font-mono tabular-nums text-purple-300">{diffSuggestion.confidenceScore}%</strong> ({diffSuggestion.confidenceLevel})
                   </span>
                 </div>
               </div>
 
               {/* Suggestion detail */}
-              <div className="p-2.5 rounded bg-black/40 border border-white/10 space-y-1.5">
+              <div className="p-2.5 rounded-[4px] bg-black/40 border border-white/10 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-white/70">Mức độ đề xuất:</span>
-                    <span className="px-2 py-0.5 rounded font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    <span className="font-bold text-emerald-300">
                       {COGNITIVE_LEVELS[diffSuggestion.suggestedLevel]?.name || diffSuggestion.suggestedLevel}
                     </span>
                     {diffSuggestion.suggestedLevel !== question.cognitive_level && (
-                      <span className="text-[10px] text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30">
-                        (Khác mức hiện tại: {question.cognitive_level ? (COGNITIVE_LEVELS[question.cognitive_level]?.name || question.cognitive_level) : 'Chưa gán'})
+                      <span className="text-[11px] text-amber-300">
+                        · Khác mức hiện tại ({question.cognitive_level ? (COGNITIVE_LEVELS[question.cognitive_level]?.name || question.cognitive_level) : 'Chưa gán'})
                       </span>
                     )}
                   </div>
@@ -269,21 +219,21 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
                 {/* Similar Verified Questions in Bank */}
                 {diffSuggestion.similarVerifiedQuestions.length > 0 && (
                   <div className="pt-1 border-t border-white/10 mt-2 space-y-1">
-                    <span className="text-[10px] font-bold text-sky-300 uppercase tracking-wider block">
+                    <span className="text-[10.5px] font-semibold text-sky-300 uppercase tracking-wider block">
                       Đối chiếu câu hỏi đã thẩm định tương đồng nhất:
                     </span>
                     <div className="space-y-1">
                       {diffSuggestion.similarVerifiedQuestions.map(neighbor => (
-                        <div key={neighbor.id} className="flex items-center justify-between gap-2 text-[10px] text-white/80 bg-white/5 p-1.5 rounded">
+                        <div key={neighbor.id} className="flex items-center justify-between gap-2 text-[11px] text-white/80 bg-white/5 p-1.5 rounded-[4px]">
                           <span className="truncate max-w-[340px] font-sans">
-                            • [{neighbor.id}] {neighbor.questionText}
+                            <span className="font-mono text-white/60">[{neighbor.id}]</span> {neighbor.questionText}
                           </span>
-                          <div className="flex items-center gap-1 shrink-0 font-mono">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <span className="text-amber-300">
                               {COGNITIVE_LEVELS[neighbor.verifiedLevel]?.name || neighbor.verifiedLevel}
                             </span>
-                            <span className="text-emerald-400 font-bold">
-                              ({neighbor.similarityPercentage}% trùng khớp)
+                            <span className="text-emerald-400 font-mono tabular-nums font-bold">
+                              {neighbor.similarityPercentage}%
                             </span>
                           </div>
                         </div>
@@ -298,7 +248,7 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
           {/* STATUS SELECTOR */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-white uppercase tracking-wider">
-              1. Chọn Trạng Thái Câu Hỏi
+              1. Chọn trạng thái câu hỏi
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {REVIEW_STATUS_OPTIONS.map((opt) => {
@@ -316,20 +266,20 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="font-bold text-xs sm:text-sm flex items-center gap-1.5">
-                        {opt.value === 'APPROVED' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
-                        {opt.value === 'PENDING_REVIEW' && <Clock className="w-3.5 h-3.5 text-amber-400" />}
-                        {opt.value === 'DRAFT' && <FileEdit className="w-3.5 h-3.5 text-slate-400" />}
-                        {opt.value === 'NEEDS_REVISION' && <AlertCircle className="w-3.5 h-3.5 text-rose-400" />}
-                        {opt.value === 'REJECTED' && <X className="w-3.5 h-3.5 text-red-400" />}
+                        {opt.value === 'APPROVED' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                        {opt.value === 'PENDING_REVIEW' && <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                        {opt.value === 'DRAFT' && <FileEdit className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+                        {opt.value === 'NEEDS_REVISION' && <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />}
+                        {opt.value === 'REJECTED' && <X className="w-3.5 h-3.5 text-red-400 shrink-0" />}
                         <span>{opt.label}</span>
                       </span>
                       {isSelected && (
-                        <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0">
+                        <span className="w-4 h-4 rounded-[3px] bg-white/20 flex items-center justify-center text-white shrink-0">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] text-[#B6A6D8] leading-tight line-clamp-2">
+                    <p className="text-[10.5px] text-[#B6A6D8] leading-tight line-clamp-2">
                       {opt.description}
                     </p>
                   </button>
@@ -342,9 +292,9 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="block text-xs font-bold text-white uppercase tracking-wider">
-                2. Ghi Chú Review Nhanh (Lưu Firestore)
+                2. Ghi chú review nhanh (Lưu Firestore)
               </label>
-              <span className="text-[11px] text-[#B6A6D8] font-mono">
+              <span className="text-[11px] text-[#B6A6D8] font-mono tabular-nums">
                 {notes.length} ký tự
               </span>
             </div>
@@ -359,7 +309,7 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
 
             {/* PRESET CHIPS */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] text-[#B6A6D8] flex items-center gap-1 font-semibold font-mono">
+              <span className="text-[11px] text-[#B6A6D8] flex items-center gap-1 font-semibold font-sans">
                 <Tag className="w-3 h-3 text-theme-accent" />
                 Gợi ý nhận xét nhanh (nhấp để chèn):
               </span>
@@ -369,7 +319,7 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
                     key={idx}
                     type="button"
                     onClick={() => handleAddPresetNote(preset)}
-                    className="fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans flex items-center gap-1 cursor-pointer"
+                    className="fluent-btn-secondary px-2.5 py-1 text-[11px] font-sans flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <span>{preset}</span>
                   </button>
@@ -384,11 +334,11 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
               <button
                 type="button"
                 onClick={() => setShowHistory(!showHistory)}
-                className="w-full p-2.5 px-3 flex items-center justify-between text-xs font-mono font-semibold text-[#B6A6D8] hover:text-white transition cursor-pointer"
+                className="w-full p-2.5 px-3 flex items-center justify-between text-xs font-sans font-semibold text-[#B6A6D8] hover:text-white transition cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
                   <History className="w-3.5 h-3.5 text-sky-400" />
-                  Lịch sử review trên Firestore ({historyList.length} lần)
+                  Lịch sử review trên Firestore (<span className="font-mono tabular-nums">{historyList.length}</span> lần)
                 </span>
                 {showHistory ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
@@ -396,13 +346,13 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
               {showHistory && (
                 <div className="p-3 border-t border-white/10 space-y-2 max-h-40 overflow-y-auto">
                   {historyList.map((h, i) => (
-                    <div key={i} className="p-2 rounded bg-[#190839] border border-white/10 text-xs space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className={`px-1.5 py-0.2 rounded font-bold ${getStatusInfo(h.status).badgeClass}`}>
+                    <div key={i} className="p-2 rounded-[4px] bg-[#190839] border border-white/10 text-xs space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-sans">
+                        <span className="font-semibold text-white">
                           {getStatusInfo(h.status).label}
                         </span>
-                        <span className="text-[#B6A6D8]">
-                          {new Date(h.at).toLocaleDateString('vi-VN')} {new Date(h.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} • {h.by}
+                        <span className="text-[#B6A6D8] font-mono tabular-nums">
+                          {new Date(h.at).toLocaleDateString('vi-VN')} {new Date(h.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · {h.by}
                         </span>
                       </div>
                       {h.notes && (
@@ -419,19 +369,42 @@ export const QuestionQuickReviewModal: React.FC<QuestionQuickReviewModalProps> =
 
           {/* ERROR ALERT */}
           {errorMessage && (
-            <div className="p-2.5 rounded bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
+            <div className="p-2.5 rounded-[4px] bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* SUCCESS BADGE */}
+          {/* SUCCESS BANNER */}
           {saveSuccess && (
-            <div className="p-2.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2 font-mono">
+            <div className="p-2.5 rounded-[4px] bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2 font-sans font-semibold">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Đã lưu thành công và đồng bộ Firestore tức thì!</span>
             </div>
           )}
-    </ResponsiveModal>
+      </div>
+
+      {/* Pinned Panel Footer */}
+      <div className="px-4 sm:px-5 py-3 border-t border-white/10 bg-[#160A2A] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8]">
+          <Cloud className="w-4 h-4 text-sky-400 shrink-0" />
+          <span>
+            Đồng bộ Firestore: <strong className="text-white">/question_reviews/{question.id}</strong>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="fluent-btn-primary px-4 py-1.5 text-xs font-sans font-bold flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Save className="w-3.5 h-3.5 shrink-0" />
+            <span>{isSaving ? 'Đang lưu Firestore...' : 'Lưu & Đồng Bộ Firestore'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
   );
 };

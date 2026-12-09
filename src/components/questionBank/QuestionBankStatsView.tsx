@@ -89,8 +89,8 @@ const HBar: React.FC<HBarProps> = ({ label, count, total, color, badge }) => {
         <span className="text-white/85 font-sans font-medium truncate max-w-[200px]">{label}</span>
         <div className="flex items-center gap-2 shrink-0">
           {badge && (
-            <span className="text-[10px] font-mono text-white/45 bg-white/5 px-1.5 py-0.2 rounded-[3px] border border-white/10">
-              {badge}
+            <span className="text-[10.5px] font-mono text-white/45">
+              {badge} ·
             </span>
           )}
           <span className="font-mono font-bold text-white text-[11px] tabular-nums">{count}</span>
@@ -355,7 +355,7 @@ export const QuestionBankStatsView: React.FC = () => {
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             return (
               <div key={key} className="fluent-card p-3 rounded-[6px] text-center space-y-1.5">
-                <div className={`h-1.5 rounded-full ${color} mx-3`} style={{ opacity: count > 0 ? 1 : 0.2 }} />
+                <div className={`h-1.5 rounded-[2px] ${color} mx-3`} style={{ opacity: count > 0 ? 1 : 0.2 }} />
                 <div className="text-xl font-bold font-mono text-white tabular-nums tracking-tight">{count}</div>
                 <div className="text-[11px] text-white/65 leading-tight line-clamp-1">{label}</div>
                 <div className={`text-[11px] font-mono tabular-nums font-semibold ${count > 0 ? 'text-white/80' : 'text-white/30'}`}>{pct}%</div>

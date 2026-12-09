@@ -292,7 +292,7 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
       )}
 
       {/* Scanner Controls */}
-      <div className="p-5 rounded-[6px] border border-white/12 bg-[#190839] space-y-4">
+      <div className="p-5 rounded-[6px] border border-white/10 bg-[#16082E] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 flex-1 max-w-md">
             <div className="flex items-center justify-between text-xs">
@@ -400,27 +400,27 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
       {/* KPI Metrics */}
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="p-3.5 rounded-[4px] bg-[#190839] border border-white/12 space-y-0.5">
+          <div className="p-4 rounded-[6px] bg-[#16082E] border border-white/10 space-y-0.5">
             <span className="text-[11px] text-[#B6A6D8] block">Tổng câu đã quét</span>
             <strong className="text-xl font-bold font-mono tabular-nums text-white">{summary.totalScanned}</strong>
           </div>
 
-          <div className="p-3.5 rounded-[4px] bg-[#190839] border border-rose-400/30 space-y-0.5">
+          <div className="p-4 rounded-[6px] bg-[#16082E] border border-white/10 space-y-0.5">
             <span className="text-[11px] text-rose-200/80 block">Cặp nghi vấn trùng</span>
             <strong className="text-xl font-bold font-mono tabular-nums text-rose-300">{pairs.length}</strong>
           </div>
 
-          <div className="p-3.5 rounded-[4px] bg-[#190839] border border-amber-400/30 space-y-0.5">
+          <div className="p-4 rounded-[6px] bg-[#16082E] border border-white/10 space-y-0.5">
             <span className="text-[11px] text-amber-200/80 block">Trùng tuyệt đối 100%</span>
             <strong className="text-xl font-bold font-mono tabular-nums text-amber-300">{summary.exactMatchesCount}</strong>
           </div>
 
-          <div className="p-3.5 rounded-[4px] bg-[#190839] border border-theme-accent/30 space-y-0.5">
+          <div className="p-4 rounded-[6px] bg-[#16082E] border border-white/10 space-y-0.5">
             <span className="text-[11px] text-[#B6A6D8] block">Trùng ngữ nghĩa AI</span>
             <strong className="text-xl font-bold font-mono tabular-nums text-theme-accent">{summary.semanticMatchesCount}</strong>
           </div>
 
-          <div className="p-3.5 rounded-[4px] bg-[#190839] border border-sky-400/30 space-y-0.5 col-span-2 sm:col-span-1">
+          <div className="p-4 rounded-[6px] bg-[#16082E] border border-white/10 space-y-0.5 col-span-2 sm:col-span-1">
             <span className="text-[11px] text-sky-200/80 block">Trùng miền tri thức</span>
             <strong className="text-xl font-bold font-mono tabular-nums text-sky-300">{summary.domainOverlapCount}</strong>
           </div>
@@ -459,8 +459,8 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`px-3 py-1.5 rounded-[4px] font-semibold transition cursor-pointer border whitespace-nowrap shrink-0 ${
                 activeTab === tab.id
-                  ? 'bg-theme-accent text-[#190839] border-theme-accent'
-                  : 'bg-[#190839] text-[#B6A6D8] border-white/12 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-[#3E1D74]/85 text-[#F7CAC9] border-[#F7CAC9]/40'
+                  : 'text-[#B6A6D8] border-transparent hover:text-white hover:bg-white/5'
               }`}
             >
               {tab.label} (<span className="font-mono tabular-nums">{tab.count}</span>)
@@ -483,7 +483,7 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
       {/* Pairs List */}
       <div className="space-y-4">
         {filteredPairs.length === 0 ? (
-          <div className="p-10 text-center bg-[#190839]/70 border border-dashed border-white/15 rounded-[6px] space-y-2">
+          <div className="p-10 text-center bg-[#16082E] border border-dashed border-white/15 rounded-[6px] space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-400/80 mx-auto" />
             <h3 className="text-sm font-bold text-white">Không phát hiện câu trùng lặp!</h3>
             <p className="text-xs text-[#B6A6D8] max-w-md mx-auto">
@@ -496,27 +496,27 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
           filteredPairs.map((pair) => (
             <div
               key={pair.id}
-              className={`p-4 rounded-[6px] bg-[#190839] border transition space-y-3 ${
+              className={`p-4 sm:p-5 rounded-[6px] bg-[#16082E] border transition space-y-3.5 ${
                 pair.isRedundant || pair.similarityScore >= 85
-                  ? 'border-rose-400/45'
-                  : 'border-white/12 hover:border-white/25'
+                  ? 'border-rose-400/40'
+                  : 'border-white/10 hover:border-white/20'
               }`}
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2 flex-wrap text-xs">
                   <span
-                    className={`px-2 py-0.5 text-[11px] font-bold rounded-[4px] border flex items-center gap-1 font-mono tabular-nums ${
+                    className={`font-bold flex items-center gap-1 font-mono tabular-nums ${
                       pair.similarityScore === 100
-                        ? 'bg-amber-500/20 text-amber-200 border-amber-400/40'
+                        ? 'text-amber-300'
                         : pair.similarityScore >= 80
-                          ? 'bg-rose-500/20 text-rose-200 border-rose-400/40'
-                          : 'bg-theme-accent/15 text-theme-accent border-theme-accent/35'
+                          ? 'text-rose-300'
+                          : 'text-theme-accent'
                     }`}
                   >
-                    <Zap className="w-3 h-3" />
+                    <Zap className="w-3.5 h-3.5" />
                     <span>{pair.similarityScore}%</span>
                   </span>
-
+                  <span className="text-white/25">·</span>
                   <span className="text-xs text-[#E5DBF7] font-medium">
                     {getDuplicateTypeLabel(pair.duplicateType)}
                     {pair.domainOverlapScore !== undefined && pair.domainOverlapScore > 50 && (
@@ -578,20 +578,23 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-[4px] bg-[#0D0420]/80 border border-white/10 text-xs space-y-1.5">
+              <div className="text-xs space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-theme-accent font-semibold">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Nhận định &amp; Khuyến nghị của AI</span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Nhận định AI</span>
                   {pair.recommendation && (
-                    <span className="px-1.5 py-0.5 rounded-[3px] text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
-                      {pair.recommendation === 'DELETE_B'
-                        ? 'NÊN XÓA CÂU B'
-                        : pair.recommendation === 'MERGE'
-                          ? 'NÊN GỘP CÂU'
-                          : pair.recommendation === 'DIFFERENTIATE'
-                            ? 'NÊN CHỈNH SỬA PHÂN HÓA'
-                            : 'HỢP LỆ'}
-                    </span>
+                    <>
+                      <span className="text-white/25">·</span>
+                      <span className="text-[11px] font-bold text-rose-300">
+                        {pair.recommendation === 'DELETE_B'
+                          ? 'Đề xuất xóa câu B'
+                          : pair.recommendation === 'MERGE'
+                            ? 'Đề xuất gộp câu'
+                            : pair.recommendation === 'DIFFERENTIATE'
+                              ? 'Đề xuất chỉnh sửa phân hóa'
+                              : 'Hợp lệ'}
+                      </span>
+                    </>
                   )}
                 </div>
                 <p className="text-[#E5DBF7] leading-relaxed text-xs">
@@ -599,84 +602,80 @@ export const DuplicateCheckerPanel: React.FC<DuplicateCheckerPanelProps> = ({
                 </p>
 
                 {pair.overlappingConcepts && pair.overlappingConcepts.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-rose-200/90">
                     <span className="text-[#B6A6D8]">Khái niệm trùng:</span>
-                    {pair.overlappingConcepts.map((kw, i) => (
-                      <span key={i} className="px-2 py-0.5 bg-rose-500/15 text-rose-200 border border-rose-400/25 rounded-[3px]">
-                        {kw}
-                      </span>
-                    ))}
+                    <span>{pair.overlappingConcepts.join(' · ')}</span>
                   </div>
                 )}
 
                 {pair.differentiateSuggestion && (
-                  <div className="mt-2 text-xs text-amber-200 flex items-start gap-2 bg-amber-500/10 p-2.5 rounded-[4px] border border-amber-400/25">
-                    <Lightbulb className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div className="text-xs text-amber-200/90 flex items-start gap-2 pl-3 border-l-2 border-amber-400/50 py-0.5">
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-amber-300 block text-[11px]">Gợi ý phân hóa nếu muốn giữ cả 2 câu:</strong>
+                      <strong className="text-amber-300 block text-[11px]">Gợi ý phân hóa nếu giữ cả 2 câu:</strong>
                       <span>{pair.differentiateSuggestion}</span>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-[6px] bg-[#110424] border border-emerald-400/35 space-y-2">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-[3px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                      CÂU A (CÂU GỐC / GIỮ LẠI)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/8">
+                <div className="pl-3 border-l-2 border-emerald-400/55 space-y-2">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-emerald-300 uppercase tracking-wide">
+                      Câu A (Giữ lại)
                     </span>
-                    <span className="text-[10.5px] font-mono tabular-nums text-[#B6A6D8]">ID: {pair.questionA.id}</span>
+                    <span className="font-mono tabular-nums text-[#B6A6D8]">#{pair.questionA.id}</span>
                   </div>
                   <p className="text-xs font-semibold text-white leading-relaxed">
                     {pair.questionA.question_text || 'Không có nội dung câu hỏi'}
                   </p>
                   {pair.questionA.options && (
-                    <div className="p-2 rounded-[4px] bg-black/25 border border-white/8 space-y-1 text-[11px]">
+                    <div className="space-y-1 text-[11px] text-[#E5DBF7]">
                       {Object.entries(pair.questionA.options).map(([k, v]) => (
-                        <div key={k} className="text-[#E5DBF7]">
+                        <div key={k}>
                           <strong className="text-theme-accent font-mono mr-1">{k}:</strong> {v}
                         </div>
                       ))}
                     </div>
                   )}
-                  <div className="text-[11px] text-[#B6A6D8] space-y-0.5 pt-1 border-t border-white/8">
+                  <div className="text-[11px] text-[#B6A6D8] space-y-0.5 pt-1.5 border-t border-white/8">
                     <span className="block">
                       Miền: {pair.questionA.digital_competency_domain || 'Chưa gán'} · Thành phần:{' '}
                       {pair.questionA.digital_sub_competency || 'N/A'}
                     </span>
                     {pair.questionA.legal_reference && (
-                      <span className="text-emerald-300 block text-[10.5px]">Căn cứ: {pair.questionA.legal_reference}</span>
+                      <span className="text-emerald-300/90 block text-[10.5px]">Căn cứ: {pair.questionA.legal_reference}</span>
                     )}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-[6px] bg-[#1F0727] border border-rose-400/35 space-y-2">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-[3px] bg-rose-500/15 text-rose-300 border border-rose-400/30">
-                      CÂU B (NGHI VẤN TRÙNG LẶP)
+                <div className="pl-3 border-l-2 border-rose-400/55 space-y-2">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-rose-300 uppercase tracking-wide">
+                      Câu B (Nghi vấn trùng)
                     </span>
-                    <span className="text-[10.5px] font-mono tabular-nums text-[#B6A6D8]">ID: {pair.questionB.id}</span>
+                    <span className="font-mono tabular-nums text-[#B6A6D8]">#{pair.questionB.id}</span>
                   </div>
                   <p className="text-xs font-semibold text-rose-100 leading-relaxed">
                     {pair.questionB.question_text || 'Không có nội dung câu hỏi'}
                   </p>
                   {pair.questionB.options && (
-                    <div className="p-2 rounded-[4px] bg-black/25 border border-white/8 space-y-1 text-[11px]">
+                    <div className="space-y-1 text-[11px] text-rose-100/90">
                       {Object.entries(pair.questionB.options).map(([k, v]) => (
-                        <div key={k} className="text-rose-100/90">
+                        <div key={k}>
                           <strong className="text-rose-300 font-mono mr-1">{k}:</strong> {v}
                         </div>
                       ))}
                     </div>
                   )}
-                  <div className="text-[11px] text-[#B6A6D8] space-y-0.5 pt-1 border-t border-white/8">
+                  <div className="text-[11px] text-[#B6A6D8] space-y-0.5 pt-1.5 border-t border-white/8">
                     <span className="block">
                       Miền: {pair.questionB.digital_competency_domain || 'Chưa gán'} · Thành phần:{' '}
                       {pair.questionB.digital_sub_competency || 'N/A'}
                     </span>
                     {pair.questionB.legal_reference && (
-                      <span className="text-rose-300 block text-[10.5px]">Căn cứ: {pair.questionB.legal_reference}</span>
+                      <span className="text-rose-300/90 block text-[10.5px]">Căn cứ: {pair.questionB.legal_reference}</span>
                     )}
                   </div>
                 </div>

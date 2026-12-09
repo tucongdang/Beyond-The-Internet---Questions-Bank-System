@@ -193,7 +193,7 @@ export const InteractiveScenarioSimulatorModal: React.FC<InteractiveScenarioSimu
                 setSelectedOptionId(null);
                 setHasSubmitted(false);
               }}
-              className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[4px] text-xs font-sans font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                 activeScenarioIdx === i
                   ? 'bg-theme-accent text-[#0D0420] font-bold shadow'
                   : completedScenarios[sc.id] !== undefined
@@ -223,14 +223,10 @@ export const InteractiveScenarioSimulatorModal: React.FC<InteractiveScenarioSimu
           {/* Fake Email Client Bar */}
           <div className="bg-[#1F0F3B] px-3 py-2 border-b border-white/10 flex items-center justify-between text-white/75">
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-sky-400" />
-              <span className="font-bold text-white text-[11px]">Hộp Thư Đến - Webmail Sinh Viên</span>
+              <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+              <span className="font-bold text-white text-[11px]">Hộp Thư Đến · Webmail Sinh Viên</span>
             </div>
-            <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-            </div>
+            <span className="text-[10.5px] font-mono text-white/50 whitespace-nowrap">TLS · Inbox</span>
           </div>
 
           {/* Email Content Header */}
